@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A Bit of Taste · Shannon Entropy — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title" id="placard-title">A Bit of Taste</h1>
+        <button class="listen-btn" type="button" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose" id="placard-prose">
+        <p>Ask an AI for a landing page and say only, <em>“Make it good.”</em> Across just six choices of taste—plain HTML or glowing cards, calm whitespace or dense bento, dry voice or hype—leaving all six unsaid leaves <code>2<sup>6</sup> = 64</code> different websites tied.</p>
+        <p>Flip any <strong>Taste Switch</strong> on the board. One binary preference eliminates <strong>half</strong> the candidates at once (<code>64 → 32 → 16 → 8</code>), leaving <code>log<sub>2</sub> <i>N</i></code> halvings. When a soft hint leans <code>80/20</code>, averaging surprise <code>−log<sub>2</sub> <i>p<sub>i</sub></i></code> yields Shannon’s <code><i>H</i>(<i>G</i>) = −∑ <i>p<sub>i</sub></i> log<sub>2</sub> <i>p<sub>i</sub></i></code>.</p>
+        <p><strong>Intuition:</strong> Every honest bit of taste cuts search in half—while every preference left unsaid stays inside <code><i>H</i>(<i>G</i>)</code> as open guesswork.</p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner taste-stage" id="taste-stage">
+        <!-- Act 1 (?stage=taste) Shannon Formula Header -->
+        <div class="math-banner" id="math-banner" aria-label="Interactive Shannon entropy of website taste equation">
+          <div class="eq-line">
+            <span class="eq-term" data-term="HG" tabindex="0"><i>H</i>(<i>G</i>)</span>
+            <span class="eq-op" id="eq-op-logn">=</span>
+            <span class="eq-term" data-term="N" id="eq-logn-term" tabindex="0">log<sub>2</sub> <i>N</i></span>
+            <span class="eq-op" id="eq-op-sum">=</span>
+            <span class="eq-op">−</span>
+            <span class="math-sum" aria-hidden="true">
+              <span class="sum-sym">∑</span>
+              <span class="sum-bot"><i>i</i></span>
+            </span>
+            <span class="eq-term" data-term="pi" tabindex="0"><i>p</i><sub><i>i</i></sub></span>
+            <span class="eq-term" data-term="surprisal" tabindex="0">log<sub>2</sub> <i>p</i><sub><i>i</i></sub></span>
+            <span class="eq-op">=</span>
+            <strong class="eq-live-val eq-term" data-term="HG" id="eq-hg-val" tabindex="0">6.00 bits</strong>
+            <span class="eq-n-note eq-term" data-term="N" id="eq-n-badge" tabindex="0">(<span id="eq-n-val">64</span> <span id="eq-n-unit">sites</span>)</span>
+          </div>
+          <div class="eq-whisper" id="eq-whisper" aria-live="polite"></div>
+        </div>
+
+        <div class="taste-workspace">
+          <!-- Shared 8x8 Grid of 64 Miniature Candidate Websites -->
+          <section class="grid-bare" id="grid-panel" aria-label="64 miniature candidate website wireframes">
+            <div class="grid-canvas-wrap">
+              <canvas
+                id="sites-canvas"
+                width="840"
+                height="840"
+                aria-label="8 by 8 chalk wireframe grid of 64 candidate landing pages"
+              ></canvas>
+            </div>
+            <div class="site-inspector" id="site-inspector" aria-live="polite"></div>
+          </section>
+
+          <!-- Act 1 (?stage=taste): 6 Binary Taste Toggles -->
+          <section class="switches-bare" id="switches-panel" aria-label="6 binary website taste toggles">
+            <div class="switches-list" id="switches-list"></div>
+            <div class="switches-actions">
+              <button type="button" class="bare-link" id="btn-soft-hint" aria-pressed="false">Soft hint (80/20)</button>
+              <span class="bare-dot" aria-hidden="true">·</span>
+              <button type="button" class="bare-link" id="btn-reset">Reset</button>
+            </div>
+          </section>
+
+          <!-- Act 3 (?stage=locked): The Locked Designer Extension -->
+          <section class="locked-panel" id="locked-panel" hidden aria-label="Locked AI designer controls and client bits">
+            <div class="locked-bits-list" id="locked-bits-list"></div>
+
+            <div class="locked-controls">
+              <button type="button" class="btn-chalk-primary" id="btn-think">
+                Think 100 internal rounds
+              </button>
+              <button type="button" class="btn-quiet" id="btn-pass-bit">
+                Pass 1 client bit
+              </button>
+            </div>
+
+            <div class="locked-reset-row">
+              <button type="button" class="bare-link" id="btn-locked-reset">
+                Reset (0 bits)
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Act 3 (?stage=locked): Crisp Single Live Counter -->
+        <div class="locked-readout" id="locked-readout" hidden aria-live="polite">
+          Internal rounds: <strong>0</strong> · Chance of matching client: <span class="accent-val">1 / 64 (1.6%)</span> · Guessing blind
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

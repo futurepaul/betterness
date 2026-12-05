@@ -1,0 +1,261 @@
+/* Page 15 — The Lagoon · Monochrome Slate + Coral-Red (#F26B5B) */
+html[data-theme="blackboard"] {
+  --accent: #F26B5B;
+  --accent-ink: #140908;
+  --accent-soft: rgba(242, 107, 91, 0.15);
+}
+
+.exhibit-layout > .placard {
+  padding: 16px 25px 18px;
+  gap: 12px;
+}
+
+.placard-prose {
+  font-size: 15.1px;
+  line-height: 1.46;
+  gap: 8px;
+}
+
+.lagoon-stage {
+  gap: 18px;
+  max-width: 780px;
+}
+
+/* Top Control Row — Single Centered Horizontal Row, Zero Shift */
+.top-controls-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.rulebook-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lagoon-stage .rulebook-btn,
+.lagoon-stage .leash-toggle-btn {
+  height: 36px;
+  padding: 0 15px;
+  border-width: 1px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#rule-lossless {
+  min-width: 96px;
+}
+
+#rule-blur {
+  min-width: 118px;
+}
+
+#rule-loophole {
+  min-width: 150px;
+}
+
+/* Fixed width so "KL Leash: Off" <-> "KL Leash: On" shifts 0.000px */
+.lagoon-stage .leash-toggle-btn {
+  width: 142px;
+  min-width: 142px;
+  max-width: 142px;
+}
+
+/* Fixed width in Act 1 (?stage=lossless) so "Human Habits: Off" <-> "Human Habits: On" shifts 0.000px */
+.lagoon-stage.is-stage-lossless .leash-toggle-btn {
+  width: 172px;
+  min-width: 172px;
+  max-width: 172px;
+}
+
+/* Monochrome chalk active state for Lossless, Blur, and KL Leash;
+   coral-red (--accent) reserved strictly for Loophole */
+.lagoon-stage .rulebook-btn[aria-pressed="true"],
+.lagoon-stage .leash-toggle-btn[aria-pressed="true"] {
+  background: rgba(242, 239, 233, 0.10);
+  border-color: rgba(242, 239, 233, 0.56);
+  color: var(--ink);
+}
+
+.lagoon-stage #rule-loophole[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.controls-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
+/* Harbor Canvas Stage — Fixed 760 x 480 Logical Aspect */
+.landscape-wrap {
+  width: 100%;
+  max-width: 760px;
+  aspect-ratio: 760 / 480;
+  border-radius: var(--radius);
+  background: #16181D;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+#lagoon-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Single Fixed-Height Monospace Readout Line */
+.readout-line {
+  width: 100%;
+  max-width: 760px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+  height: 22px;
+  min-height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.readout-line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.readout-line .accent-text {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Bare Search Depth Slider Floating Directly on #121418 */
+.depth-control {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bare-slider-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.depth-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+/* Reserved fixed slot between Search Depth and 100,000x readout — 0.000px shift */
+.reset-positions-link {
+  margin-left: auto;
+  flex-shrink: 0;
+  appearance: none;
+  border: none;
+  border-bottom: 1px dotted rgba(242, 239, 233, 0.38);
+  background: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.reset-positions-link:hover,
+.reset-positions-link:focus-visible {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  outline: none;
+}
+
+.reset-positions-link.is-hidden {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.depth-val {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  width: 9ch;
+  min-width: 9ch;
+  max-width: 9ch;
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.depth-control.is-loophole-active .depth-val {
+  color: var(--accent);
+}
+
+.depth-slider {
+  width: 100%;
+  height: 5px !important;
+}
+
+.depth-slider::-webkit-slider-thumb {
+  width: 17px !important;
+  height: 17px !important;
+  background: var(--ink) !important;
+}
+
+.depth-slider::-moz-range-thumb {
+  width: 17px !important;
+  height: 17px !important;
+  background: var(--ink) !important;
+}
+
+.depth-control.is-loophole-active .depth-slider::-webkit-slider-thumb {
+  background: var(--accent) !important;
+}
+
+.depth-control.is-loophole-active .depth-slider::-moz-range-thumb {
+  background: var(--accent) !important;
+}
+
+@media (max-width: 680px) {
+  .top-controls-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .controls-divider {
+    display: none;
+  }
+}

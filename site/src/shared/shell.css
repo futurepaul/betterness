@@ -1,0 +1,1259 @@
+/* Betterness Learnables — Calm Exhibit Shell + Bavinck's Field Notebook */
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Default: World theme (warm daylight parchment & oiled walnut) */
+  --bg: #F6F2EA;
+  --placard-bg: #EFE9DD;
+  --surface: #FAF7F1;
+  --surface-subtle: #EAE3D5;
+  --border: rgba(45, 36, 26, 0.12);
+  --border-strong: rgba(45, 36, 26, 0.24);
+  --ink: #221C16;
+  --ink-muted: #5F5447;
+  --ink-faint: #8C7F6F;
+  --accent: #B87B1E;
+  --accent-ink: #FFFDF8;
+  --accent-soft: rgba(184, 123, 30, 0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  /* Bavinck's Field Notebook — Strictly Neutral Walnut & Sepia Ink on Archival Paper */
+  --fn-scrim: rgba(24, 18, 12, 0.28);
+  --fn-leather: #3A2A1E;
+  --fn-leather-edge: #261A11;
+  --fn-leather-stitch: rgba(224, 204, 176, 0.20);
+  --fn-page-l: #FAF6ED;
+  --fn-page-r: #F8F3E8;
+  --fn-popover-bg: #FCF9F2;
+  --fn-ink: #261E16;
+  --fn-ink-strong: rgba(38, 30, 22, 0.84);
+  --fn-muted: #5D5042;
+  --fn-faint: #8A7B6A;
+  --fn-pencil: rgba(74, 60, 46, 0.34);
+  --fn-frame-ink: rgba(58, 44, 30, 0.62);
+  --fn-inked-wash: rgba(74, 58, 40, 0.045);
+  --fn-hover-wash: rgba(74, 58, 40, 0.085);
+  --fn-hairline: rgba(58, 44, 30, 0.13);
+  --fn-border: rgba(58, 44, 30, 0.16);
+  --fn-spine-shadow: rgba(42, 28, 15, 0.16);
+}
+
+html[data-theme="blackboard"] {
+  /* Monochrome dark slate + strictly ONE focal accent per stage */
+  --bg: #121418;
+  --placard-bg: #171A20;
+  --surface: #16181D;
+  --surface-subtle: #1D2128;
+  --border: rgba(242, 239, 233, 0.11);
+  --border-strong: rgba(242, 239, 233, 0.24);
+  --ink: #F2EFE9;
+  --ink-muted: #A9A69E;
+  --ink-faint: #75726B;
+  --accent: #5FA8FF;
+  --accent-ink: #0E1116;
+  --accent-soft: rgba(95, 168, 255, 0.14);
+
+  /* Bavinck's Field Notebook — Strictly Neutral Off-White & Muted Chalk (Zero Stage Accent Bleed) */
+  --fn-scrim: rgba(5, 7, 11, 0.56);
+  --fn-leather: #111419;
+  --fn-leather-edge: rgba(236, 232, 224, 0.16);
+  --fn-leather-stitch: rgba(236, 232, 224, 0.10);
+  --fn-page-l: #181B22;
+  --fn-page-r: #191D24;
+  --fn-popover-bg: #1E232C;
+  --fn-ink: #ECE8E0;
+  --fn-ink-strong: rgba(236, 232, 224, 0.80);
+  --fn-muted: #A6A29A;
+  --fn-faint: #737068;
+  --fn-pencil: rgba(236, 232, 224, 0.24);
+  --fn-frame-ink: rgba(236, 232, 224, 0.44);
+  --fn-inked-wash: rgba(236, 232, 224, 0.045);
+  --fn-hover-wash: rgba(236, 232, 224, 0.085);
+  --fn-hairline: rgba(236, 232, 224, 0.10);
+  --fn-border: rgba(236, 232, 224, 0.13);
+  --fn-spine-shadow: rgba(0, 0, 0, 0.46);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Strip redundant eyebrows and related-exhibit footers across all 14 pages */
+.exhibit-kind,
+.placard-footer {
+  display: none !important;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Two-Column Calm Museum Exhibit Layout */
+.exhibit-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) 1fr;
+  min-height: 100vh;
+}
+
+.placard,
+.exhibit-layout > .placard {
+  background: var(--placard-bg);
+  border-right: 1px solid var(--border);
+  padding: 20px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.placard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.back-link:hover {
+  color: var(--ink);
+}
+
+.placard-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.placard-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.listen-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.listen-btn:hover {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.listen-btn[aria-pressed="true"] {
+  background: var(--surface-subtle);
+  border-color: var(--ink-muted);
+  color: var(--ink);
+}
+
+.listen-icon {
+  flex-shrink: 0;
+  display: block;
+}
+
+.placard-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.56;
+  color: var(--ink);
+}
+
+.placard-prose p {
+  margin: 0;
+  padding: 3px 7px;
+  margin-left: -7px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.placard-prose p:hover {
+  background: var(--surface-subtle);
+}
+
+.placard-prose p.is-speaking {
+  background: var(--surface-subtle);
+}
+
+.placard-prose strong {
+  font-weight: 600;
+}
+
+.placard-prose em {
+  font-style: italic;
+}
+
+.placard-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--surface-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Main Stage — Top-Anchored Zero-Layout-Shift Rhythm + Tabular Numerals */
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(32px, 6.5vh, 68px) 40px 36px;
+  min-width: 0;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+code,
+output,
+input[type="range"],
+.readout-line,
+.eq-line,
+.eq-whisper {
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-inner {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Restrained, Honest Primary & Secondary Controls */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.08s ease, opacity 0.15s ease, filter 0.15s ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Canonical Hero "Better ↑" Ratchet Button Throughline */
+.btn-better {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border: 1px solid #9A6110;
+  background: #B87B1E;
+  color: #FFFDF8;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 2px 10px rgba(184, 123, 30, 0.24);
+  transition:
+    transform 0.08s ease,
+    filter 0.15s ease,
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    opacity 0.15s ease;
+}
+
+html[data-theme="blackboard"] .btn-better {
+  background: #E8B04B;
+  border-color: #E8B04B;
+  color: #111317;
+  box-shadow: 0 1px 0 rgba(255, 250, 235, 0.28) inset, 0 2px 12px rgba(232, 176, 75, 0.22);
+}
+
+.btn-better:hover:not(:disabled):not(.is-spent):not(.is-on-edge) {
+  filter: brightness(1.06);
+}
+
+.btn-better:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-better:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-better.is-spent,
+.btn-better.is-on-edge,
+html[data-theme="blackboard"] .btn-better.is-spent,
+html[data-theme="blackboard"] .btn-better.is-on-edge {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--ink-muted);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.btn-better.is-spent:hover:not(:disabled),
+.btn-better.is-on-edge:hover:not(:disabled),
+html[data-theme="blackboard"] .btn-better.is-spent:hover:not(:disabled),
+html[data-theme="blackboard"] .btn-better.is-on-edge:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--ink);
+  filter: none;
+}
+
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-quiet:hover {
+  background: var(--surface-subtle);
+}
+
+.btn-quiet[aria-pressed="true"],
+.btn-quiet.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.controls-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.readout-line,
+.metrics-line,
+.telemetry-line,
+.eq-line,
+.eq-whisper,
+.site-inspector {
+  width: 100%;
+}
+
+/* Shared "Choose Your Strategy" Pattern (Pages 3 & 9) — Whisper-Quiet Label */
+.strategy-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.strategy-picker-label {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--ink-faint);
+  opacity: 0.85;
+}
+
+.strategy-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.strategy-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.strategy-option:hover {
+  background: var(--surface-subtle);
+}
+
+.strategy-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.strategy-option-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.strategy-option[aria-pressed="true"] .strategy-option-title {
+  color: var(--accent);
+}
+
+.strategy-option-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* Clean Sliders */
+input[type="range"].clean-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].clean-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"].clean-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Bavinck's Field Notebook — State A (Quiet Sidebar Controls)
+   ========================================================================== */
+
+.fn-top-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fn-map-btn,
+.fn-hide-btn {
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.fn-map-btn:hover,
+.fn-hide-btn:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+/* ==========================================================================
+   Bavinck's Field Notebook — State C (Hidden Full-Bleed Focus Mode)
+   ========================================================================== */
+
+.exhibit-layout.is-sidebar-hidden {
+  grid-template-columns: 1fr !important;
+}
+
+.exhibit-layout.is-sidebar-hidden > .placard {
+  display: none !important;
+}
+
+.exhibit-layout.is-sidebar-hidden .stage-inner {
+  max-width: 1120px;
+}
+
+.exhibit-layout.is-sidebar-hidden .webgl-frame {
+  max-width: 960px;
+}
+
+.fn-restore-pill {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--placard-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.fn-restore-pill:hover {
+  background: var(--surface-subtle);
+  border-color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Bavinck's Field Notebook — State B (Expanded Two-Page Leather Spread)
+   ========================================================================== */
+
+@keyframes fnSpreadSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.fn-spread-root {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+}
+
+.fn-spread-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--fn-scrim);
+  backdrop-filter: blur(1.5px);
+}
+
+.fn-notebook-case {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  bottom: 10px;
+  width: min(828px, calc(100vw - 24px));
+  padding: 9px;
+  border-radius: 14px;
+  background: var(--fn-leather);
+  border: 1px solid var(--fn-leather-edge);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 1px var(--fn-leather-stitch);
+  animation: fnSpreadSlide 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.fn-notebook-pages {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--fn-border);
+}
+
+/* Center Spine Crease & Stitches */
+.fn-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 26px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--fn-spine-shadow) 47%,
+    rgba(0, 0, 0, 0.28) 50%,
+    var(--fn-spine-shadow) 53%,
+    transparent 100%
+  );
+}
+
+.fn-stitch {
+  position: absolute;
+  left: 50%;
+  width: 5px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-top: 1px solid var(--fn-faint);
+  border-bottom: 1px solid var(--fn-faint);
+  opacity: 0.35;
+}
+
+.fn-stitch--top { top: 14%; }
+.fn-stitch--mid { top: 49%; }
+.fn-stitch--bot { bottom: 14%; }
+
+.fn-page {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--fn-ink);
+}
+
+.fn-page--map {
+  background: var(--fn-page-l);
+  padding: 16px 20px 18px 20px;
+  gap: 10px;
+}
+
+.fn-page--right {
+  background: var(--fn-page-r);
+  padding: 16px 24px 20px 24px;
+  gap: 14px;
+}
+
+/* Left Page Header & Cartographic Map */
+.fn-map-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.fn-map-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--fn-ink);
+}
+
+.fn-map-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fn-map-svg-mount {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fn-map-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: block;
+  user-select: none;
+}
+
+/* Strictly Monochrome Neutral Cartographic Rules (Zero Nested Card Fill) */
+.fn-frame-outer {
+  fill: none;
+  stroke: var(--fn-frame-ink);
+  stroke-width: 1.3;
+}
+
+.fn-frame-inner {
+  fill: none;
+  stroke: var(--fn-frame-ink);
+  stroke-width: 0.65;
+  stroke-opacity: 0.6;
+}
+
+.fn-survey-trails path {
+  fill: none;
+  stroke: var(--fn-faint);
+  stroke-width: 0.85;
+  stroke-dasharray: 2 3.5;
+  opacity: 0.45;
+}
+
+.fn-border-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 8px;
+  fill: var(--fn-muted);
+}
+
+/* 8 Minimal Territories: Faint Dashed Pencil vs. Crisp Solid Ink */
+.fn-map-region {
+  cursor: pointer;
+  outline: none;
+}
+
+.fn-reg-shape {
+  transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.15s ease;
+}
+
+.fn-map-region.is-unvisited .fn-reg-shape {
+  fill: transparent;
+  stroke: var(--fn-pencil);
+  stroke-width: 1;
+  stroke-dasharray: 4 3.5;
+}
+
+.fn-map-region.is-unvisited .fn-reg-title {
+  font-family: var(--font-serif);
+  font-size: 11.4px;
+  font-weight: 400;
+  fill: var(--fn-muted);
+}
+
+.fn-map-region.is-unvisited .fn-reg-sub {
+  font-family: var(--font-sans);
+  font-size: 7.4px;
+  fill: var(--fn-faint);
+}
+
+.fn-map-region.is-inked .fn-reg-shape {
+  fill: var(--fn-inked-wash);
+  stroke: var(--fn-ink-strong);
+  stroke-width: 1.25;
+  stroke-dasharray: none;
+}
+
+.fn-map-region.is-inked .fn-reg-title {
+  font-family: var(--font-serif);
+  font-size: 11.6px;
+  font-weight: 500;
+  fill: var(--fn-ink);
+}
+
+.fn-map-region.is-inked .fn-reg-sub {
+  font-family: var(--font-sans);
+  font-size: 7.4px;
+  fill: var(--fn-muted);
+}
+
+.fn-map-region:hover .fn-reg-shape,
+.fn-map-region:focus-visible .fn-reg-shape,
+.fn-map-region.is-selected .fn-reg-shape {
+  fill: var(--fn-hover-wash);
+  stroke: var(--fn-ink);
+  stroke-width: 1.45;
+}
+
+/* Single Quiet 5px Solid Ink Dot Marking Current Territory */
+.fn-current-dot {
+  fill: var(--fn-ink);
+}
+
+/* Minimal Monochrome Multi-Exhibit Popover Inside Map */
+.fn-map-picker-mount {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.fn-inline-picker {
+  position: absolute;
+  width: 56%;
+  min-width: 196px;
+  max-width: 224px;
+  pointer-events: auto;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--fn-popover-bg);
+  border: 1px solid var(--fn-border);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fn-picker-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--fn-hairline);
+}
+
+.fn-picker-title {
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fn-ink);
+}
+
+.fn-picker-close {
+  border: none;
+  background: transparent;
+  color: var(--fn-faint);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.fn-picker-close:hover {
+  color: var(--fn-ink);
+}
+
+.fn-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fn-picker-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 4px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  color: var(--fn-muted);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.fn-picker-link:hover,
+.fn-picker-link.is-here {
+  background: var(--fn-hover-wash);
+  color: var(--fn-ink);
+}
+
+.fn-picker-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fn-picker-here-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--fn-ink);
+  flex-shrink: 0;
+}
+
+/* Right Page Top Bar: Plain Typographic Notes | Proof Tabs + Close */
+.fn-right-topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--fn-hairline);
+  padding-bottom: 8px;
+}
+
+.fn-tabs {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 18px;
+}
+
+.fn-tab {
+  position: relative;
+  padding: 2px 0 6px;
+  margin-bottom: -9px;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  color: var(--fn-faint);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.fn-tab:hover {
+  color: var(--fn-ink);
+}
+
+.fn-tab.is-active {
+  color: var(--fn-ink);
+  border-bottom-color: var(--fn-ink);
+}
+
+.fn-close-btn {
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  color: var(--fn-faint);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.fn-close-btn:hover {
+  color: var(--fn-ink);
+}
+
+.fn-tab-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding-right: 2px;
+}
+
+/* Right Page Tab 1: Notes */
+.fn-panel--notes {
+  gap: 14px;
+}
+
+.fn-notes-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fn-notes-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--fn-ink);
+}
+
+.fn-listen-clone {
+  border-color: var(--fn-border);
+  color: var(--fn-muted);
+}
+
+.fn-listen-clone:hover,
+.fn-listen-clone[aria-pressed="true"] {
+  background: var(--fn-hover-wash);
+  border-color: var(--fn-muted);
+  color: var(--fn-ink);
+}
+
+.fn-notes-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.56;
+  color: var(--fn-ink);
+}
+
+.fn-notes-prose p {
+  margin: 0;
+  padding: 3px 6px;
+  margin-left: -6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.fn-notes-prose p:hover {
+  background: var(--fn-hover-wash);
+}
+
+.fn-notes-prose p.is-speaking {
+  background: var(--fn-inked-wash);
+}
+
+.fn-notes-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--fn-hover-wash);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+/* Right Page Tab 2: Proof (Plain 1.–8. Serif Lines Separated by Hairline Rules) */
+.fn-proof-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.fn-proof-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fn-proof-row {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: baseline;
+  gap: 6px;
+  padding: 11px 0;
+}
+
+.fn-proof-row:first-child {
+  padding-top: 4px;
+}
+
+.fn-proof-row + .fn-proof-row {
+  border-top: 1px solid var(--fn-hairline);
+}
+
+.fn-proof-idx {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.44;
+  color: var(--fn-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-proof-row.is-unvisited .fn-proof-idx {
+  color: var(--fn-faint);
+}
+
+.fn-proof-lemma-link {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.44;
+  color: var(--fn-ink);
+  transition: opacity 0.14s ease;
+}
+
+.fn-proof-lemma-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--fn-faint);
+  text-underline-offset: 3px;
+}
+
+.fn-proof-unvisited {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  line-height: 1.44;
+  color: var(--fn-faint);
+}
+
+.fn-proof-dash {
+  color: var(--fn-faint);
+}
+
+.fn-proof-topic-link {
+  color: var(--fn-muted);
+  transition: color 0.14s ease;
+}
+
+.fn-proof-topic-link:hover {
+  color: var(--fn-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--fn-faint);
+  text-underline-offset: 3px;
+}
+
+/* Monochrome Bavinck Epigraph (Shown Quietly Only When All 8 Lemmas Are Collected) */
+.fn-thesis-seal {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 3px double var(--fn-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fn-seal-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--fn-ink);
+}
+
+.fn-seal-sub {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--fn-muted);
+}
+
+@media (max-width: 900px) {
+  .exhibit-layout {
+    grid-template-columns: 1fr;
+  }
+  .placard {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 20px;
+  }
+  .stage-col {
+    padding: 24px 18px 40px;
+  }
+  .fn-notebook-pages {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .fn-spine {
+    display: none;
+  }
+  .fn-page--map {
+    border-bottom: 1px solid var(--fn-border);
+    min-height: 440px;
+  }
+}
+
+/* ==========================================================================
+   Seamless Inline-Embed Mode (?embed=1)
+   ========================================================================== */
+
+html[data-embed="1"] {
+  --bg: #FBF9F4;
+  scrollbar-gutter: auto;
+}
+
+html[data-theme="blackboard"][data-embed="1"] {
+  --bg: #121418;
+}
+
+html[data-embed="1"],
+html[data-embed="1"] body {
+  min-height: 0;
+  height: auto;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+html[data-embed="1"] .placard,
+html[data-embed="1"] .exhibit-layout > .placard,
+html[data-embed="1"] .fn-restore-pill,
+html[data-embed="1"] .fn-spread-backdrop,
+html[data-embed="1"] .fn-spread-root,
+html[data-embed="1"] .fn-spread-scrim {
+  display: none !important;
+}
+
+html[data-embed="1"] .exhibit-layout {
+  display: block;
+  min-height: auto;
+  height: auto;
+}
+
+html[data-embed="1"] .stage-col {
+  padding: 12px 16px 16px;
+  min-height: auto;
+  height: auto;
+  align-items: center;
+  background: #FBF9F4;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+html[data-theme="blackboard"][data-embed="1"] .stage-col {
+  background: #121418;
+}

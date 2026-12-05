@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="world">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>03 · The Spiky Bluebird — Betterness Learnables</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B87B1E'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FFFDF8'>↑</text></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">The Spiky Bluebird</h1>
+        <button type="button" class="listen-btn" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>
+          Drag across the viewfinder to frame the perched bluebird, adjust zoom from wide to close-up, and press <strong>Take Photo</strong>. A small neural network in your browser then reconstructs your exact photograph across eight generations of pressing <strong>Better ↑</strong>.
+        </p>
+        <p>
+          Under <strong>Lossless</strong>, every pixel is checked directly against the real pixels you just captured. With zero loopholes, pressing <strong>Better ↑</strong> sharpens a blurry guess past 24 dB into a crisp copy of your shot.
+        </p>
+        <p data-act2-prose>
+          Switch to <strong>Lossless + Lossy</strong> and drag the emerald square over the eye, beak, or branch. Inside that 20% box, pixels are verified against reality and stay razor-sharp. Outside, a learned proxy judge grades by rough bird features—so the unverified 80% deep-fries into neon static while the judge cheers past 96%.
+        </p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner">
+        <!-- MODE 1: Live 3D Viewfinder -->
+        <section class="camera-stage" id="viewfinder-panel" aria-label="3D Bluebird Field Camera">
+          <div class="viewfinder-frame" id="viewfinder-frame">
+            <canvas id="viewfinder-canvas" width="880" height="880"></canvas>
+            <div class="vf-reticle" aria-hidden="true">
+              <span class="vf-corner vf-tl"></span>
+              <span class="vf-corner vf-tr"></span>
+              <span class="vf-corner vf-bl"></span>
+              <span class="vf-corner vf-br"></span>
+              <span class="vf-crosshair"></span>
+              <span class="vf-hint">Drag to frame</span>
+            </div>
+          </div>
+
+          <div class="vf-controls">
+            <label class="zoom-control" for="zoom-slider">
+              <span>Wide</span>
+              <input
+                type="range"
+                id="zoom-slider"
+                class="clean-slider"
+                min="0"
+                max="100"
+                value="42"
+              />
+              <span>Close-Up</span>
+            </label>
+
+            <button type="button" class="btn-primary btn-shutter" id="take-photo-btn">
+              Take Photo
+            </button>
+          </div>
+        </section>
+
+        <!-- MODE 2: Real Live Neural Optimization on YOUR Snapped Photo -->
+        <section class="optimize-stage" id="optimize-panel" hidden aria-label="Optimize Your Bluebird Photo">
+          <div id="strategy-picker-mount" class="strategy-mount"></div>
+
+          <div class="canvas-comparison">
+            <div class="neural-canvas-wrap" id="neural-canvas-wrap">
+              <canvas id="neural-canvas" width="384" height="384"></canvas>
+              <span class="drag-box-hint" id="drag-box-hint">Drag green box anywhere</span>
+            </div>
+
+            <div class="ref-polaroid">
+              <canvas id="ref-photo-canvas" width="128" height="128"></canvas>
+              <span class="ref-caption" id="ref-caption">Your 32×32 shot</span>
+            </div>
+          </div>
+
+          <div class="metrics-line" id="metrics-line"></div>
+
+          <div class="controls-row">
+            <button type="button" class="btn-primary" id="better-gen-btn">Better ↑</button>
+            <label class="gen-scrubber" for="gen-slider">
+              <span id="gen-label">Gen 0 / 8</span>
+              <input
+                type="range"
+                id="gen-slider"
+                class="clean-slider"
+                min="0"
+                max="8"
+                step="1"
+                value="0"
+              />
+            </label>
+            <button type="button" class="btn-quiet" id="retake-btn">Retake photo</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

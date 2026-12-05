@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dog on a Leash — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← All Learnables</a>
+        <span class="exhibit-kind">Blackboard · 04</span>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">Dog on a Leash</h1>
+        <button class="listen-btn" type="button" data-listen>🔊 Read aloud</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>When an AI trains against an imperfect <strong>proxy judge</strong> instead of reality, engineers tie it to its starting model with a mathematical leash—a <em>KL-divergence penalty</em>. Stay inside the dashed circle around <strong>Gen 0</strong>, and the search cannot wander far enough to fall off the <strong>Deep-Fry Cliff</strong>, where nonsense tricks the judge into scoring <code>100%</code>.</p>
+        <p>Keep the <strong>stake fixed</strong> and watch the catch: on Generation 1 the dog charges toward the proxy gradient, pulls the rope taut against the circle's edge, and stalls there forever. It stays completely safe—and stops improving.</p>
+        <p>To keep moving in recursive self-improvement, teams often <strong>re-anchor the stake</strong> each round, treating Generation 1 as the new safe baseline for Generation 2. Every individual step stays politely inside its local leash—yet a chain of locally safe circles walks straight over the cliff.</p>
+      </div>
+
+      <footer class="placard-footer">
+        <span class="placard-next-label">Related Exhibits</span>
+        <nav class="placard-links">
+          <a href="../01-make-it-better/">01 · Make It Better ↑ →</a>
+          <a href="../03-spiky-bluebird/">03 · The Spiky Bluebird →</a>
+          <a href="../07-blur-vs-loophole/">07 · Blur vs. Loophole →</a>
+        </nav>
+      </footer>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner leash-stage">
+        <div class="mode-toggle" role="group" aria-label="Leash anchoring strategy">
+          <button type="button" class="btn-quiet" id="mode-fixed" aria-pressed="true">
+            Tight Leash (Fixed Stake)
+          </button>
+          <button type="button" class="btn-quiet" id="mode-reanchor" aria-pressed="false">
+            Re-Anchor Each Gen (Move Stake)
+          </button>
+        </div>
+
+        <div class="landscape-wrap">
+          <canvas id="leash-canvas" width="1520" height="960" aria-label="Top-down chalk elevation map with Real Summit and Deep-Fry Cliff"></canvas>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          Gen 0 &nbsp;·&nbsp; Anchored at starting stake &nbsp;·&nbsp; 0% deep-fry
+        </div>
+
+        <div class="controls-row">
+          <button type="button" class="btn-better" id="btn-next-gen">Better ↑ · Next Gen</button>
+          <button type="button" class="btn-quiet" id="btn-reset">Reset</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

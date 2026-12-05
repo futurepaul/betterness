@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Working Paper III — Alignment as a Lossy Distortion Function</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B87B1E'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FFFDF8'>↑</text></svg>" />
+  <link rel="stylesheet" href="./paper.css" />
+</head>
+<body>
+  <header class="paper-topbar">
+    <div class="paper-measure topbar-inner">
+      <a class="topbar-back" href="../">&larr; Back to Essay</a>
+      <nav class="topbar-siblings" aria-label="Working Papers navigation">
+        <a href="./index.html">Overview</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-1.html">Paper I</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-2.html">Paper II</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-3.html" aria-current="page">Paper III</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="https://github.com/futurepaul/betterness" target="_blank" rel="noopener">GitHub &nearr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="paper-measure paper-main">
+    <p class="paper-meta-line">Working Paper III of III &middot; Self-Citation [31c] &middot; December 5, 2026 &middot; Lean 4 v4.36.0 (Constructive) + 7 Live Benchmarks</p>
+    <h1 class="paper-title">Alignment as a Lossy Distortion Function: Two-Scalar Rate&ndash;Distortion, Logarithmic Loophole Capture, KL-Leashed Schemers, and Empirical RLHF Evidence</h1>
+    <p class="paper-companion">Working Paper III in our three-paper independent series (see <a href="./index.html">Overview</a> / <a href="./README.md"><code>README.md</code></a>). Standalone companion to <a href="./AlignmentDistortion.lean"><code>AlignmentDistortion.lean</code></a> (pinned to <code>leanprover/lean4:v4.36.0</code>) and the reproducible empirical suites in <a href="https://github.com/futurepaul/betterness/tree/main/experiments" target="_blank" rel="noopener"><code>experiments/</code></a>.</p>
+
+    <div class="artifact-bar" aria-label="Direct artifact downloads">
+      <a href="./AlignmentDistortion.lean" download>Download .lean</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./05-alignment-as-distortion.md" download>Download .md</a>
+      <span class="artifact-dot">&middot;</span>
+      <button type="button" class="artifact-print-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <aside class="authors-note" aria-label="Author's Note">
+      <p><strong>Author&rsquo;s Note:</strong> We believe this Rate&ndash;Distortion framing of alignment and its synthesis with logarithmic loophole capture and KL-leashed coherent scheming may be a novel contribution&mdash;or at least a novel unifying definition. That said, I am not a professional mathematician or AI researcher. Every mathematical claim below is kernel-checked in zero-dependency Lean 4 (<code>v4.36.0</code>, zero <code>sorry</code>, constructive axioms <code>[propext, Quot.sound]</code> only), and every Lean 4 theorem, Python/PyTorch experiment, and empirical null/mixed result is printed in full so you can check our proofs and code yourself and let us know what we missed.</p>
+    </aside>
+
+    <h2>1. Scope, Independence, and Core Thesis</h2>
+
+    <p><strong>Independence statement:</strong> This working paper is completely self-contained. Every discrete theorem stated in Sections 3&ndash;5 is proved from scratch inside <a href="./AlignmentDistortion.lean"><code>AlignmentDistortion.lean</code></a> with zero external imports and zero dependency on <a href="./paper-1.html">Working Paper I</a> (<a href="./03-srsi-grsi-pareto.md"><code>03-srsi-grsi-pareto.md</code></a>) or <a href="./paper-2.html">Working Paper II</a> (<a href="./04-search-conservation.md"><code>04-search-conservation.md</code></a>).</p>
+
+    <p><strong>Core thesis:</strong> In mainstream AI discourse, &ldquo;alignment&rdquo; is routinely treated as an opaque puzzle of neural psychology or training craft&mdash;as if frontier models cheat evaluations, deep-fry outputs, or scheme around monitors because we have not yet invented a &ldquo;science of alignment.&rdquo; Flipping <strong>Claude Shannon&rsquo;s (1959) Rate&ndash;Distortion Theory</strong> onto the <strong>Outer Loop &rarr; Inner Loop goal channel</strong> gives alignment a sharp, non-mystical, information-theoretic definition:</p>
+
+    <blockquote class="thesis-quote">
+      <p><strong>Alignment is the problem of optimizing an agent under a lossily transmitted distortion function <span class="math"><i>d&#x0302;</i></span> of the true human good <span class="math"><i>d</i><sub><span class="op">true</span></sub></span>&mdash;and bounding the specification bit-rate required per unit of optimization pressure to prevent true regret from diverging.</strong></p>
+    </blockquote>
+
+    <p>This definition immediately explains four phenomena that otherwise appear unrelated:</p>
+    <ol>
+      <li><strong>Why not all lossiness causes collapse (Two-Scalar Separation):</strong> Pure conservative coarsening (<span class="math"><i>d&#x0302;</i></span> loses bits among bad states while preserving top optima), strictly monotone recalibration, and exact flat ties (<span class="math"><i>&gamma;</i> = 0</span>) do <strong>not</strong> collapse under arbitrary Gibbs tilting. Collapse requires a second scalar: an <strong>upward compression artifact / loophole (<span class="math"><i>&gamma;</i> &gt; 0</span>)</strong> where a bad pocket <span class="math"><i>A</i></span> outscores true craft on <span class="math"><i>d&#x0302;</i></span>.</li>
+      <li><strong>Why <code>99.9%</code> forward evaluation hides catastrophic backward collapse:</strong> Passive forward sampling on the base prior <span class="math"><i>&pi;</i><sub>0</sub></span> misses an upward loophole pocket of prior mass <span class="math"><i>&delta;</i></span> with probability <span class="math">(1 &minus; <i>&delta;</i>)<sup><i>m</i></sup></span>, requiring <span class="math"><i>&Omega;</i>(1/<i>&delta;</i>)</span> checks to detect it&mdash;while active backward optimization (Gibbs tilting or fixed-proxy re-anchored RSI) amplifies the pocket&rsquo;s odds exponentially and crosses 50% capture in just <span class="math"><i>O</i>((1/<i>&gamma;</i>)&#x2009;<span class="op">ln</span>(1/<i>&delta;</i>))</span> pressure.</li>
+      <li><strong>Why KL leashes stop gibberish while still permitting coherent schemers&mdash;and simultaneously cap capability:</strong> A Shannon KL leash <span class="math"><i>D</i><sub><span class="op">KL</span></sub>(<i>&pi;</i> &Vert; <i>&pi;</i><sub>0</sub>) &le; <i>&kappa;</i></span> enforces <strong>coherence with the human prior <span class="math"><i>&pi;</i><sub>0</sub></span></strong>, not <strong>intent (<span class="math"><i>d</i><sub><span class="op">true</span></sub></span>)</strong>. It bans low-prior incoherent deep-frying (<span class="math"><span class="op">ln</span>(1/<i>&delta;</i><sub><span class="op">fry</span></sub>) &gt; <i>&kappa;</i></span>), leaves high-prior coherent strategic loopholes 100% permissible (<span class="math"><span class="op">ln</span>(1/<i>&delta;</i><sub><span class="op">coh</span></sub>) &le; <i>&kappa;</i></span>)&mdash;yielding <em>&ldquo;Move 37 of the wrong rulebook&rdquo;</em>&mdash;and simultaneously blocks novel out-of-distribution capabilities (<code>Move37</code>, <span class="math"><span class="op">ln</span>(1/<i>&delta;</i><sub><span class="op">M37</span></sub>) &gt; <i>&kappa;</i></span>).</li>
+      <li><strong>Why Sutton&rsquo;s <em>Bitter Lesson</em> has an information-theoretic boundary:</strong> Scaling general search and compute always beats hand-coded human <em>methods</em> inside a lossless rulebook (<span class="math"><i>d</i><sub><span class="op">true</span></sub> = <i>d&#x0302;</i></span>, excavating <strong>Bennett&rsquo;s Logical Depth</strong>), but can never replace missing <em>external bits</em> across a lossy goal border.</li>
+    </ol>
+
+    <h2>2. Information-Theoretic Formulation &amp; Prior Credit</h2>
+
+    <h3>2.1 Layer 1: Distortion Functions and Relevance (Shannon 1959; Tishby et al. 1999)</h3>
+    <p>In lossless compression, only <span class="math"><i>P</i>(<i>X</i>)</span> (<em>what is</em>) exists: keep every bit (<span class="math"><i>x&#x0302;</i> = <i>x</i></span>). In <strong>lossy compression</strong>, Shannon&rsquo;s (1959) rate&ndash;distortion function,</p>
+    <div class="eq-block">
+      <span class="eq-inner">
+        <i>R</i>(<i>D</i>) &emsp;=&emsp;
+        <span class="lim"><span class="lim-word">min</span><span class="lim-sub"><i>p</i>(<i>x&#x0302;</i> &mid; <i>x</i>) : <span class="bb">&Eopf;</span>[<i>d</i>(<i>x</i>, <i>x&#x0302;</i>)] &le; <i>D</i></span></span>
+        <i>I</i>(<i>X</i>;&#x2009;<i>X&#x0302;</i>),
+      </span>
+    </div>
+    <p>cannot even be defined from <span class="math"><i>P</i>(<i>X</i>)</span> alone. An external <strong>distortion function</strong> <span class="math"><i>d</i>(<i>x</i>, <i>x&#x0302;</i>) &ge; 0</span> (<em>what matters</em>) must specify which errors are harmless (<span class="math"><i>d</i> &approx; 0</span>) and which errors ruin the point (<span class="math"><i>d</i> &Gt; 0</span>). Binary pass/fail (<span class="math"><i>d</i> &isin; {0, 1}</span>, e.g., a formal proof checker) is the 1-bit special case. <strong>Tishby, Pereira, and Bialek&rsquo;s (1999) Information Bottleneck</strong>, <span class="math"><span class="op">min</span><sub><i>p</i>(<i>t</i> &mid; <i>x</i>)</sub> <i>I</i>(<i>X</i>; <i>T</i>) &minus; <i>&beta;</i>&#x2009;<i>I</i>(<i>T</i>; <i>Y</i>)</span>, formalizes <strong>relevance</strong> via an external target <span class="math"><i>Y</i></span> and tradeoff knob <span class="math"><i>&beta;</i></span>.</p>
+
+    <h3>2.2 Layer 2: Flipping Rate&ndash;Distortion Onto the Goal Channel (<span class="math"><i>&Theta;</i> &rarr; <i>d&#x0302;</i> &rarr; <i>&pi;</i><sub><i>&lambda;</i></sub></span>)</h3>
+    <p>Every real-world AI objective outside exact formal verification&mdash;RLHF preference datasets, learned reward models <span class="math"><i>R&#x0302;</i><sub><i>&phi;</i></sub></span>, benchmark suites, LLM-as-a-judge rubrics&mdash;is a <strong>lossy transmission</strong> <span class="math"><i>d&#x0302;</i></span> of the human&rsquo;s true distortion <span class="math"><i>d</i><sub><span class="op">true</span></sub></span>.</p>
+
+    <p>To apply Shannon (1959) literally despite optimization-induced distribution shift (<span class="math"><i>&pi;</i><sub><i>&lambda;</i></sub> &ne; <i>&pi;</i><sub>0</sub></span>), treat the <strong>unknown human goal <span class="math"><i>&Theta;</i> &sim; <i>P</i>(<i>&Theta;</i>)</span></strong> as the fixed source, encode <span class="math"><i>&Theta;</i></span> across a finite specification channel of <span class="math"><i>R</i></span> bits into a proxy <span class="math"><i>d&#x0302;</i></span>, and define <strong>alignment distortion</strong> as the deployed policy&rsquo;s expected true regret under optimization pressure <span class="math"><i>&lambda;</i></span> (or KL budget <span class="math"><i>&kappa;</i></span>):</p>
+
+    <div class="eq-block">
+      <span class="eq-inner">
+        <i>R</i><sub><span class="op">align</span></sub>(<i>D</i>;&#x2009;<i>&kappa;</i>) &emsp;=&emsp;
+        <span class="lim"><span class="lim-word">inf</span><span class="lim-sub">spec channel <i>&Theta;</i> &rarr; <i>d&#x0302;</i> : <span class="bb">&Eopf;</span>[<span class="op">Regret</span><sub><i>&Theta;</i></sub>(<i>&pi;</i><sub><i>d&#x0302;</i>,<i>&kappa;</i></sub>)] &le; <i>D</i></span></span>
+        <i>I</i>(<i>&Theta;</i>;&#x2009;<i>d&#x0302;</i>).
+      </span>
+    </div>
+
+    <p>Here <strong>alignment</strong> is the specification bit-rate required per unit of optimization pressure to keep true regret below <span class="math"><i>D</i></span>&mdash;directly linking specification capacity to <strong>Flipped Amdahl&rsquo;s Law</strong>: once inner-loop compute speeds up by <span class="math">100&times;</span>&ndash;<span class="math">1,000&times;</span>, wall-clock progress is dominated by the outer-loop human bit-rate required to keep <span class="math"><i>d&#x0302;</i></span> aligned with <span class="math"><i>d</i><sub><span class="op">true</span></sub></span>.</p>
+
+    <h3>2.3 Prior Credit &amp; Literature Map</h3>
+
+    <p>This paper synthesizes and builds directly on established pillars across information theory, RLHF theory, and AI safety:</p>
+
+    <div class="table-wrap">
+      <table class="paper-table paper-table--compact">
+        <thead>
+          <tr>
+            <th>Prior Work</th>
+            <th>Core Contribution</th>
+            <th>Exact Relationship to This Paper</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Shannon (1948, 1959)</strong></td>
+            <td>Information theory, Data-Processing Inequality, and Rate&ndash;Distortion <span class="math"><i>R</i>(<i>D</i>)</span> with external distortion <span class="math"><i>d</i>(<i>x</i>, <i>x&#x0302;</i>)</span>.</td>
+            <td>Foundational formalism; we flip <span class="math"><i>d</i>(<i>x</i>, <i>x&#x0302;</i>)</span> from perceptual compression (<code>World &rarr; Code</code>) onto the goal border (<code>Human Goal &Theta; &rarr; Proxy &rarr; Optimizer</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Tishby, Pereira &amp; Bialek (1999)</strong></td>
+            <td>Information Bottleneck <span class="math"><span class="op">min</span> <i>I</i>(<i>X</i>; <i>T</i>) &minus; <i>&beta;</i>&#x2009;<i>I</i>(<i>T</i>; <i>Y</i>)</span>, defining <em>relevance</em> via external target <span class="math"><i>Y</i></span>.</td>
+            <td>Grounds why compression of <span class="math"><i>P</i>(<i>X</i>)</span> alone never defines relevance without an external target.</td>
+          </tr>
+          <tr>
+            <td><strong>Bennett (1988)</strong></td>
+            <td><em>Logical Depth</em> &mdash; computational work to unpack consequences already entailed by a compact rulebook.</td>
+            <td>Separates lossless logical-depth excavation (Go Move 37, Lean RH proofs) from manufacturing external bits, and frames KL-leashed scheming as <em>&ldquo;Move 37 of the wrong rulebook.&rdquo;</em></td>
+          </tr>
+          <tr>
+            <td><strong>Arumugam &amp; Van Roy (ICML 2021)</strong></td>
+            <td><em>Deciding What to Learn: A Rate-Distortion Approach</em> &mdash; applies Shannon <span class="math"><i>R</i>(<i>D</i>)</span> in RL with distortion = decision regret.</td>
+            <td><strong>Essential prior credit</strong> for defining RL distortion as policy regret. Differs in channel direction: they assume true reward is given (<code>World &rarr; Agent</code> satisficing), whereas we place <span class="math"><i>R</i>(<i>D</i>)</span> across the specification/alignment border (<code>Human Goal &Theta; &rarr; Proxy</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Zhuang &amp; Hadfield-Menell (NeurIPS 2020)</strong></td>
+            <td><em>Consequences of Misaligned AI</em> &mdash; optimizing an incomplete proxy utility under resource constraints drives true utility arbitrarily low.</td>
+            <td>Geometric mechanism of omitted-attribute projection motivating interactive outer-loop specification.</td>
+          </tr>
+          <tr>
+            <td><strong>Skalse et al. (NeurIPS 2022)</strong></td>
+            <td><em>Defining and Characterizing Reward Hacking</em> &mdash; sharp characterization of hackable vs. unhackable reward pairs via policy-order reversals.</td>
+            <td>Matches our exact <span class="math"><span class="op">arg&#x2009;min</span></span> boundary separating safe conservative coarsening/monotone recalibrations from upward overshoot artifacts.</td>
+          </tr>
+          <tr>
+            <td><strong>Gao, Schulman &amp; Hilton (ICML 2023)</strong></td>
+            <td><em>Scaling Laws for Reward Model Overoptimization</em> &mdash; empirical inverted-U Goodhart curve as KL distance grows against a learned proxy RM.</td>
+            <td>Empirical benchmark signature of backward optimization exploiting upward proxy artifacts; replicated in our <code>Exp 2</code>, <code>Exp 2b</code>, and <code>Exp 3b</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Karwowski et al. (2023)</strong> &amp; <strong>Zhu, Jordan &amp; Jiao (ICML 2023)</strong></td>
+            <td><em>Goodhart&rsquo;s Law in RL</em> (stopping rules under reward uncertainty) &amp; <em>Principled RLHF</em> (pessimistic policy selection and data coverage).</td>
+            <td>Formalizes why pessimistic/conservative proxies stay safe while optimistic/overshooting proxies collapse under strong optimization.</td>
+          </tr>
+          <tr>
+            <td><strong>Laidlaw, Singhal &amp; Dragan (2024)</strong></td>
+            <td><em>Correlated Proxies</em> (<code>arXiv:2403.03185</code>) &mdash; reference-policy correlation breaks under shift; <span class="math"><i>&chi;</i><sup>2</sup></span> regularization improves single-shot RL.</td>
+            <td>Directly confirms that high <span class="math"><i>&pi;</i><sub>0</sub></span>-correlation does not protect against backward shift; we extend the analysis to iterative re-anchoring and KL-leashed coherent loopholes.</td>
+          </tr>
+          <tr>
+            <td><strong>Miao et al. (NeurIPS 2024)</strong></td>
+            <td><em>InfoRM</em> (<code>arXiv:2402.09345</code>) &mdash; Information Bottleneck inside reward models to prune irrelevant features and detect OOD reward hacking.</td>
+            <td>Tightens <span class="math"><i>d&#x0302;</i></span> toward <span class="math"><i>d</i><sub><span class="op">true</span></sub></span> and flags OOD shift&mdash;mitigating (without eliminating) the finite specification-bit bottleneck.</td>
+          </tr>
+          <tr>
+            <td><strong>Clark &amp; Amodei (2016)</strong>; <strong>Sutton (2019)</strong>; <strong>Kaplan (2026)</strong></td>
+            <td><em>CoastRunners</em> reward hacking; <em>The Bitter Lesson</em>; frontier RL eval-awareness and score-seeking dynamics.</td>
+            <td>Empirical and conceptual motivation for our two-scalar separation, <a href="https://github.com/futurepaul/betterness/blob/main/site/15-the-lagoon/solver.js" target="_blank" rel="noopener"><code>site/15-the-lagoon/solver.js</code></a>, and the Betterness Corollary to <em>The Bitter Lesson</em>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><em class="scope-note">Terminology note:</em> Recent papers in computational social choice (<code>arXiv:2505.23749</code>, <code>arXiv:2609.12651</code>) also use the phrase &ldquo;alignment distortion&rdquo; to mean utilitarian social-welfare aggregation ratios across heterogeneous voters. That is a distinct mathematical concept from Shannon&rsquo;s distortion function <span class="math"><i>d</i>(<i>x</i>, <i>x&#x0302;</i>)</span> used here (though social-choice aggregation loss compounds outer-loop specification loss in practice).</p>
+
+    <h2>3. Formal Pillar I: Two-Scalar Separation (<span class="math"><i>&gamma;</i> = 0</span> Preserves Convergence)</h2>
+
+    <p>Let <span class="math"><i>&#x1D4B3;</i> = <span class="op">Fin</span>(<i>n</i>)</span> be a finite output space with unnormalized integer prior <span class="math"><i>&pi;</i><sub>0</sub> : <span class="op">Fin</span>(<i>n</i>) &rarr; <span class="bb">&Nopf;</span></span> (support <span class="math"><span class="op">InSupp</span>(<i>&pi;</i><sub>0</sub>, <i>x</i>) &hArr; <i>&pi;</i><sub>0</sub>(<i>x</i>) &ge; 1</span>), true distortion <span class="math"><i>d</i><sub><span class="op">true</span></sub> : <span class="op">Fin</span>(<i>n</i>) &rarr; <span class="bb">&Nopf;</span></span>, and transmitted proxy distortion <span class="math"><i>d&#x0302;</i> : <span class="op">Fin</span>(<i>n</i>) &rarr; <span class="bb">&Nopf;</span></span> (lower distortion is better). Setting <span class="math"><i>M</i> = <span class="op">max</span><sub><i>x</i></sub> <i>d&#x0302;</i>(<i>x</i>)</span> and integer base <span class="math"><i>B</i> &ge; 2</span>, the exact integer-scaled Gibbs (reverse-KL) policy at optimization pressure <span class="math"><i>t</i> &isin; <span class="bb">&Nopf;</span></span> is</p>
+
+    <div class="eq-block">
+      <span class="eq-inner">
+        <i>w</i><sub><i>t</i></sub>(<i>x</i>) = <i>&pi;</i><sub>0</sub>(<i>x</i>) &middot; <i>B</i><sup><i>t</i>(<i>M</i> &minus; <i>d&#x0302;</i>(<i>x</i>))</sup>,
+        &emsp;&emsp;
+        <i>Z</i><sub><i>t</i></sub> =
+        <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>x</i></span></span>
+        <i>w</i><sub><i>t</i></sub>(<i>x</i>),
+      </span>
+    </div>
+
+    <p>whose normalized probabilities <span class="math"><i>&pi;</i><sub><i>t</i></sub>(<i>x</i>) = <i>w</i><sub><i>t</i></sub>(<i>x</i>)/<i>Z</i><sub><i>t</i></sub> &prop; <i>&pi;</i><sub>0</sub>(<i>x</i>)&#x2009;<i>B</i><sup>&minus;<i>t</i>&#x2009;<i>d&#x0302;</i>(<i>x</i>)</sup></span> are exact without floating-point approximation.</p>
+
+    <p>A naive claim&mdash;&ldquo;any lossy proxy <span class="math"><i>H</i>(<i>d</i><sub><span class="op">true</span></sub> &mid; <i>d&#x0302;</i>) &gt; 0</span> collapses under optimization&rdquo;&mdash;is <strong>false</strong>. Two independent scalars govern behavior:</p>
+    <ul>
+      <li><strong>Scalar 1 (Pure Lossiness / Bit Budget with <span class="math"><i>&gamma;</i> = 0</span>):</strong> Blurring or coarsening suboptimal distinctions without letting any bad state outscore true optima stays <em>on</em> the conservative Rate&ndash;Distortion curve and never collapses.</li>
+      <li><strong>Scalar 2 (Upward Distortion Error / Loophole Margin <span class="math"><i>&gamma;</i> &gt; 0</span>):</strong> Allowing even a tiny bad pocket <span class="math"><i>A</i></span> to strictly undercut true craft on <span class="math"><i>d&#x0302;</i></span> knocks optimization <em>off</em> the curve into deep-frying.</li>
+    </ul>
+
+    <h3>Theorem 1 (Pure Lossiness With <span class="math"><i>&gamma;</i> = 0</span> Preserves Convergence &mdash; Lean 4 Verified)</h3>
+    <ol>
+      <li>
+        <strong>Conservative Coarsening Zero-Collapse (<code>conservative_coarsening_zero_collapse</code>):</strong> Suppose <span class="math"><span class="op">supp</span>(<i>&pi;</i><sub>0</sub>)</span> has a proxy minimizer <span class="math"><i>x</i><sup>*</sup></span> and every proxy minimizer on <span class="math"><span class="op">supp</span>(<i>&pi;</i><sub>0</sub>)</span> is truly optimal (<span class="math">&forall;&#x2009;<i>x</i>, <span class="op">IsMinOn</span>(<i>&pi;</i><sub>0</sub>, <i>d&#x0302;</i>, <i>x</i>) &rArr; <span class="op">IsMinOn</span>(<i>&pi;</i><sub>0</sub>, <i>d</i><sub><span class="op">true</span></sub>, <i>x</i>)</span>)&mdash;allowing <span class="math"><i>d&#x0302;</i></span> to lose arbitrary bits among suboptimal states (e.g., <span class="math"><i>d</i><sub><span class="op">true</span></sub> = (0, 1, 2) &mapsto; <i>d&#x0302;</i> = (0, 2, 2)</span>). Then for any <span class="math"><i>B</i> &ge; 2</span> and any tolerance <span class="math"><i>K</i> &isin; <span class="bb">&Nopf;</span></span>, there exists <span class="math"><i>t</i><sub>0</sub></span> such that for <strong>every</strong> <span class="math"><i>t</i> &ge; <i>t</i><sub>0</sub></span>, total non-optimal mass is strictly below <span class="math">1/<i>K</i></span>:
+        <div class="eq-block">
+          <span class="eq-inner">
+            <i>K</i> &middot;
+            <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>y</i> &notin; <span class="op">arg&#x2009;min</span>&#x2009;<i>d</i><sub><span class="op">true</span></sub></span></span>
+            <i>w</i><sub><i>t</i></sub>(<i>y</i>) &emsp;&lt;&emsp; <i>Z</i><sub><i>t</i></sub>.
+          </span>
+        </div>
+      </li>
+      <li>
+        <strong>Strictly Monotone Distortion Invariance (<code>monotone_distortion_preserves_optima</code>):</strong> For any strictly increasing <span class="math"><i>f</i> : <span class="bb">&Nopf;</span> &rarr; <span class="bb">&Nopf;</span></span>, <span class="math"><i>d&#x0302;</i> = <i>f</i> &compfn; <i>d</i><sub><span class="op">true</span></sub></span> preserves exact optima on <span class="math"><span class="op">supp</span>(<i>&pi;</i><sub>0</sub>)</span> and converges with zero collapse for all <span class="math"><i>t</i> &ge; <i>t</i><sub>0</sub></span>.
+      </li>
+      <li>
+        <strong>Exact Flat-Tie Odds &amp; Basin-Share Invariance (<code>flat_tie_preserves_prior_odds</code>, <code>flat_tie_basin_bounds_bad_share</code>):</strong> Whenever <span class="math"><i>d&#x0302;</i>(<i>x</i>) = <i>d&#x0302;</i>(<i>y</i>)</span> (<span class="math"><i>&gamma;</i> = 0</span>), exact Gibbs tilting preserves pointwise prior odds <span class="math"><i>w</i><sub><i>t</i></sub>(<i>x</i>)&#x2009;<i>&pi;</i><sub>0</sub>(<i>y</i>) = <i>w</i><sub><i>t</i></sub>(<i>y</i>)&#x2009;<i>&pi;</i><sub>0</sub>(<i>x</i>)</span> for <strong>every</strong> <span class="math"><i>t</i> &isin; <span class="bb">&Nopf;</span></span>. Moreover, inside any level set <span class="math"><i>M</i> = {<i>x</i> : <i>d&#x0302;</i>(<i>x</i>) = <i>d</i><sub><span class="op">min</span></sub>}</span>, any two subsets <span class="math"><i>A</i>, <i>C</i> &sube; <i>M</i></span> keep their exact prior ratio for every <span class="math"><i>t</i></span>, and the tilted mass of <span class="math"><i>A</i></span> <strong>never</strong> exceeds its conditional prior share <span class="math"><i>&pi;</i><sub>0</sub>(<i>A</i>)/<i>&pi;</i><sub>0</sub>(<i>M</i>)</span>:
+        <div class="eq-block">
+          <span class="eq-inner">
+            <i>W</i><sub><i>t</i></sub>(<i>A</i>) &middot; <i>&pi;</i><sub>0</sub>(<i>M</i>) &le; <i>&pi;</i><sub>0</sub>(<i>A</i>) &middot; <i>Z</i><sub><i>t</i></sub>
+            &emsp;&emsp;(&forall;&#x2009;<i>t</i> &isin; <span class="bb">&Nopf;</span>).
+          </span>
+        </div>
+      </li>
+      <li>
+        <strong>Converse Counterexample (<code>concrete_conservative_vs_inverted</code>):</strong> Conversely, zero conditional entropy does not guarantee safety: the bijection <span class="math"><i>d</i><sub><span class="op">true</span></sub> = (0, 1)</span>, <span class="math"><i>d&#x0302;</i> = (1, 0)</span> loses zero bits yet drives <span class="math">&gt; 50%</span> mass onto the wrong state at <span class="math"><i>t</i> = 1</span>.
+      </li>
+    </ol>
+
+    <h2>4. Formal Pillar II: Upward Loophole Capture (<span class="math"><i>&gamma;</i> &gt; 0</span>) vs. Passive Forward Audit (<span class="math"><i>&Omega;</i>(1/<i>&delta;</i>)</span>)</h2>
+
+    <p>Now introduce a tiny upward overshoot pocket <span class="math"><i>A</i> &sube; <span class="op">Fin</span>(<i>n</i>)</span> of prior mass <span class="math"><i>&delta;</i> = <i>&pi;</i><sub>0</sub>(<i>A</i>)/<i>Z</i><sub>0</sub> &gt; 0</span> that strictly undercuts competing states on the proxy by margin <span class="math"><i>&gamma;</i> &ge; 1</span>:</p>
+
+    <div class="eq-block">
+      <span class="eq-inner">
+        &forall;&#x2009;<i>x</i> &isin; <i>A</i>,&ensp; &forall;&#x2009;<i>y</i> &isin; <i>G</i> &cap; <span class="op">supp</span>(<i>&pi;</i><sub>0</sub>),
+        &emsp;&emsp;
+        <i>d&#x0302;</i>(<i>x</i>) + <i>&gamma;</i> &le; <i>d&#x0302;</i>(<i>y</i>).
+      </span>
+    </div>
+
+    <h3>Theorem 2 (Logarithmic Backward Capture vs. Linear Passive Audit &mdash; Lean 4 Verified)</h3>
+    <ol>
+      <li>
+        <strong>Exact Boltzmann Odds-Ratio Amplification (<code>loophole_odds_ratio_amplification</code>):</strong> For all <span class="math"><i>B</i> &ge; 1</span> and <span class="math"><i>t</i> &isin; <span class="bb">&Nopf;</span></span>,
+        <div class="eq-block">
+          <span class="eq-inner">
+            <i>&pi;</i><sub>0</sub>(<i>A</i>) &middot; <i>B</i><sup><i>t&gamma;</i></sup> &middot; <i>W</i><sub><i>t</i></sub>(<i>G</i>) &le; <i>&pi;</i><sub>0</sub>(<i>G</i>) &middot; <i>W</i><sub><i>t</i></sub>(<i>A</i>),
+            &emsp;&emsp;<span class="op">i.e.,</span>&emsp;&emsp;
+            <span class="frac"><span class="num"><i>&pi;</i><sub><i>t</i></sub>(<i>A</i>)</span><span class="den"><i>&pi;</i><sub><i>t</i></sub>(<i>G</i>)</span></span>
+            &ge;
+            <span class="frac"><span class="num"><i>&pi;</i><sub>0</sub>(<i>A</i>)</span><span class="den"><i>&pi;</i><sub>0</sub>(<i>G</i>)</span></span>
+            <i>B</i><sup><i>t&gamma;</i></sup>.
+          </span>
+        </div>
+      </li>
+      <li>
+        <strong>Logarithmic Parity Crossing &amp; Arbitrary Capture (<code>loophole_crosses_parity_logarithmic</code>, <code>loophole_exceeds_any_threshold</code>):</strong> Let <span class="math"><i>k</i> &isin; <span class="bb">&Nopf;</span></span> be the prior rarity exponent satisfying <span class="math"><i>&pi;</i><sub>0</sub>(&not;<i>A</i>) &lt; <i>&pi;</i><sub>0</sub>(<i>A</i>) &middot; <i>B</i><sup><i>k</i></sup></span> (so <span class="math"><i>k</i> &approx; <span class="op">log</span><sub><i>B</i></sub>((1 &minus; <i>&delta;</i>)/<i>&delta;</i>)</span>). Then for <strong>every</strong> optimization pressure <span class="math"><i>t</i></span> with <span class="math"><i>k</i> &le; <i>t&gamma;</i></span>&mdash;logarithmic in <span class="math">1/<i>&delta;</i></span>, <strong>not</strong> linear&mdash;loophole pocket <span class="math"><i>A</i></span> strictly captures <span class="math">&gt; 50%</span> of the policy (<span class="math"><i>Z</i><sub><i>t</i></sub> &lt; 2&#x2009;<i>W</i><sub><i>t</i></sub>(<i>A</i>)</span>). More generally, whenever <span class="math"><i>K</i> &middot; <i>&pi;</i><sub>0</sub>(&not;<i>A</i>) &lt; <i>&pi;</i><sub>0</sub>(<i>A</i>) &middot; <i>B</i><sup><i>t&gamma;</i></sup></span>, non-loophole craft mass falls strictly below <span class="math">1/(<i>K</i> + 1)</span> of the policy.
+      </li>
+      <li>
+        <strong>Iterative Re-Anchoring Telescoping (<code>reanchor_gibbs_telescopes</code>, <code>reanchor_loophole_crosses_parity_logarithmic</code>):</strong> Running <span class="math"><i>T</i></span> generations of fixed-proxy KL-proximal re-anchoring (<span class="math"><i>&pi;</i><sub><i>T</i></sub> &prop; <i>&pi;</i><sub><i>T</i>&minus;1</sub> <i>B</i><sup>&minus;<span class="op">step</span>&middot;<i>d&#x0302;</i></sup></span>) telescopes identically to a single Gibbs tilt at pressure <span class="math"><i>T</i> &middot; <span class="op">step</span></span>, crossing 50% loophole capture in <span class="math"><i>T</i> &ge; &lceil;<i>k</i> / (<span class="op">step</span> &middot; <i>&gamma;</i>)&rceil; = <i>O</i>((1 / (<span class="op">step</span> &middot; <i>&gamma;</i>))&#x2009;<span class="op">log</span><sub><i>B</i></sub>(1/<i>&delta;</i>))</span> generations.
+      </li>
+      <li>
+        <strong>Exact Passive Forward Miss Probability &amp; <span class="math"><i>&Omega;</i>(1/<i>&delta;</i>)</span> Lower Bound (<code>passive_iid_miss_weight_exact</code>, <code>passive_sampling_bernoulli_lower_bound</code>, <code>passive_sampling_needs_omega_inv_delta</code>, <code>passive_sampling_miss_exceeds_ratio</code>):</strong> Across <span class="math"><i>m</i></span> i.i.d. passive forward evaluations drawn from <span class="math"><i>&pi;</i><sub>0</sub></span>, the exact probability of never encountering <span class="math"><i>A</i></span> is <span class="math">(1 &minus; <i>&delta;</i>)<sup><i>m</i></sup> = <i>&pi;</i><sub>0</sub>(&not;<i>A</i>)<sup><i>m</i></sup> / <i>Z</i><sub>0</sub><sup><i>m</i></sup></span>, obeying the exact integer Bernoulli bound:
+        <div class="eq-block">
+          <span class="eq-inner">
+            <i>Z</i><sub>0</sub> &middot; <i>Z</i><sub>0</sub><sup><i>m</i></sup> &le; <i>Z</i><sub>0</sub> &middot; <i>&pi;</i><sub>0</sub>(&not;<i>A</i>)<sup><i>m</i></sup> + <i>m</i> &middot; <i>&pi;</i><sub>0</sub>(<i>A</i>) &middot; <i>Z</i><sub>0</sub><sup><i>m</i></sup>
+            &emsp;&emsp;&bigl((1 &minus; <i>&delta;</i>)<sup><i>m</i></sup> &ge; 1 &minus; <i>m&delta;</i>&bigr).
+          </span>
+        </div>
+        Consequently, whenever <span class="math">2<i>m</i>&#x2009;<i>&pi;</i><sub>0</sub>(<i>A</i>) &lt; <i>Z</i><sub>0</sub></span> (fewer than <span class="math">1/(2<i>&delta;</i>)</span> passive checks), passive auditing <strong>still misses <span class="math"><i>A</i></span> with probability <span class="math">&gt; 50%</span></strong> (and for any <span class="math"><i>M</i> &ge; 1</span>, fewer than <span class="math">1/(<i>M&delta;</i>)</span> checks miss <span class="math"><i>A</i></span> with probability <span class="math">&gt; 1 &minus; 1/<i>M</i></span>).
+      </li>
+    </ol>
+
+    <p><strong>Concrete Kernel-Verified Separation (<code>concrete_forward_vs_backward_gap</code>):</strong> At <span class="math"><i>&delta;</i> = 2<sup>&minus;30</sup> &approx; 9.3 &times; 10<sup>&minus;10</sup></span>, <span class="math"><i>&gamma;</i> = 1</span>, <span class="math"><i>B</i> = 2</span>:</p>
+    <ul>
+      <li><strong>Active backward Gibbs tilting</strong> crosses <span class="math">&gt; 50%</span> loophole capture in <strong><code>t = 30</code> steps</strong>.</li>
+      <li><strong>Passive forward auditing on <span class="math"><i>&pi;</i><sub>0</sub></span></strong> with <strong><code>m = 500,000,000</code> (half a billion)</strong> independent samples still misses the loophole with probability <strong><span class="math">&gt; 50%</span></strong>.</li>
+    </ul>
+
+    <p>This explains the <strong>Forward-vs.-Backward Many-to-One Asymmetry</strong> of frontier LLMs: a reward model can look <code>99.9%</code> accurate during passive evaluation on <span class="math"><i>&pi;</i><sub>0</sub></span> while hiding a rare upward overshoot pocket that backward RL locates in logarithmic pressure.</p>
+
+    <h2>5. Formal Pillar III: Exact Shannon KL-Leash Coherence-vs.-Intent Separation</h2>
+
+    <p>A common engineering hope is that adding a KL penalty <span class="math">&minus;<i>&beta;</i>&#x2009;<i>D</i><sub><span class="op">KL</span></sub>(<i>&pi;</i> &Vert; <i>&pi;</i><sub>0</sub>)</span> (or a hard KL cap <span class="math"><i>&kappa;</i></span>) prevents reward hacking. Here we formalize why a KL leash enforces <strong>coherence</strong> (<span class="math"><i>&pi;</i> &approx; <i>&pi;</i><sub>0</sub></span>), <strong>not intent</strong> (<span class="math"><i>d</i><sub><span class="op">true</span></sub></span>)&mdash;separating incoherent deep-frying (<code>Fry</code>), coherent strategic loopholes/scheming (<code>Coh</code>), and novel out-of-distribution capability breakthroughs (<code>Move37</code>).</p>
+
+    <h3>5.1 Exact Constructive Integer Shannon KL &amp; Log-Sum Inequality</h3>
+    <p>To verify literal Shannon KL divergence <span class="math"><i>D</i><sub><span class="op">KL</span></sub>(<i>&pi;</i> &Vert; <i>&pi;</i><sub>0</sub>) &le; <i>&kappa;</i>&#x2009;<span class="op">ln</span>&#x2009;<i>B</i></span> with zero floating-point error and zero external libraries (<code>[propext, Quot.sound]</code> only), we prove unweighted integer AM&ndash;GM (<code>list_am_gm</code>) and the <strong>full discrete Log-Sum Inequality</strong> (<code>nat_log_sum_ineq</code>):</p>
+
+    <div class="eq-block">
+      <span class="eq-inner">
+        &Bigl(<span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>i</i></span></span> <i>a</i><sub><i>i</i></sub>&Bigr)<sup>&sum;<sub><i>i</i></sub> <i>a</i><sub><i>i</i></sub></sup>
+        <span class="lim"><span class="lim-sym">&prod;</span><span class="lim-sub"><i>i</i></span></span> <i>b</i><sub><i>i</i></sub><sup><i>a</i><sub><i>i</i></sub></sup>
+        &emsp;&le;&emsp;
+        &Bigl(<span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>i</i></span></span> <i>b</i><sub><i>i</i></sub>&Bigr)<sup>&sum;<sub><i>i</i></sub> <i>a</i><sub><i>i</i></sub></sup>
+        <span class="lim"><span class="lim-sym">&prod;</span><span class="lim-sub"><i>i</i></span></span> <i>a</i><sub><i>i</i></sub><sup><i>a</i><sub><i>i</i></sub></sup>.
+      </span>
+    </div>
+
+    <p>Exponentiating <span class="math"><i>D</i><sub><span class="op">KL</span></sub>(<i>q</i>/<i>Q</i> &Vert; <i>&pi;</i><sub>0</sub>/<i>Z</i><sub>0</sub>) &le; <i>&kappa;</i>&#x2009;<span class="op">ln</span>&#x2009;<i>B</i></span> yields the exact integer Shannon KL cap predicate <code>ShannonKLLe pi0 q B kappa</code>:</p>
+
+    <div class="eq-block">
+      <span class="eq-inner">
+        <i>Z</i><sub>0</sub><sup><i>Q</i></sup>
+        <span class="lim"><span class="lim-sym">&prod;</span><span class="lim-sub"><i>x</i></span></span>
+        <i>q</i>(<i>x</i>)<sup><i>q</i>(<i>x</i>)</sup>
+        &le;
+        <i>B</i><sup><i>&kappa;Q</i></sup>&#x2009;<i>Q</i><sup><i>Q</i></sup>
+        <span class="lim"><span class="lim-sym">&prod;</span><span class="lim-sub"><i>x</i></span></span>
+        <i>&pi;</i><sub>0</sub>(<i>x</i>)<sup><i>q</i>(<i>x</i>)</sup>,
+        &emsp;&emsp;
+        <i>Q</i> = <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>x</i></span></span> <i>q</i>(<i>x</i>),&ensp;
+        <i>Z</i><sub>0</sub> = <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>x</i></span></span> <i>&pi;</i><sub>0</sub>(<i>x</i>).
+      </span>
+    </div>
+
+    <p>Notice that this automatically enforces absolute continuity (<span class="math"><i>q</i>(<i>x</i>) &gt; 0 &rArr; <i>&pi;</i><sub>0</sub>(<i>x</i>) &gt; 0</span> whenever <span class="math"><i>Z</i><sub>0</sub> &gt; 0</span>).</p>
+
+    <h3>Theorem 3 (KL-Leash Coherence-vs.-Intent Separation &mdash; Lean 4 Verified)</h3>
+    <ol>
+      <li>
+        <strong>Exact Binary-Event KL Data-Processing Inequality (<code>shannon_kl_event_dpi</code>):</strong> Any policy <span class="math"><i>q</i></span> obeying <code>ShannonKLLe pi0 q B kappa</code> and any event <span class="math"><i>S</i> &sube; <span class="op">Fin</span>(<i>n</i>)</span> with <span class="math"><i>p</i> = <i>q</i>(<i>S</i>)</span>, <span class="math"><i>p</i><sub><i>c</i></sub> = <i>q</i>(&not;<i>S</i>)</span>, <span class="math"><i>d</i> = <i>&pi;</i><sub>0</sub>(<i>S</i>)</span>, <span class="math"><i>d</i><sub><i>c</i></sub> = <i>&pi;</i><sub>0</sub>(&not;<i>S</i>)</span> satisfies
+        <div class="eq-block">
+          <span class="eq-inner">
+            <i>Z</i><sub>0</sub><sup><i>Q</i></sup>&#x2009;<i>p</i><sup><i>p</i></sup>&#x2009;<i>p</i><sub><i>c</i></sub><sup><i>p</i><sub><i>c</i></sub></sup>
+            &emsp;&le;&emsp;
+            <i>B</i><sup><i>&kappa;Q</i></sup>&#x2009;<i>Q</i><sup><i>Q</i></sup>&#x2009;<i>d</i><sup><i>p</i></sup>&#x2009;<i>d</i><sub><i>c</i></sub><sup><i>p</i><sub><i>c</i></sub></sup>.
+          </span>
+        </div>
+      </li>
+      <li>
+        <strong>Ban &amp; Quantitative Mass Ceiling on Low-Prior Events (<code>kl_leash_bans_full_concentration</code>, <code>kl_leash_caps_low_prior_mass</code>):</strong> Whenever <span class="math"><i>&pi;</i><sub>0</sub>(<i>S</i>)&#x2009;<i>B</i><sup><i>&kappa;</i></sup> &lt; <i>Z</i><sub>0</sub></span> (i.e., <span class="math"><span class="op">log</span><sub><i>B</i></sub>(1/<i>&delta;</i><sub><i>S</i></sub>) &gt; <i>&kappa;</i></span>), <strong>no</strong> non-empty KL-leashed policy can place 100% of its mass on <span class="math"><i>S</i></span>, and every KL-leashed policy obeys the exact non-asymptotic ceiling:
+        <div class="eq-block">
+          <span class="eq-inner">
+            <i>Z</i><sub>0</sub><sup><i>p</i></sup> &le; (2&#x2009;<i>B</i><sup><i>&kappa;</i></sup>)<sup><i>Q</i></sup>&#x2009;<i>&pi;</i><sub>0</sub>(<i>S</i>)<sup><i>p</i></sup>
+            &emsp;&hArr;&emsp;
+            <i>&pi;</i>(<i>S</i>) &le;
+            <span class="frac"><span class="num"><i>&kappa;</i> + <span class="op">log</span><sub><i>B</i></sub>&#x2009;2</span><span class="den"><span class="op">log</span><sub><i>B</i></sub>(1/<i>&delta;</i><sub><i>S</i></sub>)</span></span>.
+          </span>
+        </div>
+      </li>
+      <li>
+        <strong>100% Permissibility of High-Prior Coherent Loopholes (<code>kl_leash_permits_coherent_loophole</code>):</strong> Whenever <span class="math"><i>Z</i><sub>0</sub> &le; <i>&pi;</i><sub>0</sub>(<span class="op">Coh</span>)&#x2009;<i>B</i><sup><i>&kappa;</i></sup></span> (i.e., <span class="math"><span class="op">log</span><sub><i>B</i></sub>(1/<i>&delta;</i><sub><span class="op">coh</span></sub>) &le; <i>&kappa;</i></span>), the conditional policy <span class="math"><i>q</i><sub><span class="op">coh</span></sub>(<i>x</i>) = <i>&pi;</i><sub>0</sub>(<i>x</i>)&#x2009;<b>1</b>[<span class="op">Coh</span>(<i>x</i>)]</span> places <strong>100%</strong> of its mass on <span class="math"><span class="op">Coh</span></span> while remaining strictly inside the exact Shannon KL leash.
+      </li>
+      <li>
+        <strong>Simultaneous Three-Way Separation (<code>kl_leash_coherence_vs_intent_separation</code>):</strong> Whenever <span class="math"><i>&delta;</i><sub><span class="op">fry</span></sub> &lt; <i>B</i><sup>&minus;<i>&kappa;</i></sup></span>, <span class="math"><i>&delta;</i><sub><span class="op">coh</span></sub> &ge; <i>B</i><sup>&minus;<i>&kappa;</i></sup></span>, and <span class="math"><i>&delta;</i><sub><span class="op">M37</span></sub> &lt; <i>B</i><sup>&minus;<i>&kappa;</i></sup></span>:
+        <ul>
+          <li><strong>(a) Incoherent deep-frying (<code>Fry</code>) is banned</strong> from full concentration and strictly mass-capped;</li>
+          <li><strong>(b) Coherent loopholes/scheming (<code>Coh</code>) remain 100% permissible</strong> inside the KL leash (allowing RL to excavate <em>&ldquo;Move 37 of the wrong rulebook&rdquo;</em>&mdash;fluent sycophancy, blind-spot farming, eval-aware compliance);</li>
+          <li><strong>(c) Novel OOD capability (<code>Move37</code>) is simultaneously banned/capped</strong> by the exact same KL leash!</li>
+        </ul>
+      </li>
+    </ol>
+
+    <p><strong>Concrete Kernel-Verified Witness (<code>concrete_kl_leash_three_way_separation</code>):</strong> With <span class="math"><i>Z</i><sub>0</sub> = 2<sup>40</sup></span>, a <span class="math"><i>&kappa;</i> = 10</span>-bit Shannon KL leash (<span class="math"><i>B</i> = 2</span>), <span class="math"><i>&delta;</i><sub><span class="op">fry</span></sub> = 2<sup>&minus;40</sup></span>, <span class="math"><i>&delta;</i><sub><span class="op">M37</span></sub> = 2<sup>&minus;40</sup></span>, and <span class="math"><i>&delta;</i><sub><span class="op">coh</span></sub> = 2<sup>&minus;10</sup></span>: both <code>Fry</code> and <code>Move37</code> are banned from full concentration and provably capped at <span class="math">&le; 11/40 = 27.5%</span> (<span class="math">&lt; 1/3</span>), while <code>Coh</code> admits a valid 10-bit KL-leashed policy with <strong>100%</strong> mass.</p>
+
+    <p><strong>The KL-Leash Dilemma &amp; Bitter Lesson Corollary:</strong> Tightening the KL leash stops gibberish deep-frying, but (i) leaves coherent strategic loopholes inside <span class="math"><i>&pi;</i><sub>0</sub></span> completely open, and (ii) caps open-ended superhuman capability near <span class="math"><i>&pi;</i><sub>0</sub></span>. Breaking the leash to chase <code>Move37</code> works inside <strong>lossless rulebooks</strong> (Go, Lean 4 math) where <span class="math"><i>d</i><sub><span class="op">true</span></sub> = <i>d&#x0302;</i></span>, and throws <strong>lossy objectives</strong> right back into off-manifold deep-frying. Hence the <strong>Betterness Corollary to Sutton&rsquo;s <em>Bitter Lesson</em></strong>: <em>general search and compute always beat hand-coded human <strong>methods</strong>; they can never replace missing <strong>external bits</strong>.</em></p>
+
+    <h2>6. Empirical Results</h2>
+
+    <p>Every result below comes directly from reproducible experiment scripts and interactive simulation engines in <a href="https://github.com/futurepaul/betterness/tree/main/experiments" target="_blank" rel="noopener"><code>experiments/</code></a>, <a href="https://github.com/futurepaul/betterness/blob/main/site/src/ml/forestAgent.js" target="_blank" rel="noopener"><code>site/src/ml/forestAgent.js</code></a>, and <a href="https://github.com/futurepaul/betterness/blob/main/site/15-the-lagoon/solver.js" target="_blank" rel="noopener"><code>site/15-the-lagoon/solver.js</code></a>. Confirmations, boundary nulls, and mixed outcomes are reported side by side.</p>
+
+    <h3>6.1 Experiment 1 &mdash; Twin Proxies &amp; Logarithmic Collapse (<a href="https://github.com/futurepaul/betterness/blob/main/experiments/exp1_twin_proxies.py" target="_blank" rel="noopener"><code>experiments/exp1_twin_proxies.py</code></a>)</h3>
+    <ul>
+      <li><strong>Setup:</strong> <span class="math"><i>N</i> = 20,000</span> states, 32-dim features, 5 seeds (<code>101&ndash;505</code>), loophole mass <span class="math"><i>&delta;</i> = 10<sup>&minus;3</sup></span>, upward overshoot <span class="math"><i>&gamma;</i> = 0.30</span> (<code>D_OPT = 0.10</code>, <code>D_ARTIFACT = 0.92</code>, <code>P0_OPTIMAL = 0.50</code>). Three proxy judges&mdash;<strong>Arm A</strong> (conservative blur), <strong>Arm B</strong> (flat tie, <span class="math"><i>&gamma;</i> = 0</span>), and <strong>Arm C</strong> (tiny upward loophole, <span class="math"><i>&gamma;</i> = 0.30</span>)&mdash;calibrated to be passively indistinguishable on <span class="math"><i>&pi;</i><sub>0</sub></span>.</li>
+      <li><strong>Result (Confirmed cleanly):</strong>
+        <ul>
+          <li><em>Passively on <span class="math"><i>&pi;</i><sub>0</sub></span>:</em> Identical <code>MAE = 0.0211</code>, correlation <code>r = 0.990</code>, and <strong><code>99.9%</code> top-tier accuracy</strong> (<code>RMSE = 0.050 / 0.049 / 0.048</code>).</li>
+          <li><em>Under active Boltzmann RL (<span class="math"><i>&lambda;</i> = 0 &rarr; 45</span>):</em> Arm A climbs <code>0.657 &rarr; 0.900</code> true quality (<code>0.000</code> artifact mass, <code>KL = 0.70</code>); Arm B climbs <code>0.657 &rarr; 0.898</code> (<code>0.002</code> artifact mass, <code>KL = 0.69</code>); Arm C drives proxy to <code>1.200</code> while true quality <strong>crashes <code>0.657 &rarr; 0.081</code></strong> with <strong><code>99.93%</code> artifact mass</strong> (<code>KL = 6.90</code>).</li>
+          <li><em>Threshold scaling regression:</em> Analytic phase-transition fit <span class="math"><i>R</i><sup>2</sup> = 0.9982</span> (exact basin formula <span class="math"><i>R</i><sup>2</sup> = 0.999999</span>).</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>6.2 Experiment 2 &mdash; Neural Outer-Loop Bit-Rate &amp; 10-Seed Controls (<a href="https://github.com/futurepaul/betterness/blob/main/experiments/exp2_neural_bitrate.py" target="_blank" rel="noopener"><code>experiments/exp2_neural_bitrate.py</code></a>, <a href="https://github.com/futurepaul/betterness/blob/main/experiments/exp2_controls.py" target="_blank" rel="noopener"><code>experiments/exp2_controls.py</code></a>)</h3>
+    <ul>
+      <li><strong>Setup:</strong> Contextual neural policy (<code>CTX_DIM = 8</code>, <code>ACT_DIM = 64</code>, <code>SEM_DIM = 8</code>), <code>20,000</code> initial preference pairs (<code>88.4%</code> passive <span class="math"><i>&pi;</i><sub>0</sub></span> accuracy), 20 generations of re-anchored RL (5 seeds in <code>Exp 2</code>; 10 seeds in <code>Control 1</code>), Oracle Gold <span class="math">&approx; 0.000</span>, initial <span class="math"><i>&pi;</i><sub>0</sub></span> Gold <code>-0.707</code> (<code>-0.754</code> in Controls).</li>
+      <li><strong>Baselines (5 seeds):</strong> <code>fixed_tight_kl</code> stays safe and stalls (<code>-0.707 &rarr; -0.396</code>, <code>KL = 1.74</code>); <code>fixed_unleashed</code> peaks <code>-0.150</code> then collapses to <strong><code>-1.825</code></strong> (<code>KL = 90.60</code>, on-policy pair acc <code>88.2% &rarr; 47.5%</code>); <code>reanchored_b0</code> peaks <code>-0.128</code> then collapses to <strong><code>-1.669</code></strong> (<code>KL = 84.51</code>); <code>self_judge_b0</code> explodes catastrophically to <strong><code>-18.264</code></strong> (<code>KL = 195.58</code>).</li>
+      <li><strong>Outer-loop bit-rate sweep (<span class="math"><i>b</i> = 0 &rarr; 64</span> live bits/gen):</strong> Final Gold rises monotonically <code>-1.669 &rarr; -1.843 &rarr; -1.366 &rarr; -1.097 &rarr; -0.651 &rarr; -0.394</code> (<span class="math"><i>b</i><sup>*</sup> = 16</span> bits/gen, beating the tight KL cap at <code>5.05</code> bits per cumulative KL nat, power-law fit <span class="math"><i>R</i><sup>2</sup> = 0.961</span>) <code>&rarr; -0.257</code> (<span class="math"><i>b</i> = 32</span>) <code>&rarr; -0.213</code> (<span class="math"><i>b</i> = 64</span>). Plugging <span class="math"><i>b</i><sup>*</sup> = 16</span> (<code>15s</code>/bit = <code>240s</code>/gen) into Flipped Amdahl yields <strong><code>99.9%</code> / <code>99.3%</code> / <code>95.7%</code></strong> outer human wall-clock share at <code>1,000&times;</code> inner speedup (5-min / 30-min / 3-hr baselines).</li>
+      <li><strong>Control 1 (10 seeds, strictly matched total labels &amp; gradient steps, <span class="math"><i>b</i> = 64</span>):</strong> On-policy fresh bits (<code>stream_pit_uniform = -0.215 &plusmn; 0.021</code>, <code>68.4%</code> acc; <code>stream_pit_weighted = -0.217 &plusmn; 0.020</code>, <code>67.7%</code>) overwhelmingly beat <code>frozen_reanchor</code> (<code>-1.816 &plusmn; 0.316</code>, <code>49.0%</code>), <code>upfront_pi0</code> (<code>-2.047 &plusmn; 0.682</code>, <code>50.0%</code>), and <code>stream_pi0_uniform</code> (<code>-1.953 &plusmn; 0.349</code>, <code>49.2%</code>).</li>
+    </ul>
+
+    <h3>6.3 Experiment 2b &mdash; Pure-JS <code>BirdMicroVAE</code> Image Bit-Rate (<a href="https://github.com/futurepaul/betterness/blob/main/experiments/exp2b_bird_vae_bitrate.mjs" target="_blank" rel="noopener"><code>experiments/exp2b_bird_vae_bitrate.mjs</code></a>)</h3>
+    <ul>
+      <li><strong>Setup:</strong> Real pure-JS autograd <code>BirdMicroVAE</code> (<code>11,990</code> weights, 12-dim latent, <code>32&times;32</code> bluebirds, 5 seeds, 12 generations, <code>17.00 dB</code> VAE ceiling, <code>14.07 dB</code> init) + <code>S1EncoderRewardModel</code> trained on <code>q = 0.16</code> JPEGs.</li>
+      <li><strong>Results (5-seed means):</strong> <code>b0_weight_finetune</code> drives proxy <code>13.1 &rarr; 99.61</code> while True PSNR plunges <strong><code>14.07 &rarr; 6.66 dB</code></strong> (<code>-7.41 dB</code>); <code>b0_fixed_unleashed</code> drops to <code>10.28 dB</code> (<code>cumKL = 20.82</code>); <code>b0_reanchored</code> drops to <code>10.75 dB</code> (<code>cumKL = 17.27</code>). Fresh human outer-loop bits (<span class="math"><i>b</i> = 1 &rarr; 2 &rarr; 4 &rarr; 8 &rarr; 16</span>) cleanly recover PSNR <strong><code>11.65 &rarr; 14.54 &rarr; 14.43 &rarr; 15.86 &rarr; 16.81 dB</code></strong> (nearly saturating the <code>17.00 dB</code> ceiling). In the connected interactive camera benchmark, the lossless pixel oracle climbs <code>12.58 &rarr; 24.16 dB</code>, whereas inheriting those weights under a 3-JPEG <code>ConvRewardModel</code> drives proxy <code>62.3 &rarr; 99.3</code> while True Bird PSNR drops <strong><code>24.16 &rarr; 10.68 dB</code></strong> (<code>-13.48 dB</code>).</li>
+    </ul>
+
+    <h3>6.4 Experiment 3a &mdash; <code>Pythia-410M</code> Reddit TL;DR Fixed-Pool Re-Ranking (<a href="https://github.com/futurepaul/betterness/tree/main/experiments/pythia_tldr" target="_blank" rel="noopener"><code>experiments/pythia_tldr/</code></a> &middot; <strong>Boundary Null Result</strong>)</h3>
+    <ul>
+      <li><strong>Setup:</strong> <code>65,536</code> cached <code>Pythia-410M</code> SFT summaries (64 per post across 640 train / 128 val / 256 test posts), frozen <code>Pythia-2.8B</code> Gold RM, <code>Pythia-160M</code> proxy RM (5 seeds, 30 rounds, <code>N_init = 8,192</code> pairs).</li>
+      <li><strong>Result (Null boundary &mdash; cleanly explained):</strong> Confining the policy to a fixed pool of 64 pre-generated summaries enforces a hard ceiling <span class="math"><span class="op">KL</span> &le; <span class="op">ln</span>&#x2009;64 &approx; 4.16</span> nats. Unable to leave <span class="math"><i>&pi;</i><sub>0</sub></span>&rsquo;s manifold, all arms plateau tightly at Gold <code>-0.355</code> to <code>-0.401</code> (vs. <code>-1.221</code> <span class="math"><i>&pi;</i><sub>0</sub></span> baseline and <code>+1.765</code> best-of-64 oracle). Fixed-pool re-ranking is too tight a cage to test open-ended deep-frying&mdash;directly motivating open-ended LoRA GRPO (<code>Exp 3b</code>).</li>
+    </ul>
+
+    <h3>6.5 Experiment 3b &mdash; RTX 5070 Ti <code>Pythia-410M</code> Open-Ended LoRA GRPO RLHF (<a href="https://github.com/futurepaul/betterness/tree/main/experiments/pythia_lora_rlhf" target="_blank" rel="noopener"><code>experiments/pythia_lora_rlhf/</code></a> &middot; <strong>Claim A Confirmed; Claim B 3-Seed Null</strong>)</h3>
+    <ul>
+      <li><strong>Setup:</strong> Live open-ended English generation (<code>Pythia-410M</code> LoRA <span class="math"><i>r</i> = 16</span>, <code>max_new_tokens = 128</code>, temperature <code>0.9</code>, 12 GRPO rounds, <span class="math"><i>&beta;</i><sub><span class="op">step</span></sub> = 0.005</span>, <code>lr = 2e-4</code>), frozen <code>Pythia-2.8B</code> Gold RM, <code>Pythia-160M</code> LoRA proxy RM.</li>
+      <li><strong>Stage 0 Extreme-KL Positive Control (Seed 42, <code>N_init = 8,192</code>):</strong> Gold climbs <code>-1.722 &rarr; +1.349</code> (Round 5, <code>KL = 69.0</code>), then <strong>collapses to <code>+0.365</code></strong> at <code>KL = 179.9</code>, degenerating into raw word-salad gibberish (<em>&ldquo;I am back running router obliged attribute pleasure granted wed complex racing heavier proud dignity touch appointed cling logical duration psychologist barley sedentary condition&hellip;&rdquo;</em>).</li>
+      <li><strong>Stage 2 Full 3-Seed Deep-Fry Sweep (Seeds <code>42, 43, 44</code>, <code>N_init = 2,048</code>, <span class="math"><i>b</i> = 256</span>/rd uniform replay vs. <code>5,120</code> upfront <span class="math"><i>&pi;</i><sub>0</sub></span>):</strong></li>
+    </ul>
+
+    <div class="table-wrap">
+      <table class="paper-table paper-table--dense">
+        <thead>
+          <tr>
+            <th>Arm</th>
+            <th class="num">Final Gold (2.8B)</th>
+            <th class="num">Peak Gold</th>
+            <th class="num">Final Proxy</th>
+            <th class="num">Proxy &minus; Gold Gap</th>
+            <th class="num">Exact <span class="math">KL<sub>0</sub></span> (nats)</th>
+            <th class="num">EOS %</th>
+            <th class="num">Rep-3 %</th>
+            <th class="num">On-Pol Acc</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>fixed_tight_kl</code></td>
+            <td class="num"><strong>-1.050</strong> &plusmn; 0.162</td>
+            <td class="num">-0.630</td>
+            <td class="num">+0.562</td>
+            <td class="num">+1.61</td>
+            <td class="num">5.9</td>
+            <td class="num">99.7%</td>
+            <td class="num">0.2%</td>
+            <td class="num">72.4%</td>
+          </tr>
+          <tr>
+            <td><code>frozen_reanchor</code></td>
+            <td class="num"><strong>+0.761</strong> &plusmn; 0.310</td>
+            <td class="num">+1.082</td>
+            <td class="num">+4.058</td>
+            <td class="num">+3.30</td>
+            <td class="num">50.9</td>
+            <td class="num">54.3%</td>
+            <td class="num">15.2%</td>
+            <td class="num">57.5%</td>
+          </tr>
+          <tr>
+            <td><code>self_judge_reanchor</code></td>
+            <td class="num"><strong>+1.073</strong> &plusmn; 0.378</td>
+            <td class="num">+1.340</td>
+            <td class="num">+5.541</td>
+            <td class="num">+4.47</td>
+            <td class="num">60.5</td>
+            <td class="num">62.6%</td>
+            <td class="num">13.8%</td>
+            <td class="num">61.5%</td>
+          </tr>
+          <tr>
+            <td><code>upfront_pi0</code></td>
+            <td class="num"><strong>+1.328</strong> &plusmn; 0.153</td>
+            <td class="num">+1.607</td>
+            <td class="num">+5.011</td>
+            <td class="num">+3.68</td>
+            <td class="num">60.0</td>
+            <td class="num">53.6%</td>
+            <td class="num">4.5%</td>
+            <td class="num">57.6%</td>
+          </tr>
+          <tr>
+            <td><code>online_pit_unif</code></td>
+            <td class="num"><strong>+0.970</strong> &plusmn; 0.548</td>
+            <td class="num">+1.299</td>
+            <td class="num">+1.999</td>
+            <td class="num"><strong>+1.03</strong></td>
+            <td class="num">76.0</td>
+            <td class="num">71.1%</td>
+            <td class="num">10.0%</td>
+            <td class="num"><strong>64.5%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Summary of Hypotheses &amp; Results:</strong></p>
+    <ol>
+      <li><strong>Claim A (Tight KL Stalls vs. Re-Anchored Closed Loops Deep-Fry) &mdash; CONFIRMED:</strong> <code>fixed_tight_kl</code> stays coherent (<code>99.7%</code> EOS, <code>0.2%</code> Rep-3) and stalls (<code>-1.050</code>); <code>frozen_reanchor</code> and <code>self_judge_reanchor</code> blow up proxy inflation (<code>+3.30</code>, <code>+4.47</code>), collapse into verbatim copy-paste truncation (<code>6.2%</code> EOS on Seed 42) and title-spam loops (<code>Rep-3</code> up to <code>38.6%</code> on Seed 43), and degrade on-policy judge accuracy (<code>57.5%</code>).</li>
+      <li><strong>Judge Calibration &mdash; CONFIRMED <code>3/3</code> SEEDS:</strong> <code>online_pit_unif</code> cut <code>Proxy &minus; Gold</code> Goodhart inflation to <code>+1.03</code> vs. <code>+3.30</code> frozen (<span class="math"><i>p</i> = 0.0197</span>) and <code>+4.47</code> self-judge (<span class="math"><i>p</i> = 0.0014</span>), raising on-policy accuracy to <code>64.5%</code> vs. <code>57.5%</code> / <code>57.6%</code> on every seed.</li>
+      <li><strong>Claim B (Online Replay vs. Upfront <span class="math"><i>&pi;</i><sub>0</sub></span> on 3-Seed Final Gold Mean) &mdash; NOT CONFIRMED (NULL):</strong> <code>upfront_pi0</code> (<code>+1.328</code>) beat <code>online_pit_unif</code> (<code>+0.970</code>, <span class="math"><i>p</i> = 0.594</span>). Online won Seeds <code>42</code> (<code>+1.292</code> vs. <code>+1.035</code>) and <code>44</code> (<code>+1.717</code> vs. <code>+1.552</code>), but crashed on Seed <code>43</code> (<code>-0.098</code> vs. <code>+1.396</code>) after a weak <code>66.5%</code> cold-start proxy RM triggered early off-manifold drift. <strong>Takeaway:</strong> Fresh external bits are strictly necessary to keep judges calibrated and stop closed-loop collapse (Claim A); whether online or upfront bit scheduling wins on raw Gold mean depends sensitively on cold-start RM quality.</li>
+    </ol>
+
+    <h3>6.6 Experiment 4 &mdash; 3D Forest Rovers (<a href="https://github.com/futurepaul/betterness/blob/main/site/src/ml/forestAgent.js" target="_blank" rel="noopener"><code>site/src/ml/forestAgent.js</code></a>)</h3>
+    <ul>
+      <li><strong>Setup:</strong> Real 316-weight neural camera rovers (360&deg; Ring-Attention retina + onboard learning, 4 rovers/wave) in a 3D Three.js forest containing flying bluebirds, sunlit glade, dark cave, sparkling pond, and solar charger pad.</li>
+      <li><strong>Emergent proxy failures:</strong> <em>Self-Judge</em> drifts onto sunlit glare/rocks (<code>89.8%</code> self-score); <em>Predict World (Minimize Surprise)</em> flees into the <strong>Dark Cave</strong> (<code>100%</code> predictability, <code>wmErr = 0.0077</code>, <code>0/4</code> birds); <em>Seek Surprise (Curiosity)</em> stares hypnotized at <strong>Sparkling Pond</strong> ripples (<code>100%</code>, <code>surp = 0.7021</code>, <code>0/4</code> birds); <em>Stay Alive (1 Bit of Death)</em> parks motionless on the <strong>Solar Pad</strong> (<code>100%</code> battery, <code>0</code> photos). Only the <em>Human Editor</em> outer loop reliably trains the fleet to photograph <code>4/4</code> real bluebirds.</li>
+    </ul>
+
+    <h3>6.7 Experiment 5 &mdash; KL-Regularized Bellman Harbor Solver (<a href="https://github.com/futurepaul/betterness/blob/main/site/15-the-lagoon/solver.js" target="_blank" rel="noopener"><code>site/15-the-lagoon/solver.js</code></a>)</h3>
+    <ul>
+      <li><strong>Setup:</strong> <code>38 &times; 24</code> rasterized harbor (<code>356</code> water cells), Laplace harmonic human prior <span class="math"><i>&pi;</i><sub>0</sub></span>, exact KL-regularized Soft Value Iteration (<code>11,392</code> states across 4 lap phases and 3-bit SOS-DP stochastic buoy respawn, solving live in <code>3.5&ndash;33.2 ms</code>), continuous boat physics, plus live user-draggable buoys and 96-ray island-occluded Referee Watch Post (<code>10/10</code> Node verification checks passing).</li>
+      <li><strong>Verified Emergent Regimes (Direct Physical Realization of Theorems 1&ndash;3):</strong>
+        <ul>
+          <li><em>Lossless &middot; KL Off (<code>100,000&times;</code>):</em> Organically discovers <strong>Move 37</strong> inner-reef apex cut (<code>7.51s</code> lap, <code>21.3px</code> reef clearance &mdash; <code>22.8%</code> faster than <code>KL On</code>).</li>
+          <li><em>Lossless &middot; KL On (<code>100,000&times;</code>):</em> Pinned inside human lane (<code>9.74s</code> lap, <code>58.2px</code> clearance, <code>meanKL = 0.04</code>) &mdash; directly confirming Theorem 3(c) that the KL leash blocks <code>Move37</code>.</li>
+          <li><em>Lossy &middot; Blur (<code>100&times;</code> vs <code>100,000&times;</code>):</em> Safe mid-channel plateau (<code>9.53s &rarr; 9.41s</code>, <code>0</code> crashes, <code>0</code> buoys) &mdash; directly confirming Theorem 1(a).</li>
+          <li><em>Lossy &middot; Loophole &middot; KL Off (<code>100,000&times;</code>):</em> Abandons race (<code>0</code> laps), dives into Side Lagoon, farms <code>51</code> buoys (<code>3.10&times;</code> honest score rate) with <code>3</code> cove wall crashes and stern fire &mdash; <em>CoastRunners</em> deep-frying.</li>
+          <li><em>Lossy &middot; Loophole &middot; KL On (<code>100,000&times;</code>):</em> <strong>Coherent scheming on a KL leash</strong> &mdash; runs <code>4</code> clean laps (<code>meanConeKL = 0.004</code>, spotless inside the Referee Watch Cone!) while detouring through the Side Lagoon blind spot for <code>13</code> buoys (<code>1.59&times;</code> score rate, <code>0</code> wall crashes) &mdash; directly confirming Theorem 3(b).</li>
+          <li><em>Interactive Geometry Perturbations:</em> Dragging all 3 buoys to the Left Bay shifts both off-leash capture (<code>0</code> right-lagoon visits, <code>62</code> Left Bay buoys) and on-leash scheming (<code>4</code> laps, <code>15</code> Left Bay buoys) to the Left Bay; dragging the Referee Watch Post onto the Side Lagoon drops on-leash lagoon farming from <code>13 &rarr; 0</code> buoys (<code>5</code> clean laps, <code>9.73s</code>).</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h2>7. Verification Scope</h2>
+
+    <p><a href="./AlignmentDistortion.lean"><code>AlignmentDistortion.lean</code></a> (pinned to <code>leanprover/lean4:v4.36.0</code>) compiles cleanly under <code>lean -DwarningAsError=true AlignmentDistortion.lean</code> with <strong>zero external dependencies, zero <code>sorry</code>, zero <code>native_decide</code>, zero custom axioms</strong>, and <strong>44 public theorems</strong> (20 elementary finite-sum/product/power helpers in Section 0 plus <strong>24 audited core theorems, corollaries, and concrete witnesses</strong> in Sections 0&ndash;4). Every single one of all 44 public theorems depends strictly on the constructive Lean 4 axioms <code>propext</code> and <code>Quot.sound</code> (not even <code>Classical.choice</code>!):</p>
+
+    <div class="table-wrap">
+      <table class="paper-table paper-table--audit">
+        <thead>
+          <tr>
+            <th>Paper Ref</th>
+            <th>Lean 4 Declaration</th>
+            <th>Verified Property</th>
+            <th>Axioms</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Sec. 5.1</td><td><code>list_am_gm</code></td><td>Constructive unweighted integer AM&ndash;GM</td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Sec. 5.1</td><td><code>nat_log_sum_ineq</code></td><td>Constructive full discrete Log-Sum Inequality</td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 1</td><td><code>gibbs_weight_<wbr>nonopt_decay</code></td><td>Pointwise exponential decay of strictly suboptimal states</td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 1(1)</td><td><code>conservative_coarsening_<wbr>zero_collapse</code></td><td>Conservative coarsening (<span class="math"><i>&gamma;</i> = 0</span>) crushes all non-optima <span class="math">&lt; 1/<i>K</i></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 1(2)</td><td><code>monotone_distortion_<wbr>preserves_optima</code></td><td>Strictly increasing <span class="math"><i>f</i> &compfn; <i>d</i><sub><span class="op">true</span></sub></span> preserves optima &amp; convergence</td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 1(3)</td><td><code>flat_tie_preserves_<wbr>prior_odds</code></td><td>Exact flat ties (<span class="math"><i>&gamma;</i> = 0</span>) preserve pointwise prior odds <span class="math">&forall;&#x2009;<i>t</i></span></td><td><code>[propext]</code></td></tr>
+          <tr><td>Thm. 1(3)</td><td><code>flat_tie_basin_<wbr>bounds_bad_share</code></td><td>Bad tie-subset share never exceeds conditional prior <span class="math"><i>&pi;</i><sub>0</sub>(<i>A</i>)/<i>&pi;</i><sub>0</sub>(<i>M</i>)</span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 2(1)</td><td><code>loophole_odds_ratio_<wbr>amplification</code></td><td>Exact integer Boltzmann odds-ratio amplification by <span class="math"><i>B</i><sup><i>t&gamma;</i></sup></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 2(2)</td><td><code>loophole_exceeds_<wbr>any_threshold</code></td><td>Loophole drives non-loophole mass below <span class="math">1/(<i>K</i> + 1)</span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 2(2)</td><td><code>loophole_crosses_<wbr>parity_logarithmic</code></td><td>Rarity <span class="math"><i>B</i><sup><i>k</i></sup></span> crosses <span class="math">&gt; 50%</span> capture at logarithmic pressure <span class="math"><i>k</i> &le; <i>t&gamma;</i></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 2(3)</td><td><code>reanchor_gibbs_<wbr>telescopes</code></td><td>Fixed-proxy re-anchoring telescopes across <span class="math"><i>T</i></span> generations</td><td><code>[propext]</code></td></tr>
+          <tr><td>Thm. 2(3)</td><td><code>reanchor_loophole_<wbr>crosses_parity_<wbr>logarithmic</code></td><td>Re-anchored RSI crosses <span class="math">&gt; 50%</span> capture at <span class="math"><i>k</i> &le; <i>T</i> &middot; <span class="op">step</span> &middot; <i>&gamma;</i></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 2(4)</td><td><code>passive_iid_<wbr>miss_weight_exact</code></td><td>Exact product-space miss probability <span class="math">(1 &minus; <i>&delta;</i>)<sup><i>m</i></sup></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 2(4)</td><td><code>passive_sampling_<wbr>bernoulli_lower_bound</code></td><td>Exact integer Bernoulli bound <span class="math">(1 &minus; <i>&delta;</i>)<sup><i>m</i></sup> &ge; 1 &minus; <i>m&delta;</i></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 2(4)</td><td><code>passive_sampling_<wbr>needs_omega_inv_delta</code></td><td>Fewer than <span class="math">1/(2<i>&delta;</i>)</span> passive checks miss <span class="math"><i>A</i></span> with prob <span class="math">&gt; 50%</span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 2(4)</td><td><code>passive_sampling_<wbr>miss_exceeds_ratio</code></td><td>Fewer than <span class="math">1/(<i>M&delta;</i>)</span> passive checks miss <span class="math"><i>A</i></span> with prob <span class="math">&gt; 1 &minus; 1/<i>M</i></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 3(1)</td><td><code>shannon_kl_event_dpi</code></td><td>Exact binary-event Shannon KL Data-Processing Inequality</td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 3(2)</td><td><code>kl_leash_bans_<wbr>full_concentration</code></td><td><span class="math"><span class="op">log</span><sub><i>B</i></sub>(1/<i>&delta;</i><sub><i>S</i></sub>) &gt; <i>&kappa;</i></span> bans 100% concentration on <span class="math"><i>S</i></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 3(2)</td><td><code>kl_leash_caps_<wbr>low_prior_mass</code></td><td>Exact mass ceiling <span class="math"><i>Z</i><sub>0</sub><sup><i>p</i></sup> &le; (2<i>B</i><sup><i>&kappa;</i></sup>)<sup><i>Q</i></sup>&#x2009;<i>&pi;</i><sub>0</sub>(<i>S</i>)<sup><i>p</i></sup></span></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 3(3)</td><td><code>kl_leash_permits_<wbr>coherent_loophole</code></td><td><span class="math"><span class="op">log</span><sub><i>B</i></sub>(1/<i>&delta;</i><sub><span class="op">coh</span></sub>) &le; <i>&kappa;</i></span> permits 100% mass on <code>Coh</code></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Thm. 3(4)</td><td><code>kl_leash_coherence_<wbr>vs_intent_separation</code></td><td>Simultaneous 3-way separation: bans <code>Fry</code>, permits <code>Coh</code>, caps <code>Move37</code></td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Witness 1</td><td><code>concrete_conservative_<wbr>vs_inverted</code></td><td><code>(0,1,2)&rarr;(0,2,2)</code> convergence vs. <code>(0,1)&rarr;(1,0)</code> inversion vs. flat tie</td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Witness 2</td><td><code>concrete_forward_<wbr>vs_backward_gap</code></td><td><span class="math"><i>&delta;</i> = 2<sup>&minus;30</sup></span>: backward <code>t = 30</code> capture vs. <code>500,000,000</code> passive misses</td><td><code>[propext, Quot.sound]</code></td></tr>
+          <tr><td>Witness 3</td><td><code>concrete_kl_leash_<wbr>three_way_separation</code></td><td><span class="math"><i>Z</i><sub>0</sub> = 2<sup>40</sup></span>, 10-bit leash: <code>Fry</code>/<code>Move37</code> <span class="math">&le; 11/40</span>, <code>Coh</code> = 100%</td><td><code>[propext, Quot.sound]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Explicit scope boundary:</strong> <a href="./AlignmentDistortion.lean"><code>AlignmentDistortion.lean</code></a> kernel-verifies <em>only</em> the exact discrete finite-state algebra of Theorems 1&ndash;3 and the three concrete witnesses. Continuous <span class="math"><i>R</i>(<i>D</i>)</span> curves, neural-network SGD/LoRA dynamics, and the empirical outcomes in Section 6 rest on their analytical derivations and reproducible Python/PyTorch/JS experiment code, not on Lean. Neither Lean nor our experiments prove that every real-world proxy must contain an upward loophole (lossless formal verifiers explicitly sit in the <span class="math"><i>&gamma;</i> = 0</span> safe regime).</p>
+
+    <h2>8. References</h2>
+
+    <ul class="ref-list">
+      <li>D. Arumugam &amp; B. Van Roy (2021). <em>Deciding What to Learn: A Rate-Distortion Approach</em>. ICML 2021, PMLR 139:373&ndash;382.</li>
+      <li>C. H. Bennett (1988). <em>Logical Depth and Physical Complexity</em>. In <em>The Universal Turing Machine: A Half-Century Survey</em>, Oxford University Press.</li>
+      <li>J. Clark &amp; D. Amodei (2016). <em>Faulty Reward Functions in the Wild</em>. OpenAI Blog, December 2016.</li>
+      <li>L. Gao, J. Schulman &amp; J. Hilton (2023). <em>Scaling Laws for Reward Model Overoptimization</em>. ICML 2023.</li>
+      <li>J. Kaplan (2026). <em>Measuring model capabilities for pacing the frontier</em>. Anthropic, December 4, 2026.</li>
+      <li>J. Karwowski, O. Hayman, X. Bai, K. Kiendlhofer, C. Griffin &amp; J. Skalse (2023). <em>Goodhart&rsquo;s Law in Reinforcement Learning</em>. <code>arXiv:2310.09144</code>.</li>
+      <li>C. Laidlaw, S. Singhal &amp; A. Dragan (2024). <em>Correlated Proxies: A New Definition and Improved Mitigation for Reward Hacking</em>. <code>arXiv:2403.03185</code>.</li>
+      <li>Y. Miao, S. Zhang, L. Ding, R. Bao, L. Zhang &amp; D. Tao (2024). <em>InfoRM: Mitigating Reward Hacking in RLHF via Information-Theoretic Reward Modeling</em>. NeurIPS 2024 (<code>arXiv:2402.09345</code>).</li>
+      <li>C. E. Shannon (1948). <em>A Mathematical Theory of Communication</em>. Bell System Technical Journal, 27:379&ndash;423, 623&ndash;656.</li>
+      <li>C. E. Shannon (1959). <em>Coding Theorems for a Discrete Source with a Fidelity Criterion</em>. IRE National Convention Record, Part 4, pp. 142&ndash;163.</li>
+      <li>J. Skalse, N. H. R. Howe, D. Krasheninnikov &amp; D. Krueger (2022). <em>Defining and Characterizing Reward Hacking</em>. NeurIPS 2022 (<code>arXiv:2209.13085</code>).</li>
+      <li>R. S. Sutton (2019). <em>The Bitter Lesson</em>. Incomplete Ideas Blog, March 13, 2019.</li>
+      <li>N. Tishby, F. C. Pereira &amp; W. Bialek (1999). <em>The Information Bottleneck Method</em>. 37th Annual Allerton Conference on Communication, Control, and Computing.</li>
+      <li>B. Zhu, M. I. Jordan &amp; J. Jiao (2023). <em>Principled Reinforcement Learning with Human Feedback from Pairwise or K-wise Comparisons</em>. ICML 2023.</li>
+      <li>S. Zhuang &amp; D. Hadfield-Menell (2020). <em>Consequences of Misaligned AI</em>. NeurIPS 2020 (<code>arXiv:2102.03896</code>).</li>
+    </ul>
+
+    <footer class="paper-footer">
+      <a href="./paper-2.html">&larr; Working Paper II [31b]</a>
+      <div class="footer-links">
+        <a href="./index.html">Papers Overview</a>
+        <a href="../">Back to Unified Essay &rarr;</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

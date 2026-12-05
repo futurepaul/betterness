@@ -1,0 +1,211 @@
+/* Page 19 — The Two Loops · Monochrome Slate + Chalk-Blue (#5FA8FF) */
+html[data-theme="blackboard"] {
+  --accent: #5FA8FF;
+  --accent-ink: #0B1017;
+  --accent-soft: rgba(95, 168, 255, 0.14);
+}
+
+/* Inline Embed Mode (?embed=1) — Clean Stage-Only Presentation */
+html[data-embed="1"],
+html[data-embed="1"] body {
+  min-height: 0;
+}
+
+html[data-embed="1"] .exhibit-layout {
+  grid-template-columns: 1fr !important;
+  min-height: 0;
+}
+
+html[data-embed="1"] .placard,
+html[data-embed="1"] .fn-restore-pill,
+html[data-embed="1"] .fn-spread-root {
+  display: none !important;
+}
+
+html[data-embed="1"] .stage-col {
+  padding: 20px 24px 22px;
+}
+
+.loops-stage {
+  gap: 16px;
+  max-width: 780px;
+}
+
+/* Single Top Control Bar — Locked Geometry (0.000px Shift) */
+.loops-top-bar {
+  width: 100%;
+  max-width: 760px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.channel-group,
+.preset-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.loops-top-bar .btn-quiet {
+  height: 36px;
+  padding: 0 13px;
+  line-height: 34px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: none !important;
+}
+
+.bar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
+.preset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 10px;
+  line-height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: none !important;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.preset-btn:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.preset-btn[aria-pressed="true"],
+.preset-btn.is-active {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+/* 2-Chamber Blueprint Canvas Frame (760 x 460 Logical, 1520 x 920 HiDPI) */
+.loops-canvas-wrap {
+  width: 100%;
+  max-width: 760px;
+  aspect-ratio: 760 / 460;
+  border-radius: var(--radius);
+  background: #16181D;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+#loops-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Fixed-Height Monospace Readout (Strict 22px, Tabular Numerals) */
+.readout-line {
+  width: 100%;
+  max-width: 760px;
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  line-height: 22px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-line strong {
+  color: var(--ink);
+  font-weight: 600;
+  line-height: inherit;
+}
+
+.readout-line .accent-text {
+  color: var(--accent);
+  font-weight: 600;
+  line-height: inherit;
+}
+
+/* Single Bare Unboxed Slider Below Readout */
+.bare-slider {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.bare-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  height: 20px;
+  min-height: 20px;
+  max-height: 20px;
+  line-height: 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.bare-slider-head label {
+  cursor: pointer;
+}
+
+.bare-slider-head strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 6ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+
+.bare-slider .clean-slider {
+  width: 100%;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .loops-top-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bar-divider {
+    display: none;
+  }
+  .readout-line {
+    font-size: 11px;
+  }
+}

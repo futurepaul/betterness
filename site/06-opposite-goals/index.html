@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Opposite Goals — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">Opposite Goals</h1>
+        <button class="listen-btn" type="button" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>It feels natural to assume “good compression” simply keeps the true signal in the data and throws away the noise. <strong>Rate–distortion theory</strong> shows why that is impossible on its own: raw text (<code>P(X)</code>) never specifies which bits are signal.</p>
+        <p>On the stage are two copies of the <strong>exact same 110-word email</strong> from a landlord, tied to one shared budget slider. Drag the budget down from <code>100%</code> to <code>20%</code> (<code>22 words kept</code>). Neither summary is hallucinating, and neither is misreading the page.</p>
+        <p>Under a <strong>lawyer’s distortion function</strong>, dropping a 90-day certified-notice deadline or a <code>$450/day</code> holdover penalty is catastrophic, while coffee plans cost zero to discard. Under a <strong>friend’s distortion function</strong>, human warmth is the entire point. Until an outside goal defines what counts as costly error, “compressing well” has no meaning.</p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner goals-stage">
+        <div class="email-subject-bar">From: Dan (Building 4B) — Spring catch-up</div>
+
+        <div class="dual-cards">
+          <section class="lens-card" aria-labelledby="lawyer-heading">
+            <header class="lens-head">
+              <h2 id="lawyer-heading">Lawyer’s Distortion Function</h2>
+              <span class="lens-count" id="lawyer-count">110 words kept</span>
+            </header>
+            <div class="lens-sub">Penalizes missed obligations, deadlines &amp; liability</div>
+            <p class="email-body" id="lawyer-text"></p>
+          </section>
+
+          <section class="lens-card" aria-labelledby="friend-heading">
+            <header class="lens-head">
+              <h2 id="friend-heading">Friend’s Distortion Function</h2>
+              <span class="lens-count" id="friend-count">110 words kept</span>
+            </header>
+            <div class="lens-sub">Penalizes missed warmth, tone &amp; relationship care</div>
+            <p class="email-body" id="friend-text"></p>
+          </section>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          Compression: 100% words kept (110 / 110) &nbsp;·&nbsp; Drag right to tighten word budget
+        </div>
+
+        <div class="compression-control">
+          <div class="compression-labels">
+            <span><strong>100%</strong> kept (Full email)</span>
+            <span><strong>20%</strong> kept (22 words)</span>
+          </div>
+          <input
+            type="range"
+            id="budget-slider"
+            class="clean-slider"
+            min="0"
+            max="80"
+            step="1"
+            value="0"
+            aria-label="Compression slider from 100% words kept down to 20% words kept"
+          />
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

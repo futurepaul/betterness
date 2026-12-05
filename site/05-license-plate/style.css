@@ -1,0 +1,274 @@
+/* Page 05 — The Information Cutoff · Monochrome Slate (#121418), Crisp Chalk (#F2EFE9), Warm Amber (#E8B04B) */
+html[data-theme="blackboard"] {
+  --accent: #E8B04B;
+  --accent-ink: #141008;
+  --accent-soft: rgba(232, 176, 75, 0.14);
+}
+
+.plate-stage {
+  gap: 16px;
+  max-width: 880px;
+}
+
+/* Side-by-Side Two-Pane Stage (1fr 1fr desktop, stacked < 600px) */
+.plate-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.plate-pane {
+  min-width: 0;
+  border-radius: var(--radius);
+  background: #16181D;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color 0.16s ease;
+}
+
+#pane-predicted.is-below-cutoff {
+  border-color: rgba(232, 176, 75, 0.38);
+}
+
+.pane-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pane-label {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  word-spacing: 0.12em;
+  flex-shrink: 0;
+}
+
+.pane-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pane-badge.is-steady {
+  color: var(--ink);
+}
+
+.pane-badge.is-flickering {
+  color: var(--accent);
+}
+
+.flicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(232, 176, 75, 0.65);
+  flex-shrink: 0;
+}
+
+.pane-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 440;
+  border-radius: var(--radius-sm);
+  background: #111318;
+}
+
+.pane-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-faint);
+  height: 17px;
+  min-height: 17px;
+  max-height: 17px;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.pane-sub strong {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.pane-sub .sub-accent {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* Single Calm Stage Readout Line (Strict Fixed Height -> 0.000px Vertical Drift) */
+.readout-line {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-align: center;
+  height: 20px;
+  min-height: 20px;
+  max-height: 20px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.readout-line .accent-text {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Continuous Input Fidelity Slider (20.0 bits -> 4.0 bits, Cutoff Notch at 8.5 bits) */
+.cutoff-slider-wrap {
+  width: 100%;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 22px;
+}
+
+.cutoff-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  height: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  line-height: 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.cutoff-slider-labels strong {
+  color: var(--ink);
+}
+
+.slider-track-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 20px;
+  min-height: 20px;
+  max-height: 20px;
+}
+
+.slider-track-box .clean-slider {
+  width: 100%;
+  margin: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* Keep slider thumb monochrome chalk above cutoff; warm amber reserved for 8.5-bit cutoff & below-cutoff state */
+.plate-stage input[type="range"].clean-slider::-webkit-slider-thumb {
+  background: #F2EFE9;
+  border: 2px solid #121418;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.plate-stage input[type="range"].clean-slider::-moz-range-thumb {
+  background: #F2EFE9;
+  border: 2px solid #121418;
+  transition: background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.plate-stage input[type="range"].clean-slider.is-below::-webkit-slider-thumb {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(232, 176, 75, 0.4);
+}
+
+.plate-stage input[type="range"].clean-slider.is-below::-moz-range-thumb {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(232, 176, 75, 0.4);
+}
+
+/* Subtle Warm Amber Cutoff Notch at 8.5 bits (11.5 / 16.0 = 71.875% of thumb travel) */
+.cutoff-notch {
+  position: absolute;
+  top: 1px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cutoff-notch-line {
+  width: 2px;
+  height: 18px;
+  background: rgba(232, 176, 75, 0.62);
+  border-radius: 1px;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cutoff-notch-text {
+  margin-top: 5px;
+  height: 14px;
+  line-height: 14px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(232, 176, 75, 0.82);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.cutoff-notch.is-below .cutoff-notch-line {
+  background: var(--accent);
+  box-shadow: 0 0 9px rgba(232, 176, 75, 0.55);
+}
+
+.cutoff-notch.is-below .cutoff-notch-text {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .plate-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .readout-line {
+    font-size: 11px;
+  }
+}

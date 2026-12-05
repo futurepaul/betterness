@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Formal Proofs &amp; Working Papers — Three-Paper Independent Architecture</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B87B1E'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FFFDF8'>↑</text></svg>" />
+  <link rel="stylesheet" href="./paper.css" />
+</head>
+<body>
+  <header class="paper-topbar">
+    <div class="paper-measure topbar-inner">
+      <a class="topbar-back" href="../">&larr; Back to Essay</a>
+      <nav class="topbar-siblings" aria-label="Working Papers navigation">
+        <a href="./index.html" aria-current="page">Overview</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-1.html">Paper I</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-2.html">Paper II</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-3.html">Paper III</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="https://github.com/futurepaul/betterness" target="_blank" rel="noopener">GitHub &nearr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="paper-measure paper-main">
+    <p class="paper-meta-line">The Betterness Problem &middot; Companion Working Papers [31a&ndash;31c] &middot; Lean 4 v4.36.0 &middot; December 2026</p>
+    <h1 class="paper-title">Formal Proofs &amp; Working Papers &mdash; Three-Paper Independent Architecture</h1>
+    <p class="paper-companion">Master index and reproducible verification guide for our three zero-dependency Working Papers (<a href="./paper-1.html">Paper I [31a]</a>, <a href="./paper-2.html">Paper II [31b]</a>, and <a href="./paper-3.html">Paper III [31c]</a>; Markdown source: <a href="./README.md"><code>README.md</code></a>).</p>
+
+    <div class="artifact-bar" aria-label="Direct artifact downloads">
+      <a href="./03-srsi-grsi-pareto.pdf">Paper I .pdf</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./SrsiGrsiPareto.lean" download>SrsiGrsiPareto.lean</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./04-search-conservation.pdf">Paper II .pdf</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./SearchConservation.lean" download>SearchConservation.lean</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./AlignmentDistortion.lean" download>AlignmentDistortion.lean</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./README.md" download>Download README.md</a>
+      <span class="artifact-dot">&middot;</span>
+      <button type="button" class="artifact-print-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <aside class="authors-note" aria-label="Author's Note">
+      <p><strong>Author&rsquo;s Note:</strong> We believe the Rate&ndash;Distortion framing of alignment in Working Paper III&mdash;and its synthesis with logarithmic loophole capture, KL-leashed coherent scheming, and the two-stroke external-bit conservation laws across Papers I&ndash;II&mdash;may be a novel contribution, or at least a novel unifying definition. That said, I am not a professional mathematician or AI researcher. Every mathematical claim below is kernel-checked in zero-dependency Lean 4 (<code>v4.36.0</code>, zero <code>sorry</code>, standard axioms only), and every Lean 4 theorem, axiom check, Python/PyTorch experiment, and empirical null/mixed result is printed in full so you can check our proofs and code yourself and let us know what we missed.</p>
+    </aside>
+
+    <h2>Why Three Independent Working Papers (Not One Giant Monolith)</h2>
+
+    <p>Early drafts risked bundling Pareto geometry, interactive channel capacity, Rate&ndash;Distortion alignment, and empirical RLHF benchmarks into a single tangled argument where any challenge to one layer looked like it threatened everything else. We deliberately refactored the formal program into <strong>three completely independent, self-contained Working Papers</strong>:</p>
+
+    <ul>
+      <li><strong>Zero circular dependencies:</strong> No Lean file imports another Lean file, and no paper assumes a theorem proved only in another paper. Each file compiles standalone from Lean 4 core (<code>leanprover/lean4:v4.36.0</code>) with zero external dependencies (<code>Mathlib</code>-free).</li>
+      <li><strong>One sharp question per paper:</strong> A skeptical mathematician, information theorist, or ML engineer can audit&mdash;or reject&mdash;any one paper on its own exact hypotheses without dragging in the other two.</li>
+      <li><strong>Explicit verification scope:</strong> Every paper and Lean file header separates what the Lean 4 kernel checks (exact discrete finite-set algebra) from continuous analytical arguments, published literature, and empirical experiments (including explicit null and mixed results).</li>
+    </ul>
+
+    <figure class="arch-figure" aria-label="Dependency independence diagram of the three Working Papers">
+      <svg viewBox="0 0 720 276" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+        <title id="arch-svg-title">Three-Paper Zero-Dependency Architecture</title>
+        <desc id="arch-svg-desc">Lean 4 v4.36.0 core kernel supports Paper I, Paper II, and Paper III independently with zero cross-imports between papers, converging only in the unified essay citations [31a], [31b], and [31c].</desc>
+
+        <!-- Shared Foundation Bar -->
+        <rect x="8" y="8" width="704" height="40" rx="4" fill="#FAF7F1" stroke="rgba(45,36,26,0.24)" stroke-width="1" />
+        <text x="360" y="25" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#221C16">Lean 4 Core Kernel (leanprover/lean4:v4.36.0) &middot; Zero Mathlib &middot; Zero sorry &middot; Zero Custom Axioms</text>
+        <text x="360" y="40" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#5F5447">3,989 lines total &middot; 149 public theorems (86 core + 63 helpers) &middot; -DwarningAsError=true</text>
+
+        <!-- Vertical Connectors from Kernel -->
+        <line x1="122" y1="48" x2="122" y2="74" stroke="rgba(45,36,26,0.32)" stroke-width="1" />
+        <line x1="360" y1="48" x2="360" y2="74" stroke="rgba(45,36,26,0.32)" stroke-width="1" />
+        <line x1="598" y1="48" x2="598" y2="74" stroke="rgba(45,36,26,0.32)" stroke-width="1" />
+
+        <!-- Paper I Box -->
+        <rect x="8" y="74" width="220" height="122" rx="4" fill="#FAF7F1" stroke="rgba(45,36,26,0.24)" stroke-width="1" />
+        <line x1="8" y1="74" x2="228" y2="74" stroke="#B87B1E" stroke-width="2.5" />
+        <text x="18" y="95" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="#B87B1E">Working Paper I &middot; [31a]</text>
+        <text x="18" y="114" font-family="'Newsreader', Georgia, serif" font-size="12.5" font-weight="500" fill="#221C16">SRSI to GRSI &amp; Pareto Frontiers</text>
+        <text x="18" y="132" font-family="'JetBrains Mono', monospace" font-size="9.8" fill="#221C16">SrsiGrsiPareto.lean</text>
+        <text x="18" y="149" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.8" fill="#5F5447">75 theorems &middot; 1,407 lines</text>
+        <text x="18" y="164" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.2" fill="#5F5447">Axioms: propext, Quot.sound, Choice</text>
+        <text x="18" y="181" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.2" font-style="italic" fill="#7E7162">Subsumes Oct. 18 drafts 01 &amp; 02</text>
+
+        <!-- Isolation Marker I <-> II -->
+        <line x1="239" y1="90" x2="239" y2="182" stroke="rgba(45,36,26,0.18)" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="239" y="138" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#7E7162" transform="rotate(-90 239 138)">0 imports</text>
+
+        <!-- Paper II Box -->
+        <rect x="250" y="74" width="220" height="122" rx="4" fill="#FAF7F1" stroke="rgba(45,36,26,0.24)" stroke-width="1" />
+        <line x1="250" y1="74" x2="470" y2="74" stroke="#B87B1E" stroke-width="2.5" />
+        <text x="260" y="95" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="#B87B1E">Working Paper II &middot; [31b]</text>
+        <text x="260" y="114" font-family="'Newsreader', Georgia, serif" font-size="12.5" font-weight="500" fill="#221C16">Two-Stroke Bit Conservation</text>
+        <text x="260" y="132" font-family="'JetBrains Mono', monospace" font-size="9.8" fill="#221C16">SearchConservation.lean</text>
+        <text x="260" y="149" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.8" fill="#5F5447">30 theorems &middot; 929 lines</text>
+        <text x="260" y="164" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.2" fill="#5F5447">Constructive: propext, Quot.sound</text>
+        <text x="260" y="181" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.2" font-style="italic" fill="#7E7162">No Classical.choice &middot; RH case study</text>
+
+        <!-- Isolation Marker II <-> III -->
+        <line x1="481" y1="90" x2="481" y2="182" stroke="rgba(45,36,26,0.18)" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="481" y="138" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#7E7162" transform="rotate(-90 481 138)">0 imports</text>
+
+        <!-- Paper III Box -->
+        <rect x="492" y="74" width="220" height="122" rx="4" fill="#FAF7F1" stroke="rgba(45,36,26,0.24)" stroke-width="1" />
+        <line x1="492" y1="74" x2="712" y2="74" stroke="#B87B1E" stroke-width="2.5" />
+        <text x="502" y="95" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="600" fill="#B87B1E">Working Paper III &middot; [31c]</text>
+        <text x="502" y="114" font-family="'Newsreader', Georgia, serif" font-size="12.5" font-weight="500" fill="#221C16">Alignment as Lossy Distortion</text>
+        <text x="502" y="132" font-family="'JetBrains Mono', monospace" font-size="9.8" fill="#221C16">AlignmentDistortion.lean</text>
+        <text x="502" y="149" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.8" fill="#5F5447">44 theorems &middot; 1,653 lines</text>
+        <text x="502" y="164" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.2" fill="#5F5447">Constructive: propext, Quot.sound</text>
+        <text x="502" y="181" font-family="'Plus Jakarta Sans', sans-serif" font-size="9.2" font-style="italic" fill="#7E7162">+ 7 ML / RLHF / Bellman benchmarks</text>
+
+        <!-- Read-only Synthesis Connectors to Essay -->
+        <line x1="122" y1="196" x2="122" y2="226" stroke="rgba(45,36,26,0.26)" stroke-width="1" stroke-dasharray="3 2" />
+        <line x1="360" y1="196" x2="360" y2="226" stroke="rgba(45,36,26,0.26)" stroke-width="1" stroke-dasharray="3 2" />
+        <line x1="598" y1="196" x2="598" y2="226" stroke="rgba(45,36,26,0.26)" stroke-width="1" stroke-dasharray="3 2" />
+
+        <rect x="8" y="226" width="704" height="40" rx="4" fill="rgba(250,247,241,0.75)" stroke="rgba(45,36,26,0.20)" stroke-width="1" />
+        <text x="360" y="244" text-anchor="middle" font-family="'Newsreader', Georgia, serif" font-size="13" font-weight="500" fill="#221C16">Unified Essay Synthesis &mdash; Self-Citations [31a], [31b], [31c]</text>
+        <text x="360" y="258" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" fill="#5F5447">Narrative synthesis cites each paper downstream; challenging any one paper leaves the other two formally untouched.</text>
+      </svg>
+      <figcaption class="arch-caption"><strong>Figure 1 (Dependency Independence):</strong> None of the three Lean 4 files imports any other file or external library. Papers II and III do not even invoke <code>Classical.choice</code>.</figcaption>
+    </figure>
+
+    <h2>Master Index of the Three Standalone Papers</h2>
+
+    <div class="table-wrap">
+      <table class="paper-table paper-table--compact">
+        <thead>
+          <tr>
+            <th>Paper</th>
+            <th>Standalone Question</th>
+            <th>Reader &amp; Source Artifacts</th>
+            <th>Lean 4 Verification (<code>v4.36.0</code>, <code>-DwarningAsError=true</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><a href="./paper-1.html">Paper I</a></strong><br /><span class="scope-note">[31a]</span></td>
+            <td><strong>Geometry &amp; Dynamics of Autonomous RSI:</strong> What happens when scalar optimization hits multi-objective Pareto frontiers, tilts against a fixed/re-anchored proxy, or expands its feasible capability set?</td>
+            <td>
+              <a href="./paper-1.html">HTML Reader</a> &middot;
+              <a href="./03-srsi-grsi-pareto.pdf"><code>03-srsi-grsi-pareto.pdf</code></a> &middot;
+              <a href="./SrsiGrsiPareto.lean"><code>SrsiGrsiPareto.lean</code></a> &middot;
+              <a href="./03-srsi-grsi-pareto.md"><code>03-srsi-grsi-pareto.md</code></a>
+              <span class="scope-note">(companions: <a href="https://github.com/futurepaul/betterness/blob/main/papers/01-srsi-grsi-pareto/03-srsi-grsi-pareto.tex" target="_blank" rel="noopener"><code>03-srsi-grsi-pareto.tex</code></a>, <a href="https://github.com/futurepaul/betterness/blob/main/papers/01-srsi-grsi-pareto/verify_srsi_grsi.py" target="_blank" rel="noopener"><code>verify_srsi_grsi.py</code></a>)</span>
+            </td>
+            <td><strong>75 public theorems</strong> (46 core theorems/lemmas/witnesses + 29 helpers; 1,407 lines). Zero <code>sorry</code>, zero custom axioms. Standard axioms: <code>[propext, Quot.sound, Classical.choice]</code>.</td>
+          </tr>
+          <tr>
+            <td><strong><a href="./paper-2.html">Paper II</a></strong><br /><span class="scope-note">[31b]</span></td>
+            <td><strong>Two-Stroke Human&ndash;AI Channel Conservation:</strong> Where does new information enter a prompt-guided loop, and what separates fixed-target verifiable breakthroughs (e.g., Nov. 2026 Lean RH proof) from open external-value alignment?</td>
+            <td>
+              <a href="./paper-2.html">HTML Reader</a> &middot;
+              <a href="./04-search-conservation.pdf"><code>04-search-conservation.pdf</code></a> &middot;
+              <a href="./SearchConservation.lean"><code>SearchConservation.lean</code></a> &middot;
+              <a href="./04-search-conservation.md"><code>04-search-conservation.md</code></a>
+              <span class="scope-note">(companion: <a href="https://github.com/futurepaul/betterness/blob/main/papers/02-search-conservation/04-search-conservation.tex" target="_blank" rel="noopener"><code>04-search-conservation.tex</code></a>)</span>
+            </td>
+            <td><strong>30 public theorems</strong> (16 audited core theorems/corollaries/witnesses + 14 helpers; 929 lines). Zero <code>sorry</code>, zero custom axioms. Constructive axioms only: <code>[propext, Quot.sound]</code> (no <code>Classical.choice</code>).</td>
+          </tr>
+          <tr>
+            <td><strong><a href="./paper-3.html">Paper III</a></strong><br /><span class="scope-note">[31c]</span></td>
+            <td><strong>Alignment as a Lossy Distortion Function:</strong> How does flipping Shannon (1959) Rate&ndash;Distortion onto the goal channel separate harmless blur (<span class="math nw"><i>&gamma;</i> = 0</span>) from logarithmic loophole capture (<span class="math nw"><i>&gamma;</i> &gt; 0</span>), explain KL-leashed coherent schemers vs. OOD capability, and hold up across 7 live ML/RLHF/Bellman experiments?</td>
+            <td>
+              <a href="./paper-3.html">HTML Reader</a> &middot;
+              <a href="./AlignmentDistortion.lean"><code>AlignmentDistortion.lean</code></a> &middot;
+              <a href="./05-alignment-as-distortion.md"><code>05-alignment-as-distortion.md</code></a>
+            </td>
+            <td><strong>44 public theorems</strong> (24 audited core theorems/corollaries/witnesses + 20 helpers, incl. constructive AM&ndash;GM &amp; full discrete Log-Sum Inequality; 1,653 lines). Zero <code>sorry</code>, zero custom axioms. Constructive axioms only: <code>[propext, Quot.sound]</code> (no <code>Classical.choice</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Combined Lean 4 Totals:</strong> <code>3,989</code> lines across 3 standalone zero-dependency files, <strong>149 public theorems</strong> (<code>86</code> core theorems/corollaries/witnesses + <code>63</code> helper lemmas), <strong>0 <code>sorry</code></strong>, <strong>0 <code>native_decide</code></strong>, <strong>0 custom axioms</strong>.</p>
+
+    <h2>What Each Paper Proves Independently</h2>
+
+    <h3><a href="./paper-1.html">Working Paper I</a> &mdash; <em>From Scalar RSI to General RSI: Pareto Frontiers, Proxy Tilting, and Mitigation Tradeoffs</em></h3>
+    <p><strong>Artifacts:</strong> <a href="./paper-1.html">HTML Reader</a> &middot; <a href="./03-srsi-grsi-pareto.pdf"><code>03-srsi-grsi-pareto.pdf</code></a> &middot; <a href="./SrsiGrsiPareto.lean"><code>SrsiGrsiPareto.lean</code></a> &middot; <a href="./03-srsi-grsi-pareto.md"><code>03-srsi-grsi-pareto.md</code></a> <span class="scope-note">(with repo companions <a href="https://github.com/futurepaul/betterness/blob/main/papers/01-srsi-grsi-pareto/03-srsi-grsi-pareto.tex" target="_blank" rel="noopener"><code>03-srsi-grsi-pareto.tex</code></a> and <a href="https://github.com/futurepaul/betterness/blob/main/papers/01-srsi-grsi-pareto/verify_srsi_grsi.py" target="_blank" rel="noopener"><code>verify_srsi_grsi.py</code></a>)</span>.</p>
+    <ol>
+      <li>Finite-poset Pareto exhaustion in <span class="math">&le; |<i>S</i>| &minus; 1</span> edges and frontier reachability (<code>Lemma 1</code>).</li>
+      <li>Causal open-world information invariance (<code>Lemma 2</code>) and dominated-hypervolume archive expansion (<code>Lemma 3</code>, analytical + Python).</li>
+      <li>Under Disjoint Frontier Optima across <span class="math"><i>r</i></span> accounts, any single unconditioned choice is strictly suboptimal under <span class="math">&ge; <i>r</i> &minus; 1</span> accounts (and Bewley unanimous ascent halts suboptimal under all <span class="math"><i>r</i></span> accounts under Opposed Frontier Optima), with 0&ndash;1 exact-hit ceiling <span class="math">&le; 1/<i>r</i></span> (<code>Theorem 1</code>).</li>
+      <li>Fixed-proxy reverse-KL exponential mode concentration + binary-RLVR <span class="math"><i>&Delta;</i> = 0</span> invariance boundary (<code>Theorem 2</code>).</li>
+      <li>Unconstrained tabular KL-proximal re-anchoring telescopes identically across time-varying proxies (<code>Theorem 3</code>), contrasting exact verifiers and i.i.d. zero-mean noise against linearly compounding persistent bias under non-summable steps.</li>
+      <li>Expanding feasible sets <span class="math"><i>S</i><sub><i>t</i></sub> &sube; <i>S</i><sub><i>t</i>+1</sub></span> monotonically lower passing-set true-utility floors and enforce <strong>Conditional Verifier Rank-Inversion Necessity</strong> whenever a new exploit strictly outscores every non-regressing candidate (<code>Proposition 1</code>), plus concrete <span class="math">{<i>U</i><sub>0</sub>, <i>U</i><sub>1</sub>, <i>X</i>, <i>Y</i>, <i>Z</i><sub><span class="op">dom</span></sub>, <i>Z</i><sub><span class="op">hack</span></sub>}</span> realizations.</li>
+    </ol>
+
+    <h3><a href="./paper-2.html">Working Paper II</a> &mdash; <em>The Two-Stroke External-Bit Conservation Law for Prompt-Guided AI Loops</em></h3>
+    <p><strong>Artifacts:</strong> <a href="./paper-2.html">HTML Reader</a> &middot; <a href="./04-search-conservation.pdf"><code>04-search-conservation.pdf</code></a> &middot; <a href="./SearchConservation.lean"><code>SearchConservation.lean</code></a> &middot; <a href="./04-search-conservation.md"><code>04-search-conservation.md</code></a> <span class="scope-note">(with repo companion <a href="https://github.com/futurepaul/betterness/blob/main/papers/02-search-conservation/04-search-conservation.tex" target="_blank" rel="noopener"><code>04-search-conservation.tex</code></a>)</span>.</p>
+    <ol>
+      <li>Constructive Stochastic &amp; Deterministic Blackwell/MAP Data-Processing Inequality (<code>Theorem 1</code>: <code>markov_garbling_dpi</code>, <code>deterministic_garbling_dpi</code>).</li>
+      <li>Master Two-Stroke Channel&ndash;Menu Law (<code>Theorem 2</code>): against <span class="math"><i>r</i></span> pairwise disjoint external targets with equal residual plausibility, even an omniscient <span class="math"><i>K</i></span>-symbol prompt plus <span class="math"><i>T</i></span> adaptive rounds of arbitrarily rich closed-verifier diagnostics emitting a <span class="math"><i>C</i></span>-option menu obeys <span class="math"><span class="op">Pr</span>(<span class="op">hit</span>) &le; <span class="op">min</span>(1, <i>K</i><i>C</i> / <i>r</i>)</span> (<code>interactive_loop_uniform_ceiling</code>), unifying closed self-prompting (<span class="math">1/<i>r</i></span>), outer-loop bit steering (<span class="math">&le; 2<sup><i>b</i></sup>&times;</span>), Pareto-menu deferral (<span class="math">&le; <i>C</i>&times;</span>), universal covering (<span class="math"><i>N</i> &le; <i>K</i><i>C</i></span>), and blind <span class="math"><i>C</i></span>-query search.</li>
+      <li>Exact constructive sharpness across every triple <span class="math">(<i>r</i>, <i>K</i>, <i>C</i>)</span> routed through the exact same channel interface (<code>Theorem 3</code>: <code>two_stroke_exact_saturation</code>, <code>two_stroke_external_full_hit</code>, <code>prompt_corridor_tight</code>).</li>
+      <li>Verifiable-Inner-Loop Separation (<code>Theorem 4</code>): call-counted corridor scanning (<span class="math">&le; <i>C</i></span> calls) and exact <span class="math"><i>d</i> = <span class="op">log</span><sub>2</sub> <i>N</i></span> adaptive binary-search recovery when the target <em>is</em> fixed inside the verifier (<code>binary_search_exact_recovery</code>, concrete <span class="math">2<sup>20</sup></span> separation <code>concrete_diagnostic_vs_blind</code>)&mdash;cleanly explaining why Alp&ouml;ge &amp; Claude&rsquo;s Nov. 2026 Lean RH proof operates in a computational <span class="math"><i>&#x1D4B1;</i></span>-information regime rather than creating external Shannon bits.</li>
+    </ol>
+
+    <h3><a href="./paper-3.html">Working Paper III</a> &mdash; <em>Alignment as a Lossy Distortion Function: Two-Scalar Rate&ndash;Distortion, Logarithmic Loophole Capture, KL-Leashed Schemers, and Empirical RLHF Evidence</em></h3>
+    <p><strong>Artifacts:</strong> <a href="./paper-3.html">HTML Reader</a> &middot; <a href="./AlignmentDistortion.lean"><code>AlignmentDistortion.lean</code></a> &middot; <a href="./05-alignment-as-distortion.md"><code>05-alignment-as-distortion.md</code></a>.</p>
+    <ol>
+      <li><strong>Information-theoretic framing:</strong> Flips Shannon (1959) Rate&ndash;Distortion Theory onto the goal channel (<span class="math"><i>&Theta;</i> &rarr; <i>d&#x0302;</i> &rarr; <i>&pi;</i><sub><i>&lambda;</i></sub></span>), crediting Shannon (1948/1959), Tishby (1999), Bennett (1988), Arumugam &amp; Van Roy (ICML 2021), Zhuang &amp; Hadfield-Menell (2020), Skalse et al. (2022), Gao et al. (2023), Karwowski et al. (2023), Zhu et al. (2023), Laidlaw et al. (2024), and InfoRM (2024).</li>
+      <li><strong>Two-Scalar Separation (<code>Theorem 1</code>):</strong> Pure conservative coarsening (<code>conservative_coarsening_zero_collapse</code>), strictly monotone rescaling (<code>monotone_distortion_preserves_optima</code>), and exact flat ties (<span class="math"><i>&gamma;</i> = 0</span>, <code>flat_tie_preserves_prior_odds</code>, <code>flat_tie_basin_bounds_bad_share</code>) preserve optimal convergence with zero collapse under unbounded pressure, whereas inverted bijections (<code>concrete_conservative_vs_inverted</code>) show zero conditional entropy alone is insufficient.</li>
+      <li><strong>Upward Loophole Capture (<span class="math"><i>&gamma;</i> &gt; 0</span>) vs. Passive Forward Sampling (<code>Theorem 2</code>):</strong> Exact integer Boltzmann odds-ratio amplification crosses <span class="math">&gt; 50%</span> capture in logarithmic pressure <span class="math"><i>k</i> &le; <i>t</i><i>&gamma;</i></span> (and telescopes across fixed-proxy re-anchoring), while passive forward auditing on <span class="math"><i>&pi;</i><sub>0</sub></span> misses the loophole with exact probability <span class="math">(1 &minus; <i>&delta;</i>)<sup><i>m</i></sup></span> and requires <span class="math"><i>&Omega;</i>(1/<i>&delta;</i>)</span> checks (<code>concrete_forward_vs_backward_gap</code>: <span class="math"><i>t</i> = 30</span> backward steps vs. <code>500,000,000</code> passive draws at <span class="math"><i>&delta;</i> = 2<sup>&minus;30</sup></span>).</li>
+      <li><strong>Exact Shannon KL-Leash Coherence-vs.-Intent Separation (<code>Theorem 3</code>):</strong> Via constructive zero-dependency proofs of integer AM&ndash;GM (<code>list_am_gm</code>) and the full discrete Log-Sum Inequality (<code>nat_log_sum_ineq</code>), proves the exact binary-event Shannon KL DPI (<code>shannon_kl_event_dpi</code>) and simultaneous three-way separation (<code>kl_leash_coherence_vs_intent_separation</code>, <code>concrete_kl_leash_three_way_separation</code>): a single KL leash <span class="math"><i>&kappa;</i></span> bans/caps low-prior incoherent deep-frying (<code>Fry</code>), permits 100% concentration on high-prior coherent loopholes/schemers (<code>Coh</code>), AND simultaneously bans/caps novel out-of-distribution capability (<code>Move37</code>).</li>
+      <li><strong>Empirical results across 7 benchmarks:</strong> Summarizes all 7 live benchmarks (<code>Exp 1</code> Twin Proxies, <code>Exp 2</code> Neural Bit-Rate + 10-seed Controls, <code>Exp 2b</code> <code>BirdMicroVAE</code>, <code>Exp 3a</code> fixed-pool null, <code>Exp 3b</code> RTX 5070 Ti <code>Pythia-410M</code> LoRA GRPO Claim A confirmed / Claim B 3-seed null, 3D Forest Rovers, and the KL-regularized Bellman harbor solver).</li>
+    </ol>
+
+    <h2>Archival Lineage: How Early Oct. 18 Notes Were Subsumed</h2>
+
+    <p>Two early exploratory one-page proof notes written on October 18, 2026 are cleanly subsumed by <strong><a href="./paper-1.html">Working Paper I</a></strong> and therefore do not stand separately alongside the three active verified papers:</p>
+    <ul>
+      <li>The first note (closed deductive justification inheritance from an initial basis <span class="math"><i>&Gamma;</i><sub>0</sub></span>) was generalized into the substrate-neutral causal information invariance bound (<code>Lemma 2</code>) of <a href="./paper-1.html">Paper I</a> and the constructive Blackwell/MAP DPI (<code>Theorem 1</code>) of <a href="./paper-2.html">Paper II</a>.</li>
+      <li>The second note (the finite-model Opposed Optima contradiction on <span class="math">{<i>U</i><sub>0</sub>, <i>U</i><sub>1</sub>, <i>X</i>, <i>Y</i>}</span> with countermodel <span class="math"><i>Z</i></span>) was formally subsumed and machine-checked inside <span class="nw"><a href="./paper-1.html">Paper I</a>&rsquo;s</span> <code>Theorem 1</code> (<code>theorem1_opposed_suboptimal_all</code>, <code>theorem1_opposed_suboptimal_count</code>, <code>concrete_opposed_frontier_optima</code>, and <code>countermodel_Z_restores_srsi</code> in <a href="./SrsiGrsiPareto.lean"><code>SrsiGrsiPareto.lean</code></a>).</li>
+    </ul>
+
+    <h2>Reproducible Kernel Verification</h2>
+
+    <p>From the <a href="https://github.com/futurepaul/betterness" target="_blank" rel="noopener"><code>futurepaul/betterness</code></a> repository root using Lean <code>v4.36.0</code>, all three files verify independently from the command line with zero network access or external packages:</p>
+
+    <pre><code>lean -DwarningAsError=true papers/01-srsi-grsi-pareto/SrsiGrsiPareto.lean
+lean -DwarningAsError=true papers/02-search-conservation/SearchConservation.lean
+lean -DwarningAsError=true papers/03-alignment-as-distortion/AlignmentDistortion.lean
+python3 papers/01-srsi-grsi-pareto/verify_srsi_grsi.py</code></pre>
+
+    <footer class="paper-footer">
+      <a href="../">&larr; Back to Unified Essay</a>
+      <div class="footer-links">
+        <a href="./paper-1.html">Read Working Paper I &rarr;</a>
+        <a href="./paper-2.html">Paper II</a>
+        <a href="./paper-3.html">Paper III</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,438 @@
+/* Page 10 · Flipped Amdahl — Wall-Clock Race + Solo Trap + Desk Notebook */
+
+.placard {
+  padding: 24px 26px 26px;
+  gap: 16px;
+}
+
+.placard-prose {
+  font-size: 16.5px;
+  line-height: 1.56;
+  gap: 10px;
+}
+
+.stage-col {
+  padding: clamp(28px, 5vh, 52px) 36px 28px;
+}
+
+.stage-inner {
+  max-width: 860px;
+  gap: 14px;
+}
+
+/* 1. Timeline Stage */
+.timeline-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clock-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  height: 32px;
+  min-height: 32px;
+}
+
+.calendar-readout {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 32px;
+  white-space: nowrap;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.calendar-readout.is-solo {
+  color: #7E22CE;
+}
+
+.share-readout {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--ink-muted);
+}
+
+.share-readout strong.s-ai {
+  color: #1D4ED8;
+}
+
+.share-readout strong.s-human {
+  color: #9A5B13;
+}
+
+.timeline-track-wrap {
+  position: relative;
+  width: 100%;
+  padding: 6px 0;
+}
+
+.timeline-track {
+  width: 100%;
+  height: 54px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #EFEAE0;
+  display: flex;
+}
+
+.t-block {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  transition: width 0.12s linear;
+}
+
+.t-block--ai {
+  background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%);
+  color: #EFF6FF;
+  min-width: 2px;
+  border-right: 1px solid rgba(255, 255, 255, 0.28);
+  font-weight: 600;
+}
+
+.t-block--ai.is-spark {
+  background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.75);
+}
+
+.t-block--human {
+  background: #DFD5C3;
+  color: #463A2E;
+  border-right: 1px solid rgba(45, 36, 26, 0.16);
+  font-weight: 500;
+}
+
+.t-block:last-child {
+  border-right: none;
+}
+
+/* Live Playhead */
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0%;
+  width: 2.5px;
+  background: #B87B1E;
+  pointer-events: none;
+  transform: translateX(-1px);
+  box-shadow: 0 0 8px rgba(184, 123, 30, 0.55);
+}
+
+.playhead-cap {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #B87B1E;
+  border: 1.5px solid #FCFBF8;
+}
+
+.cycle-labels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.timeline-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.swatch-ai {
+  background: #2563EB;
+}
+
+.swatch-human {
+  background: #D3C5AE;
+  border: 1px solid rgba(45, 36, 26, 0.25);
+}
+
+/* Deliverable Outcome Strip (Locked Height Across Normal & Solo Trap States) */
+.deliverable-card {
+  margin-top: 4px;
+  padding: 13px 18px;
+  height: 76px;
+  min-height: 76px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+
+.deliv-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.deliv-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.deliv-sub {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.deliv-status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+/* Deep-Fried Solo Trap Deliverable */
+@keyframes soloSlopPulse {
+  0%, 100% { filter: saturate(1.1) brightness(1); }
+  50% { filter: saturate(1.35) brightness(1.06); }
+}
+
+.deliverable-card.is-slop {
+  background: linear-gradient(125deg, #3B0764 0%, #701A75 52%, #1E1B4B 100%);
+  border-color: #E879F9;
+  color: #FAF5FF;
+  box-shadow: 0 6px 24px rgba(147, 51, 234, 0.26);
+  animation: soloSlopPulse 2.1s ease-in-out infinite;
+}
+
+.slop-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.slop-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #C026D3, #EC4899);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.slop-dhdh {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #F5D0FE;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slop-score {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #FDE047;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 2. AI Speed Logarithmic Slider */
+.speed-controls {
+  width: 100%;
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.speed-controls.is-disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.slider-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.slider-title {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.slider-value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink);
+  min-width: 10ch;
+  text-align: right;
+}
+
+.speed-range {
+  width: 100%;
+}
+
+.speed-stops {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.speed-stop {
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.speed-stop:hover {
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.speed-stop.is-active {
+  color: var(--accent);
+  border-color: rgba(184, 123, 30, 0.35);
+  background: var(--accent-soft);
+}
+
+.stage-inner > .controls-row {
+  min-height: 46px;
+  flex-wrap: nowrap;
+}
+
+#skip-humans-btn,
+#restore-humans-btn {
+  min-width: 196px;
+}
+
+#notebook-toggle-btn {
+  min-width: 138px;
+}
+
+#skip-humans-btn[hidden],
+#restore-humans-btn[hidden],
+.notebook-leather[hidden] {
+  display: none !important;
+}
+
+/* 3. Open Leather Desk Notebook Spread */
+.notebook-leather {
+  width: 100%;
+  padding: 10px;
+  border-radius: 14px;
+  background: #4A3121;
+  border: 1px solid #352115;
+  box-shadow: 0 14px 32px rgba(34, 22, 12, 0.18);
+}
+
+.notebook-pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #FBF6EA;
+  box-shadow: inset 0 0 0 1px rgba(90, 62, 36, 0.18);
+}
+
+.notebook-page {
+  padding: 16px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 23px,
+    rgba(155, 132, 102, 0.14) 24px
+  );
+}
+
+.notebook-page--left {
+  border-right: 1px solid rgba(90, 62, 36, 0.22);
+  box-shadow: inset -10px 0 18px -12px rgba(58, 38, 20, 0.22);
+}
+
+.notebook-page--right {
+  box-shadow: inset 10px 0 18px -12px rgba(58, 38, 20, 0.22);
+}
+
+.page-kicker {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 12.5px;
+  color: #7D6448;
+}
+
+.page-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1.52;
+  color: #261D14;
+}
+
+.page-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4E4032;
+}
+
+@media (max-width: 720px) {
+  .notebook-pages {
+    grid-template-columns: 1fr;
+  }
+  .notebook-page--left {
+    border-right: none;
+    border-bottom: 1px solid rgba(90, 62, 36, 0.22);
+  }
+}

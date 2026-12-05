@@ -1,0 +1,191 @@
+/* Page 18 — The Pareto Frontier · Strict Single-Focus Hierarchy (#E8B04B ONE Focal Element at a Time) */
+html[data-theme="blackboard"] {
+  --accent: #E8B04B;
+  --accent-ink: #111317;
+  --accent-soft: rgba(232, 176, 75, 0.14);
+}
+
+.pareto-stage {
+  gap: 15px;
+  max-width: 760px;
+}
+
+.frontier-wrap {
+  width: 100%;
+  max-width: 740px;
+  aspect-ratio: 740 / 390;
+  border-radius: var(--radius-sm);
+  background: #16181D;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+#pareto-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  touch-action: none;
+}
+
+#pareto-canvas.is-draggable {
+  cursor: grab;
+}
+
+#pareto-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+/* Bare Typographic Reply Box — Zero Eyebrow Tag, Monochrome Hairline Only, Locked 92px Height (0.000px Shift) */
+.reply-block {
+  width: 100%;
+  max-width: 740px;
+  height: 92px;
+  min-height: 92px;
+  max-height: 92px;
+  padding: 2px 0 2px 15px;
+  border-left: 2px solid rgba(242, 239, 233, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.patient-prompt {
+  margin: 0;
+  height: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  line-height: 18px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.patient-prompt em {
+  color: var(--ink);
+  font-style: italic;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+}
+
+.reply-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.44;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* Single Quiet Monochrome Readout Line (Never Yellow, Never Repeated) */
+.readout-line {
+  width: 100%;
+  max-width: 740px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  text-align: center;
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Edge Slider: Muted & Monochrome Inside Frontier; Active Amber Once On Edge */
+.edge-slider-block {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0.35;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.edge-slider-block.is-frontier {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edge-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  height: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  line-height: 18px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+
+.edge-slider-block.is-frontier .edge-slider-labels {
+  color: var(--ink);
+}
+
+.edge-slider {
+  width: 100%;
+}
+
+/* Muted gray slider thumb while inside interior */
+.edge-slider-block:not(.is-frontier) .edge-slider::-webkit-slider-thumb {
+  background: #75726B;
+  cursor: default;
+}
+
+.edge-slider-block:not(.is-frontier) .edge-slider::-moz-range-thumb {
+  background: #75726B;
+  cursor: default;
+}
+
+/* Amber focal slider thumb once on the Pareto edge */
+.edge-slider-block.is-frontier .edge-slider::-webkit-slider-thumb {
+  background: var(--accent);
+}
+
+.edge-slider-block.is-frontier .edge-slider::-moz-range-thumb {
+  background: var(--accent);
+}
+
+.pareto-stage .controls-row {
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+
+.pareto-stage .controls-row .btn-quiet {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 9px;
+  line-height: 1;
+  min-width: 84px;
+}
+
+@media (max-width: 640px) {
+  .reply-quote {
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .readout-line {
+    font-size: 11.5px;
+  }
+}

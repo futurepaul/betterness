@@ -1,0 +1,318 @@
+/* Page 03 · The Spiky Bluebird — 3D Field Camera + Live Neural RL */
+
+.placard {
+  padding: 24px 26px 26px;
+  gap: 16px;
+}
+
+.placard-prose {
+  font-size: 16.5px;
+  line-height: 1.56;
+  gap: 10px;
+}
+
+.stage-col {
+  padding-inline: 36px;
+  padding-bottom: 28px;
+}
+
+.stage-inner {
+  max-width: 780px;
+}
+
+.camera-stage,
+.optimize-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.camera-stage[hidden],
+.optimize-stage[hidden] {
+  display: none !important;
+}
+
+/* 1. Live 3D Viewfinder */
+.viewfinder-frame {
+  position: relative;
+  width: min(460px, 100%);
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #8CC8F6;
+  box-shadow: 0 14px 36px rgba(34, 28, 22, 0.11);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.viewfinder-frame.is-dragging {
+  cursor: grabbing;
+}
+
+#viewfinder-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vf-reticle {
+  position: absolute;
+  inset: 18px;
+  pointer-events: none;
+}
+
+.vf-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(255, 253, 248, 0.86);
+  border-style: solid;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.vf-tl { top: 0; left: 0; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+.vf-tr { top: 0; right: 0; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+.vf-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+.vf-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+.vf-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+}
+
+.vf-crosshair::before,
+.vf-crosshair::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 253, 248, 0.72);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.35);
+}
+
+.vf-crosshair::before {
+  top: 6px;
+  left: 0;
+  width: 14px;
+  height: 1.5px;
+}
+
+.vf-crosshair::after {
+  left: 6px;
+  top: 0;
+  width: 1.5px;
+  height: 14px;
+}
+
+.vf-hint {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 253, 248, 0.92);
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.65);
+}
+
+.vf-controls {
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-height: 46px;
+}
+
+.zoom-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.zoom-control input[type="range"] {
+  width: 150px;
+  flex-shrink: 0;
+}
+
+.btn-shutter {
+  padding: 11px 26px;
+}
+
+/* 2. Optimize Mode */
+.strategy-mount {
+  width: 100%;
+  max-width: 640px;
+}
+
+.strategy-mount.strategy-mount--two {
+  max-width: 460px;
+}
+
+.strategy-mount .strategy-option[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.strategy-mount .strategy-option[aria-pressed="true"] .strategy-option-title {
+  color: var(--ink);
+}
+
+.strategy-mount .strategy-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.strategy-mount.strategy-mount--two .strategy-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.canvas-comparison {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 22px;
+  flex-wrap: nowrap;
+}
+
+.neural-canvas-wrap {
+  position: relative;
+  width: 376px;
+  height: 376px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #141820;
+  box-shadow: 0 12px 30px rgba(34, 28, 22, 0.10);
+  touch-action: none;
+  user-select: none;
+}
+
+.neural-canvas-wrap.is-draggable {
+  cursor: grab;
+}
+
+.neural-canvas-wrap.is-draggable:active {
+  cursor: grabbing;
+}
+
+#neural-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.drag-box-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: rgba(236, 253, 245, 0.94);
+  background: rgba(6, 24, 16, 0.68);
+  padding: 3px 9px;
+  border-radius: 999px;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.14s ease;
+}
+
+.drag-box-hint[hidden] {
+  display: block !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ref-polaroid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 10px;
+  background: #FCFBF8;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(34, 28, 22, 0.06);
+}
+
+#ref-photo-canvas {
+  width: 108px;
+  height: 108px;
+  display: block;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.ref-caption {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.metrics-line {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  text-align: center;
+  height: 20px;
+  min-height: 20px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.optimize-stage .controls-row {
+  flex-wrap: nowrap;
+  min-height: 46px;
+}
+
+.gen-scrubber {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+#gen-label {
+  display: inline-block;
+  min-width: 9ch;
+  text-align: right;
+}
+
+.gen-scrubber input[type="range"] {
+  width: 148px;
+  flex-shrink: 0;
+}
+
+#retake-btn.is-lossy-stage {
+  min-width: 156px;
+}
+
+@media (max-width: 640px) {
+  .strategy-mount .strategy-list,
+  .strategy-mount.strategy-mount--two .strategy-list {
+    grid-template-columns: 1fr;
+  }
+  .neural-canvas-wrap {
+    width: 300px;
+    height: 300px;
+  }
+}

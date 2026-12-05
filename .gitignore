@@ -1,0 +1,25 @@
+# Node / Vite
+node_modules/
+dist/
+*.log
+
+# Python / PyTorch / HuggingFace caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+experiments/pythia_tldr/cache/
+experiments/pythia_lora_rlhf/checkpoints/
+experiments/pythia_lora_rlhf/runs*/
+*.pt
+*.safetensors
+
+# Lean build artifacts
+.lake/
+*.olean
+*.ilean
+
+# OS & editor
+.DS_Store
+Thumbs.db
+core.*

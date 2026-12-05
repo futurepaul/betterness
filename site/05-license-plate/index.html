@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Information Cutoff — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← All Learnables</a>
+        <span class="exhibit-kind">Blackboard · 05</span>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">The Information Cutoff</h1>
+        <button class="listen-btn" type="button" data-listen>🔊 Read aloud</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>TV detectives love shouting <em>“Enhance!”</em> at a grainy security feed, and skeptics love insisting enhancement is impossible. <strong>Claude Shannon’s information theory</strong> draws a real boundary between when each side is right.</p>
+        <p><strong>Above the 8.5-bit cutoff</strong>, lens defocus and sensor noise degrade the capture smoothly, yet enough faint stroke geometry survives in the optics to rule out every rival plate except <code>7K9·482</code>. An ideal predictor locks calmly onto the one true plate.</p>
+        <p><strong>Past the cutoff</strong>, the same continuous optical blur erases those distinguishing bits: dozens of completely different plates now smear into the <em>same</em> sensor image. No single sharp plate is uniquely determined anymore—any honest predictor is forced to flick among competing plausible plates that all fit the capture identically.</p>
+      </div>
+
+      <footer class="placard-footer">
+        <span class="placard-next-label">Related Exhibits</span>
+        <nav class="placard-links">
+          <a href="../02-20-questions/">02 · 20 Questions →</a>
+          <a href="../06-opposite-goals/">06 · Opposite Goals →</a>
+          <a href="../08-shadow-puppet/">08 · The Shadow Puppet →</a>
+        </nav>
+      </footer>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner plate-stage">
+        <div class="plate-pair" role="region" aria-label="Side-by-side camera capture and AI predicted license plate">
+          <section class="plate-pane" id="pane-sensor" aria-label="Camera Capture">
+            <div class="pane-meta">
+              <span class="pane-label">Camera Capture</span>
+              <span class="pane-badge" id="sensor-badge">14.0 bits</span>
+            </div>
+            <canvas
+              id="sensor-canvas"
+              class="pane-canvas"
+              width="960"
+              height="440"
+              aria-label="Actual optical sensor capture of true license plate 7K9·482"
+            ></canvas>
+            <div class="pane-sub" id="sensor-sub">
+              True plate: <strong>7K9·482</strong> &nbsp;·&nbsp; optical blur σ = 3.0px
+            </div>
+          </section>
+
+          <section class="plate-pane" id="pane-predicted" aria-label="AI Predicted Plate">
+            <div class="pane-meta">
+              <span class="pane-label">AI Predicted Plate</span>
+              <span class="pane-badge is-steady" id="predicted-badge">Unique match · 7K9·482</span>
+            </div>
+            <canvas
+              id="predicted-canvas"
+              class="pane-canvas"
+              width="960"
+              height="440"
+              aria-label="AI predicted license plate output"
+            ></canvas>
+            <div class="pane-sub" id="predicted-sub" aria-live="off">
+              Re-blurred match to sensor: ~99% · 1 unique plate fits
+            </div>
+          </section>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          <strong>14.0 bits</strong> (above 8.5-bit cutoff) &nbsp;·&nbsp; Surviving stroke cues uniquely determine <strong>7K9·482</strong>
+        </div>
+
+        <div class="cutoff-slider-wrap">
+          <div class="cutoff-slider-labels">
+            <span><strong>20 bits</strong> · Sharp optics</span>
+            <span><strong>4 bits</strong> · Heavy blur</span>
+          </div>
+          <div class="slider-track-box">
+            <input
+              type="range"
+              id="fidelity-slider"
+              class="clean-slider"
+              min="0"
+              max="16"
+              step="0.1"
+              value="6"
+              aria-label="Optical information smoothly from 20.0 bits down to 4.0 bits"
+            />
+            <div
+              class="cutoff-notch"
+              id="cutoff-notch"
+              style="left: calc(8px + (100% - 16px) * 0.71875);"
+              aria-hidden="true"
+            >
+              <span class="cutoff-notch-line"></span>
+              <span class="cutoff-notch-text">8.5 bits · cutoff</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

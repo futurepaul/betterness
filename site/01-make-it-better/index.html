@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="world">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>01 · Make It Better ↑ — Betterness Learnables</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B87B1E'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FFFDF8'>↑</text></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">Make It Better ↑</h1>
+        <button type="button" class="listen-btn" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>
+          Imagine a computer with a single button labeled <strong>Better ↑</strong>. Each press runs a fast AI search over thousands of drafts and keeps whichever one scores highest on a judge.
+        </p>
+        <p>
+          Try all three chats on the right and press <strong>Better ↑</strong> five times. In the math chat, the judge is the Lean 4 proof kernel—a strict checker with zero loopholes—so five presses carry a rough sketch all the way to a verified proof of the Riemann Hypothesis.
+        </p>
+        <p>
+          Press the same button on a landing page or an architecture review, where “better” is guessed by a learned rubric or preference model. The clean HTML mutates into neon-purple hype, and the candid critique flatters you until it collapses into <code>"dhdhdhdh"</code> at 100%. Same engine, same button—everything depends on whether the judge has loopholes.
+        </p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner">
+        <section class="chat-shell" aria-label="Simplified AI chat workspace">
+          <nav class="chat-sidebar" aria-label="Conversations">
+            <div class="chat-list" id="chat-list"></div>
+          </nav>
+
+          <div class="chat-main">
+            <header class="chat-header">
+              <h2 class="chat-active-title" id="chat-active-title">Riemann Hypothesis</h2>
+              <span class="chat-judge-readout" id="chat-judge-readout">Lean 4 kernel: 0 / 5 lemmas checked</span>
+            </header>
+
+            <div class="chat-transcript" id="chat-transcript">
+              <div class="msg-row msg-row--user">
+                <div class="msg-user-bubble" id="msg-user-bubble"></div>
+              </div>
+              <div class="msg-row msg-row--assistant">
+                <div class="msg-assistant-body" id="msg-assistant-body"></div>
+              </div>
+            </div>
+
+            <footer class="chat-footer">
+              <div class="chat-actions">
+                <button type="button" class="btn-quiet" id="reset-chat-btn">Reset chat</button>
+                <button type="button" class="btn-primary btn-better" id="better-btn">Better ↑</button>
+              </div>
+            </footer>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

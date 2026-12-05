@@ -1,0 +1,239 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hmargin=0.62in,vmargin=0.55in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor,booktabs,enumitem,titlesec,hyperref}
+\setlist[itemize]{itemsep=0.12em,topsep=0.16em}
+\setlist[enumerate]{itemsep=0.14em,topsep=0.16em}
+\titlespacing*{\section}{0pt}{0.78em}{0.28em}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{4.5pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{4.5pt plus 2pt minus 2pt}%
+}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={The Two-Stroke External-Bit Conservation Law for Prompt-Guided AI Loops},
+  pdfauthor={Paul Miller}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Prb}{\Pr}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\Fin}{\mathrm{Fin}}
+
+\title{\textbf{The Two-Stroke External-Bit Conservation Law\\for Prompt-Guided AI Loops}}
+\author{Paul Miller}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When a human collaborates with a frontier AI system---whether guiding a Lean~4 proof search or steering an agent toward unrecorded user preferences---where does new information enter? We formalize human--AI iteration as a \emph{two-stroke loop}: an \textbf{outer loop} transmitting at most $\log_2 K$ external bits ($K$ prompt symbols) into a closed \textbf{inner loop} that runs arbitrary adaptive self-prompting, randomness, and closed-verifier interaction over internal state $z \in \Fin(B)$ to emit a shortlist of at most $C$ candidates. We prove four tightly linked finite-set theorems, all constructively machine-checked in a pinned, zero-dependency Lean~4 file (\texttt{SearchConservation.lean}, axioms \texttt{propext} and \texttt{Quot.sound} only---not even \texttt{Classical.choice}): (1)~a stochastic Markov-kernel Blackwell/MAP Data-Processing Inequality proving that closed post-processing $Z \to Y$ cannot increase Bayes-optimal exact-hit weight; (2)~the \emph{Master Two-Stroke Channel--Menu Law}, proving that against $r$ pairwise disjoint external targets with equal residual plausibility given $z$, exact-hit probability obeys $\Prb(\text{hit}) \le \min(1,\, K C / r)$ even under an omniscient $K$-symbol prompt and arbitrarily many rounds $T$ of rich diagnostic closed-verifier feedback (unifying closed self-prompting $1/r$, external steering where each prompt bit at most doubles the ceiling, $C$-option Pareto menus, universal covering $N \le K C$, and non-adaptive $C$-query blind search); (3)~exact sharpness across every $(r, K, C)$ via an explicit encoder--decoder routed through the same channel interface; and (4)~the \emph{Verifiable-Inner-Loop Separation}, proving both call-counted set-valued corridor verification ($\le C$ calls) and that a rich closed diagnostic oracle recovers every target in $\Fin(2^d)$ in exactly $d = \log_2 N$ calls when the target \emph{is} fixed inside the verifier. Together, Theorems~2 and~4 draw the sharp mathematical boundary between fixed-target verifiable search (such as Alp\"oge and Claude's November~2026 Lean-verified Riemann Hypothesis proof) and external-value alignment in General RSI.
+\end{abstract}
+
+\section{Setup and Stochastic Blackwell/MAP Garbling}
+
+Fix a finite candidate library $\Fin(N)$, a finite internal AI state space $\Fin(B)$ (pretrained weights, corpus, and prior logs), and $r$ \emph{pairwise disjoint} hidden external target predicates $\mathrm{Target} : \Fin(r) \times \Fin(N) \to \{\mathrm{false},\mathrm{true}\}$ (\texttt{DisjointTargets}):
+\begin{equation}
+  \forall\, j_1, j_2 \in \Fin(r),\; \forall\, t \in \Fin(N), \qquad
+  \mathrm{Target}(j_1, t) \land \mathrm{Target}(j_2, t) \;\Longrightarrow\; j_1 = j_2.
+  \label{eq:disjoint}
+\end{equation}
+Let $w : \Fin(B) \times \Fin(r) \to \mathbb{N}$ record unnormalized integer joint weights over internal state $z \in \Fin(B)$ and hidden external target $j \in \Fin(r)$ (so cross-multiplied integer inequalities avoid floating-point approximation and verify constructively). The Bayes-optimal (MAP) exact-hit weight achievable from $z$ alone is $\sum_{z \in \Fin(B)} \max_{j \in \Fin(r)} w(z, j)$.
+
+Before introducing outer-loop prompts, we verify that closed stochastic post-processing, lossy summarization, or noisy internal representation $Z \to Y$ (independent of $j$) can only degrade---never improve---Bayes-optimal accuracy.
+
+\begin{theorem}[Stochastic Blackwell/MAP Data-Processing Inequality]
+\label{thm:dpi}
+Let $P : \Fin(B) \times \Fin(Y) \to \mathbb{N}$ be any integer Markov transition kernel with constant row sum $\sum_{y \in \Fin(Y)} P(z, y) = D$ for all $z \in \Fin(B)$ (representing $\Prb(Y = y \mid Z = z) = P(z, y) / D$ when $D \ge 1$). Then (\texttt{markov\_garbling\_dpi}):
+\begin{equation}
+  \sum_{y \in \Fin(Y)} \max_{j \in \Fin(r)} \left(\sum_{z \in \Fin(B)} P(z, y)\, w(z, j)\right)
+  \;\le\; D \sum_{z \in \Fin(B)} \max_{j \in \Fin(r)} w(z, j).
+  \label{eq:markov-dpi}
+\end{equation}
+In particular, for any deterministic compression map $g : \Fin(B) \to \Fin(Y)$ ($D = 1$, \texttt{deterministic\_garbling\_dpi}),
+\[
+  \sum_{y \in \Fin(Y)} \max_{j \in \Fin(r)} \left(\sum_{z :\, g(z) = y} w(z, j)\right)
+  \;\le\; \sum_{z \in \Fin(B)} \max_{j \in \Fin(r)} w(z, j).
+\]
+\end{theorem}
+
+\begin{proof}
+For each $y \in \Fin(Y)$ and $j \in \Fin(r)$, pointwise $w(z, j) \le \max_{j'} w(z, j')$ implies that $\sum_z P(z, y)\, w(z, j)$ is bounded above by $\sum_z P(z, y)\, \max_{j'} w(z, j')$. Taking $\max_{j \in \Fin(r)}$ on the left, summing over $y \in \Fin(Y)$, exchanging order of summation, and applying $\sum_y P(z, y) = D$ yields \eqref{eq:markov-dpi}. Setting $P(z, y) = \Ind[g(z) = y]$ with $D = 1$ gives the deterministic specialization.
+\end{proof}
+
+\noindent Theorem~\ref{thm:dpi} is the discrete min-entropy / MAP analogue of Shannon's Data-Processing Inequality $I(J; Y) \le I(J; Z)$ \cite{cover2006} (which connects to decision error via Fano's inequality) and Levin's conservation of algorithmic mutual information \cite{levin1974} (which for randomized computation holds in expectation and with high probability).
+
+\section{The Master Two-Stroke Channel, Menu, and Interactive-Loop Law}
+
+Now couple the closed inner loop to an outer-loop prompt channel of alphabet size $K$ (carrying at most $\log_2 K$ bits). Even if an \emph{omniscient} human observes the AI's random seed $s \in \Fin(S)$, full internal state $z \in \Fin(B)$, and true external target $j \in \Fin(r)$ before choosing a prompt $\mathrm{ext}(s, z, j) \in \Fin(K)$, and even if the inner loop runs $T$ adaptive rounds of dialogue with an arbitrarily rich closed diagnostic verifier before outputting a shortlist / Pareto menu of $C$ candidates $\mathrm{menu}(s, z, m, \cdot) : \Fin(C) \to \Fin(N)$, exact-hit mass obeys one unified capacity ceiling.
+
+Formally, define a $T$-round closed interactive loop (\texttt{runInteractiveLoop}) over any state type $\mathrm{State}$ and any diagnostic feedback type $\mathrm{Diag}$ (e.g., Lean tactic states, compiler traces, execution benchmarks, or multi-round self-critique transcripts) via
+\[
+  \mathrm{Loop}_0(z, m) = \mathrm{init}(z, m), \qquad
+  \mathrm{Loop}_{t+1}(z, m) = \mathrm{update}\bigl(\mathrm{Loop}_t(z, m),\; \mathcal{O}(z, \mathrm{propose}(\mathrm{Loop}_t(z, m)))\bigr),
+\]
+where the closed oracle $\mathcal{O}$ may depend on $(s, z, x)$ but \emph{never} reads the hidden external target $j$.
+
+\begin{theorem}[Master Two-Stroke External-Bit Conservation Law]
+\label{thm:master}
+Assume \eqref{eq:disjoint} (\texttt{DisjointTargets}). Let $\mathrm{ext} : \Fin(S) \times \Fin(B) \times \Fin(r) \to \Fin(K)$ be any outer-loop prompt encoder and $\mathrm{menu} : \Fin(S) \times \Fin(B) \times \Fin(K) \times \Fin(C) \to \Fin(N)$ any inner-loop menu decoder. Write
+\[
+  \mathrm{Hit}(w) \;:=\; \sum_{s \in \Fin(S)} \sum_{z \in \Fin(B)} \sum_{j \in \Fin(r)}
+    \Ind\bigl[\exists\, i \in \Fin(C),\; \mathrm{Target}\bigl(j,\, \mathrm{menu}(s, z, \mathrm{ext}(s, z, j), i)\bigr)\bigr]\, w(z, j).
+\]
+\begin{enumerate}
+\item \textbf{General prior ceiling} (\texttt{two\_stroke\_channel\_menu\_ceiling}, \texttt{two\_stroke\_hit\_le\_total}):
+\begin{equation}
+  \mathrm{Hit}(w) \;\le\; \min\!\left(
+    S \sum_{z \in \Fin(B)} \sum_{j \in \Fin(r)} w(z, j),\;\;
+    S \cdot K \cdot C \sum_{z \in \Fin(B)} \max_{j \in \Fin(r)} w(z, j)
+  \right).
+  \label{eq:master-general}
+\end{equation}
+\item \textbf{Uniform residual-preference ceiling} (\texttt{two\_stroke\_uniform\_ceiling}): Whenever all $r$ targets carry equal residual weight $w(z, j) = w_0(z)$ given internal state $z$,
+\begin{equation}
+  r \cdot \mathrm{Hit}(w_0) \;\le\; K \cdot C \cdot \Bigl(S \sum_{z \in \Fin(B)} \sum_{j \in \Fin(r)} w_0(z)\Bigr),
+  \qquad\text{hence}\qquad
+  \Prb(\mathrm{hit}) \;\le\; \min\!\left(1,\; \frac{K \cdot C}{r}\right)
+  \label{eq:master-uniform}
+\end{equation}
+whenever $r \ge 1$, $S \ge 1$, and $\sum_{z \in \Fin(B)} w_0(z) > 0$.
+\item \textbf{Invariance under rich $T$-round closed-verifier loops} (\texttt{interactive\_\allowbreak loop\_\allowbreak channel\_\allowbreak ceiling}, \texttt{interactive\_\allowbreak loop\_\allowbreak uniform\_\allowbreak ceiling}): For any round count $T \in \mathbb{N}$, any types $\mathrm{State}, \mathrm{Diag}$, any closed oracle $\mathcal{O}_s(z, x) \in \mathrm{Diag}$ independent of $j$, and any menu extractor $\mathrm{finalize}_s : \mathrm{State} \times \Fin(C) \to \Fin(N)$, setting $\mathrm{menu}(s, z, m, i) = \mathrm{finalize}_s(\mathrm{Loop}_T^{(s)}(z, m), i)$ satisfies \eqref{eq:master-general} and \eqref{eq:master-uniform} identically.
+\item \textbf{Universal covering and blind-search corollaries}:
+  \begin{itemize}
+  \item \emph{Prompt--corridor bit budget} (\texttt{prompt\_\allowbreak corridor\_\allowbreak covering\_\allowbreak bound}): If $K$ prompts define subsets $\mathrm{Corridor}(p) \subseteq \Fin(N)$ of size $\le C$ covering every $t \in \Fin(N)$, then $N \le K \cdot C$ (i.e., $\log_2 K + \log_2 C \ge \log_2 N$ for $N, K, C \ge 1$).
+  \item \emph{Non-adaptive blind search} (\texttt{blind\_\allowbreak search\_\allowbreak k\_\allowbreak queries\_\allowbreak ceiling}): Specializing Part~(1) to $B = S = K = 1$, $r = N$, and $\mathrm{Target}(j, t) \equiv (j = t)$, any fixed $C$-query list $\mathrm{queries} : \Fin(C) \to \Fin(N)$ hits at most $C$ targets out of $N$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix $s \in \Fin(S)$ and $z \in \Fin(B)$. For each $j \in \Fin(r)$, hitting $\mathrm{Target}(j)$ at $m_0 = \mathrm{ext}(s, z, j)$ and some slot $i_0 \in \Fin(C)$ implies $\Ind[\exists i,\, \mathrm{Target}(j, \mathrm{menu}(s, z, m_0, i))] \le \sum_{m \in \Fin(K)} \sum_{i \in \Fin(C)} \Ind[\mathrm{Target}(j, \mathrm{menu}(s, z, m, i))]$. Multiplying by $w(z, j)$, summing over $j$, and exchanging sums gives
+\[
+  \sum_{j \in \Fin(r)} \Ind[\text{hit}(s, z, j)]\, w(z, j)
+  \;\le\; \sum_{m \in \Fin(K)} \sum_{i \in \Fin(C)} \sum_{j \in \Fin(r)} \Ind[\mathrm{Target}(j, \mathrm{menu}(s, z, m, i))]\, w(z, j)
+  \;\le\; K \cdot C \cdot \max_{j \in \Fin(r)} w(z, j),
+\]
+where the final inequality holds because \eqref{eq:disjoint} ensures each output $\mathrm{menu}(s, z, m, i)$ lies in at most one $\mathrm{Target}(j)$. Summing over $z$ and $s$ yields \eqref{eq:master-general}; the trivial cap $\Ind[\cdot] \le 1$ gives $\mathrm{Hit}(w) \le \mathrm{Total}(w)$. Setting $w(z, j) = w_0(z)$ with $\sum_j w_0(z) = r w_0(z)$ and multiplying by $r$ yields \eqref{eq:master-uniform}. Part~(3) follows immediately because the closed recursion $\mathrm{Loop}_T^{(s)}(z, m)$ factors through $(s, z, m)$ and preserves the Markov blanket from $j$ except via $m = \mathrm{ext}(s, z, j)$. For Part~(4), covering gives $N = \sum_t 1 \le \sum_t \sum_p \Ind[\mathrm{Corridor}(p, t)] = \sum_p |\mathrm{Corridor}(p)| \le K C$, and the $C$-query bound is a direct instantiation of Part~(1).
+\end{proof}
+
+\noindent\textbf{Reading Theorem~\ref{thm:master} directly:}
+\begin{itemize}
+\item \textbf{Closed autonomous loop ($K = 1, C = 1$):} Zero external bits and a single deployed output cap exact-hit reliability at $\le 1/r$---regardless of how many rounds $T$ of self-prompting, chain-of-thought, or rich closed-verifier diagnostics the AI executes.
+\item \textbf{Outer-loop steering ($K = 2^b, C = 1$):} Each extra bit of human prompt \emph{at most doubles} the exact-hit ceiling, scaling linearly from $1/r$ ($b = 0$) to $100\%$ once $b \ge \log_2 r$.
+\item \textbf{Pareto-menu deferral ($K = 1, C > 1$):} Emitting a $C$-option menu raises the ceiling by at most $C\times$---explicitly quantifying menu deferral, where choosing among those $C$ options is itself an outer-loop $\log_2 C$-bit human act.
+\item \textbf{Universal covering ($N \le K C$):} Compressing corridor width $C$ by $1{,}000\times$ across an arbitrary unknown library raises the lower bound on $K$ by $1{,}000\times$ ($\log_2 1000 \approx 9.97$ bits). Lean checks the concrete impossibility instance \texttt{concrete\_prompt\_budget\_insufficient}: $K = 500$ prompts of corridor size $C \le 1{,}000$ cannot cover $N = 1{,}000{,}000$ targets.
+\end{itemize}
+
+\begin{remark}[Load-Bearing Hypotheses and Scope]
+Three hypotheses in Theorem~\ref{thm:master} are genuinely load-bearing: (i)~\emph{disjointness} \eqref{eq:disjoint}---if human preferences overlap or admit graded partial credit, a single compromise output can satisfy multiple targets simultaneously; (ii)~\emph{residual uniformity} $w(z, j) = w_0(z)$---Equation~\eqref{eq:master-uniform} governs strictly the \emph{residual} preference entropy orthogonal to pretraining state $z$ (whenever $z$ predicts $j$, the sharper general bound \eqref{eq:master-general} reflects what $z$ already knows); and (iii)~\emph{closedness} of $\mathcal{O}$---any open sensor or human interaction reading $j$ exits the closed loop and adds to the outer-loop channel capacity $K$. Likewise, the blind-search corollary assumes non-adaptive (or equality-only) queries; Section~\ref{sec:separation} proves why rich closed diagnostics break blind-search bounds whenever the target \emph{is} fixed inside the verifier.
+\end{remark}
+
+\section{Exact Sharpness Across Every \texorpdfstring{$(r, K, C)$}{(r, K, C)}}
+
+Theorem~\ref{thm:master} is neither loose nor vacuous: routed through the \emph{exact same} $(\mathrm{ext}, \mathrm{menu})$ channel interface, an explicit outer-loop encoder and inner-loop decoder saturate the ceiling to the last integer at every parameter triple $(r, K, C)$.
+
+\begin{theorem}[Constructive Channel--Menu Saturation and Covering Tightness]
+\label{thm:sharp}
+Assume \eqref{eq:disjoint}, $r, K, C \ge 1$, and that each target set is nonempty, witnessed by $\mathrm{rep} : \Fin(r) \to \Fin(N)$ with $\mathrm{Target}(j, \mathrm{rep}(j))$. Define the explicit encoder--decoder pair (\texttt{optExt}, \texttt{optMenu}) via $\mathrm{ext}^*(j) = \lfloor j / C \rfloor$ if $j < K C$ (else $0$), and $\mathrm{menu}^*(z, m, i) = \mathrm{rep}(m C + i)$ if $m C + i < r$ (else $\mathrm{rep}(0)$).
+\begin{enumerate}
+\item \textbf{Exact saturation at every $(r, K, C)$} (\texttt{two\_stroke\_exact\_saturation}): Under any uniform residual weight $w_0 : \Fin(B) \to \mathbb{N}$,
+\[
+  \sum_{z \in \Fin(B)} \sum_{j \in \Fin(r)}
+    \Ind\bigl[\exists\, i \in \Fin(C),\; \mathrm{Target}\bigl(j,\, \mathrm{menu}^*(z, \mathrm{ext}^*(j), i)\bigr)\bigr]\, w_0(z)
+  \;=\; \min(r,\, K \cdot C) \sum_{z \in \Fin(B)} w_0(z),
+\]
+achieving $\Prb(\mathrm{hit}) = \min(1,\, K C / r)$ identically whenever $\sum_z w_0(z) > 0$.
+\item \textbf{Full $100\%$ recovery above capacity} (\texttt{two\_\allowbreak stroke\_\allowbreak external\_\allowbreak full\_\allowbreak hit}): For any joint weight $w(z, j)$, whenever $r \le K \cdot C$ (in particular, single output $C = 1$ with $K \ge r$ external prompt symbols), deterministic $(\mathrm{ext}^*, \mathrm{menu}^*)$ ($S = 1$) recovers $100\%$ of total weight: $\mathrm{Hit}(w) = \sum_{z \in \Fin(B)} \sum_{j \in \Fin(r)} w(z, j)$.
+\item \textbf{Covering tightness} (\texttt{prompt\_corridor\_tight}): For all $K, C \in \mathbb{N}$, the contiguous block partition $\mathrm{Corridor}(p, t) \equiv (p C \le t < (p + 1) C)$ covers $\Fin(K \cdot C)$ with $|\mathrm{Corridor}(p)| = C$ identically for every $p \in \Fin(K)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $j < K C$, slot $i = j \bmod C \in \Fin(C)$ reconstructs $\lfloor j / C \rfloor C + (j \bmod C) = j$, hitting $\mathrm{Target}(j)$ via $\mathrm{rep}(j)$. For $j \ge K C$, $\mathrm{ext}^*(j) = 0$ yields only $\mathrm{rep}(i)$ with $i < C \le K C \le j$, which by \eqref{eq:disjoint} cannot lie in $\mathrm{Target}(j)$. Hence $(\exists i,\, \mathrm{Target}(j, \mathrm{menu}^*(z, \mathrm{ext}^*(j), i))) \iff j < K C$, giving Parts~(1) and~(2). Part~(3) follows by counting interval cardinality $\min(n, b) - \min(n, a)$ on $n = K C$ and partitioning via Euclidean division $\lfloor t / C \rfloor$.
+\end{proof}
+
+\section{The Verifiable-Inner-Loop Separation and the 2026 RH Case Study}
+\label{sec:separation}
+
+If closed verifier interaction adds zero bits against an external target $j$ (Theorem~\ref{thm:master}(3)), why do closed Lean-verified inner loops achieve superhuman breakthroughs in mathematics? Because when the target \emph{is} already fixed inside the verifier, there are zero missing external Shannon bits; the bottleneck is purely \emph{computational search} ($\mathcal{V}$-information \cite{xu2020}), where corridor narrowing and rich closed diagnostics yield exponential speedups.
+
+\begin{theorem}[Call-Counted Corridor Verification and Exponential Diagnostic Speedup]
+\label{thm:verifiable}
+When the target criterion is fixed inside a closed verifier:
+\begin{enumerate}
+\item \textbf{Call-counted set-valued corridor verification} (\texttt{corridor\_\allowbreak scan\_\allowbreak verified}): Let $\mathrm{Valid} : \Fin(N) \to \mathrm{Prop}$ allow multiple valid solutions, let $V : \Fin(N) \to \mathrm{Bool}$ satisfy $V(x) = \mathrm{true} \iff \mathrm{Valid}(x)$, and let prompt $p \in \Fin(K)$ select a list $L$ inside $\mathrm{Corridor}(p)$ with $|L| \le C$ containing at least one valid element. Then sequential verification \texttt{scanWithCount} returns $(\mathrm{some}\,x,\, \mathrm{calls})$ with $\mathrm{Valid}(x)$, $\mathrm{Corridor}(p, x)$, and $\mathrm{calls} \le C$.
+\item \textbf{Exponential speedup of rich closed diagnostics} (\texttt{binary\_\allowbreak search\_\allowbreak exact\_\allowbreak recovery}): Over $N = 2^d$ candidates, if the target $t^* \in \Fin(2^d)$ is fixed inside a closed diagnostic oracle $\mathcal{O}_{\mathrm{lt}}(m) = \mathrm{true} \iff t^* < m$, adaptive binary search \texttt{binarySearchWithCount} recovers \emph{every} $t^* \in \Fin(2^d)$ with $100\%$ certainty in exactly $d = \log_2 N$ verifier calls.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) proceeds by induction on $L$: the first element with $V(a) = \mathrm{true}$ halts in $1$ call with $\mathrm{Valid}(a)$ and $\mathrm{Corridor}(p, a)$; any $V(a) = \mathrm{false}$ implies $\neg\mathrm{Valid}(a)$, preserving existence in the tail and adding $1$ call, so $\mathrm{calls} \le |L| \le C$. Part~(2) maintains the invariant $\mathrm{lo} \le t^* < \mathrm{lo} + 2^k$ across $k = d, \dots, 0$, halving the interval at each midpoint $\mathrm{lo} + 2^{k-1}$ in exactly $d$ total calls.
+\end{proof}
+
+\noindent Lean directly verifies the concrete separation \texttt{concrete\_diagnostic\_vs\_blind} at $d = 20$ ($N = 2^{20} = 1{,}048{,}576$): a rich closed diagnostic oracle recovers every target in exactly $20$ calls, whereas $20$ blind non-adaptive queries hit at most $20$ of $1{,}048{,}576$ targets. In real proof assistants, soundness and completeness $V(x) = \mathrm{true} \iff \mathrm{Valid}(x)$ is an idealization that leaves statement misformalization and kernel bugs outside the formal guarantee.
+
+\medskip
+\noindent\textbf{Case Study: Fixed-Target Math (Riemann Hypothesis, Nov.\ 2026) vs.\ External-Value GRSI.}
+Theorems~\ref{thm:master} and~\ref{thm:verifiable} cleanly separate two regimes that are routinely conflated in 2026 AI debates:
+\begin{itemize}
+\item \textbf{Verifiable fixed-target inner loops (SRSI / Lean mathematics):} Both short-range \texttt{erdosproblems.com} resolutions \cite{erdosproblems} and Levent Alp\"oge and Claude's November~20, 2026 Lean-verified proof of the Riemann Hypothesis (independently machine-checked by the Lean~FRO and Mathlib Initiative \cite{alpoge2026,leanfro2026}) target theorems already fixed by Lean's dependent type theory and axioms. Crucially, the worst-case covering bound $N \le K C$ says \emph{nothing quantitative} about a single fixed theorem (a singleton prompt $K = 1, C = 1$ trivially covers one theorem). Here the barrier is \emph{computational} ($\mathcal{V}$-information \cite{xu2020} and time-bounded search): Alp\"oge's conceptual framing---recognizing a Siegel argument as ``Stepanov without multiplicity,'' building a sign-only toy proof of Weil and Deligne, and steering Claude to the automorphic integer analogue---plus Claude's higher-rank automorphic search and Lean's rich tactic-state diagnostics shrank an astronomical search space into a tractable verified corridor, yielding a 17-million-line formalization handed back to humans for simplification.
+\item \textbf{Open external-value loops (GRSI / the Betterness wall \cite{miller2026,zhuang2020}):} When an AI must choose among $r$ mutually incompatible human tradeoff regimes that all pass automated checks equally, the target $j$ is \emph{not} encoded inside the verifier. Here Theorem~\ref{thm:master}(2)--(3) bites unconditionally: rich internal diagnostics, self-prompting, and scale-up inside the closed loop add zero bits about $j$ ($\le 1/r$ at $K = C = 1$). Reaching $100\%$ requires at least $\log_2(r / C)$ bits crossing the outer-loop boundary---and Theorem~\ref{thm:sharp} proves those bits suffice.
+\end{itemize}
+
+\section{Scope of Formalized Theorems}
+
+The standalone file \texttt{SearchConservation.lean} (pinned to \texttt{leanprover/lean4:v4.36.0}) compiles with zero warnings under \texttt{lean -DwarningAsError=true}, zero external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms. Every single one of its 16 public theorems and corollaries in Sections~1--5 depends strictly on the constructive Lean~4 axioms \texttt{propext} and \texttt{Quot.sound} (verified exhaustively via \texttt{\#print axioms}; not even \texttt{Classical.choice} is used):
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Sec.} & \textbf{Lean~4 Declaration} & \textbf{Sec.} & \textbf{Lean~4 Declaration} \\
+\midrule
+Thm.~\ref{thm:dpi} & \texttt{markov\_garbling\_dpi} & Thm.~\ref{thm:master}(4) & \texttt{blind\_search\_k\_queries\_ceiling} \\
+Thm.~\ref{thm:dpi} & \texttt{deterministic\_garbling\_dpi} & Thm.~\ref{thm:sharp}(1) & \texttt{two\_stroke\_exact\_saturation} \\
+Thm.~\ref{thm:master}(1) & \texttt{two\_stroke\_channel\_menu\_ceiling} & Thm.~\ref{thm:sharp}(2) & \texttt{two\_stroke\_external\_full\_hit} \\
+Thm.~\ref{thm:master}(1) & \texttt{two\_stroke\_hit\_le\_total} & Thm.~\ref{thm:sharp}(3) & \texttt{prompt\_corridor\_tight} \\
+Thm.~\ref{thm:master}(2) & \texttt{two\_stroke\_uniform\_ceiling} & Thm.~\ref{thm:verifiable}(1) & \texttt{corridor\_scan\_verified} \\
+Thm.~\ref{thm:master}(3) & \texttt{interactive\_loop\_channel\_ceiling} & Thm.~\ref{thm:verifiable}(2) & \texttt{binary\_search\_exact\_recovery} \\
+Thm.~\ref{thm:master}(3) & \texttt{interactive\_loop\_uniform\_ceiling} & Witness & \texttt{concrete\_prompt\_budget\_insufficient} \\
+Thm.~\ref{thm:master}(4) & \texttt{prompt\_corridor\_covering\_bound} & Witness & \texttt{concrete\_diagnostic\_vs\_blind} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Explicit scope boundary:} \texttt{SearchConservation.lean} verifies \emph{only} the discrete finite-set algebra in Theorems~\ref{thm:dpi}--\ref{thm:verifiable} and the two concrete witnesses (plus 14 elementary finite-sum/max/count helper lemmas in Section~0). Continuous probability, Shannon mutual information, Kolmogorov complexity, $\mathcal{V}$-information, and empirical interpretations of 2026 AI systems rest on their published sources and analytical arguments, not on Lean.
+
+\begingroup
+\footnotesize
+\begin{thebibliography}{8}
+\setlength{\itemsep}{0.04em}
+\setlength{\parskip}{0pt}
+\bibitem{alpoge2026}
+L.~Alp\"oge, Personal remarks on the Lean~4 formalization of the Riemann Hypothesis and Generalized Riemann Hypothesis (with Claude), \url{https://alpo.ge/remark.pdf}, November~20, 2026.
+\bibitem{leanfro2026}
+Lean~FRO and Mathlib Community, Joint certification of the Lean~4 Riemann Hypothesis formalization, \url{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}, November~21, 2026.
+\bibitem{erdosproblems}
+T.~F.~Bloom, \emph{Erd\H{o}s Problems}, online catalogue of open and resolved Erd\H{o}s problems, \url{https://www.erdosproblems.com/}, 2025--2026.
+\bibitem{cover2006}
+T.~M.~Cover and J.~A.~Thomas, \emph{Elements of Information Theory}, 2nd ed., Wiley-Interscience, 2006.
+\bibitem{levin1974}
+L.~A.~Levin, ``Laws of information conservation (nongrowth) and aspects of the foundation of probability theory,'' \emph{Problems of Information Transmission}, vol.~10, no.~3, pp.~206--210, 1974.
+\bibitem{miller2026}
+P.~Miller, ``From Scalar RSI to General RSI: Pareto frontiers, proxy tilting, and mitigation tradeoffs'' (\texttt{03-srsi-grsi-pareto.pdf}) and \emph{Deep-Fried RSI} (\texttt{deep-fried-rsi-argument.pdf}), November 2026.
+\bibitem{xu2020}
+Y.~Xu, S.~Zhao, J.~Song, R.~Stewart, and S.~Ermon, ``A theory of usable information under computational constraints,'' \emph{ICLR}, 2020 (\emph{arXiv:2002.10689}).
+\bibitem{zhuang2020}
+S.~Zhuang and D.~Hadfield-Menell, ``Consequences of misaligned AI,'' \emph{NeurIPS}, vol.~33, pp.~15763--15773, 2020 (\emph{arXiv:2102.03896}).
+\end{thebibliography}
+\endgroup
+
+\end{document}

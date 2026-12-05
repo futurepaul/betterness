@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Shannon Ceiling · Data-Processing Inequality — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← All Learnables</a>
+        <span class="exhibit-kind">Math Blackboard · 12</span>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">The Shannon Ceiling</h1>
+        <button class="listen-btn" type="button" data-listen>🔊 Read aloud</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>Start with a real <code>20-bit</code> bluebird photo (<code><i>G</i></code>), squeeze it through a lossy border bottleneck (<code><i>R&#x0303;</i></code>), and hand only those surviving blocks to an AI (<code><i>θ</i></code>). Reality, border, and AI form a strict chain: <code><i>G</i> → <i>R&#x0303;</i> → <i>θ</i></code>.</p>
+        <p>Narrow <strong>Border Capacity</strong> to <code>8.0 bits</code> and drag <strong>AI Compute</strong> up. First <code><i>I</i>(<i>G</i>;&thinsp;<i>θ</i>)</code> climbs cleanly and slams flat against Shannon’s ceiling <code><i>I</i>(<i>G</i>;&thinsp;<i>R&#x0303;</i>)</code>. Past that line, <code>10,000×</code> compute cannot add <code>0.001</code> true bits—it invents sharp <em>hallucinated</em> birds that all project back to the exact same <code><i>R&#x0303;</i></code> border blocks. Raise the border to <code>20.0 bits</code> and every bit crosses: <code><i>θ</i></code> locks onto the exact true bird with zero corruption.</p>
+        <p><strong>Intuition:</strong> Compute can extract every bit that crossed the border, <span class="nowrap">but it can never</span> manufacture a single bit that spilled away in <code><i>H</i>(<i>G</i> | <i>R&#x0303;</i>)</code>.</p>
+      </div>
+
+      <footer class="placard-footer">
+        <span class="placard-next-label">Related Exhibits</span>
+        <nav class="placard-links">
+          <a href="../11-shannon-entropy/">11 · A Bit of Taste →</a>
+          <a href="../05-license-plate/">05 · The License Plate →</a>
+          <a href="../13-rate-distortion/">13 · Lossy Compression &amp; Distortion →</a>
+        </nav>
+      </footer>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner dpi-stage">
+        <div class="math-banner" aria-label="Interactive Shannon Ceiling and Data-Processing Inequality equation">
+          <div class="eq-line">
+            <span class="eq-term" data-term="G" tabindex="0"><i>G</i></span>
+            <span class="eq-op">→</span>
+            <span class="eq-term" data-term="Rtilde" tabindex="0"><i>R&#x0303;</i></span>
+            <span class="eq-op">→</span>
+            <span class="eq-term" data-term="theta" tabindex="0"><i>θ</i></span>
+            <span class="eq-sep">⟹</span>
+            <span class="eq-term" data-term="IGtheta" tabindex="0"><i>I</i>(<i>G</i>;&thinsp;<i>θ</i>)</span>
+            <span class="eq-op">≤</span>
+            <span class="eq-term" data-term="IGR" tabindex="0"><i>I</i>(<i>G</i>;&thinsp;<i>R&#x0303;</i>)</span>
+          </div>
+          <div class="eq-whisper" id="eq-whisper" aria-live="polite"></div>
+        </div>
+
+        <div class="pipe-bare" id="pipe-frame">
+          <canvas
+            id="dpi-canvas"
+            width="1600"
+            height="728"
+            aria-label="Real bluebird G crossing border bottleneck R-tilde into AI reconstruction theta alongside Shannon Ceiling curve"
+          ></canvas>
+        </div>
+
+        <div class="ceiling-proof-bar">
+          <span class="proof-metrics" id="proof-metrics" aria-live="polite">Border match 100% · True bird match 68%</span>
+          <button
+            type="button"
+            class="another-guess-link"
+            id="roll-guess-btn"
+            title="Cycle through distinct sharp bird reconstructions that all project identically to R̃"
+          >
+            Roll another AI guess
+          </button>
+        </div>
+
+        <div class="bare-sliders-row">
+          <div class="bare-slider" id="slider-border">
+            <div class="bare-slider-head">
+              <label for="border-slider">Border Capacity</label>
+              <strong id="border-val">8.0 bits</strong>
+            </div>
+            <input
+              type="range"
+              id="border-slider"
+              class="clean-slider"
+              min="3"
+              max="20"
+              step="0.5"
+              value="8"
+              aria-label="Border Capacity from 3 to 20 bits"
+            />
+          </div>
+
+          <div class="bare-slider" id="slider-compute">
+            <div class="bare-slider-head">
+              <label for="compute-slider">AI Compute</label>
+              <strong id="compute-val" class="accent-val">100×</strong>
+            </div>
+            <input
+              type="range"
+              id="compute-slider"
+              class="clean-slider"
+              min="0"
+              max="4"
+              step="0.02"
+              value="2"
+              aria-label="AI Compute from 1x to 10,000x"
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

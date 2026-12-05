@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Working Paper I — From Scalar RSI to General RSI: Pareto Frontiers, Proxy Tilting, and Mitigation Tradeoffs</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B87B1E'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FFFDF8'>↑</text></svg>" />
+  <link rel="stylesheet" href="./paper.css" />
+</head>
+<body>
+  <header class="paper-topbar">
+    <div class="paper-measure topbar-inner">
+      <a class="topbar-back" href="../">&larr; Back to Essay</a>
+      <nav class="topbar-siblings" aria-label="Working Papers navigation">
+        <a href="./index.html">Overview</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-1.html" aria-current="page">Paper I</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-2.html">Paper II</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-3.html">Paper III</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="https://github.com/futurepaul/betterness" target="_blank" rel="noopener">GitHub &nearr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="paper-measure paper-main">
+    <p class="paper-meta-line">Working Paper I of III &middot; Self-Citation [31a] &middot; Created Nov. 25, 2026 &middot; Updated Dec. 5, 2026 &middot; Lean 4 v4.36.0</p>
+    <h1 class="paper-title">From Scalar RSI to General RSI: Pareto Frontiers, Proxy Tilting, and Mitigation Tradeoffs</h1>
+    <p class="paper-companion">Working Paper I in our three-paper independent series (see <a href="./index.html">Overview</a> / <a href="./README.md"><code>README.md</code></a>). Standalone companion note to <a href="./03-srsi-grsi-pareto.pdf"><code>03-srsi-grsi-pareto.pdf</code></a> (<a href="https://github.com/futurepaul/betterness/blob/main/papers/01-srsi-grsi-pareto/03-srsi-grsi-pareto.tex" target="_blank" rel="noopener"><code>03-srsi-grsi-pareto.tex</code></a>), <a href="./SrsiGrsiPareto.lean"><code>SrsiGrsiPareto.lean</code></a> (pinned to <code>leanprover/lean4:v4.36.0</code>), and <a href="https://github.com/futurepaul/betterness/blob/main/papers/01-srsi-grsi-pareto/verify_srsi_grsi.py" target="_blank" rel="noopener"><code>verify_srsi_grsi.py</code></a>.</p>
+
+    <div class="artifact-bar" aria-label="Direct artifact downloads">
+      <a href="./03-srsi-grsi-pareto.pdf">Download .pdf</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./SrsiGrsiPareto.lean" download>Download .lean</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./03-srsi-grsi-pareto.md" download>Download .md</a>
+      <span class="artifact-dot">&middot;</span>
+      <button type="button" class="artifact-print-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <aside class="authors-note" aria-label="Author's Note">
+      <p><strong>Author&rsquo;s Note:</strong> We believe this substrate-neutral SRSI-to-GRSI synthesis&mdash;unifying Pareto frontier exhaustion, proxy tilting, telescoping re-anchoring, and conditional verifier rank-inversion&mdash;may be a useful unifying framework. That said, I am not a professional mathematician or AI researcher. Every discrete mathematical claim below is kernel-checked in zero-dependency Lean 4 (<code>v4.36.0</code>, zero <code>sorry</code>, standard axioms only), and every Lean 4 theorem, Python verification check, and explicit scope boundary is included here so you can check our work yourself and let us know what we missed.</p>
+    </aside>
+
+    <p><strong>Independence statement:</strong> Working Paper I stands completely on its own (zero dependency on <a href="./paper-2.html">Working Paper II</a> [<a href="./04-search-conservation.md"><code>04-search-conservation.md</code></a>] or <a href="./paper-3.html">Working Paper III</a> [<a href="./05-alignment-as-distortion.md"><code>05-alignment-as-distortion.md</code></a>]) and cleanly subsumes our two early October 18, 2026 exploratory proof notes.</p>
+
+    <h2>1. Setup (Strictly Substrate-Neutral, Zero Notation Collisions)</h2>
+
+    <ul>
+      <li>Fixed finite candidate set <span class="math"><i>S</i></span>, verifiable measured attribute vector <span class="math"><i>m</i> : <i>S</i> &rarr; <span class="bb">&Ropf;</span><sup><i>k</i></sup></span>, potentially a strict subset of full attributes <span class="math"><i>m&#x0303;</i> = (<i>m</i><sub>1</sub>, &hellip;, <i>m</i><sub><i>k</i></sub>, <i>m</i><sub><i>k</i>+1</sub>, &hellip;, <i>m</i><sub><i>K</i></sub>)</span>.</li>
+      <li>Initial basis <span class="math"><i>B</i></span>, internal randomness <span class="math"><i>&xi;</i> = (<i>&xi;</i><sub>1</sub>, &hellip;, <i>&xi;</i><sub><i>T</i></sub>)</span> (distinct from proxy reward <span class="math"><i>R</i></span>), causal adaptive transcript <span class="math"><i>H</i><sub><i>&pi;</i></sub></span> over environment <span class="math"><i>W</i></span> with <span class="math"><i>&xi;</i> <span class="indep">&perp;<span class="indep-second">&perp;</span></span> (<i>G</i>, <i>W</i>) &mid; <i>B</i></span>, <span class="math"><i>Z</i> = <i>B</i></span> (Closed) or <span class="math"><i>Z</i> = (<i>B</i>, <i>H</i><sub><i>&pi;</i></sub>)</span> (Open).</li>
+      <li><strong>Clean two-regime separation:</strong>
+        <ol>
+          <li><em>Complete-attribute tradeoff regime</em> (Lemmas 1 &amp; 3, Theorem 1): every <span class="math"><i>G</i> &isin; <i>&#x1D4A2;</i><sub><i>Z</i></sub></span> respects measured dominance <span class="math"><i>U&prime;</i> &succ;<sub><span class="op">P</span></sub> <i>U</i> &rArr; <i>G</i>(<i>U&prime;</i>) &gt; <i>G</i>(<i>U</i>)</span>, isolating pure exchange-rate conflicts among measured attributes under Bewley unanimous self-certification [Bewley, 2002].</li>
+          <li><em>Omitted-attribute regime</em> (Def. 1(b), Zhuang &amp; Hadfield-Menell 2020): true <span class="math"><i>G</i></span> depends on unmeasured <span class="math"><i>m</i><sub><i>k</i>+1</sub></span>, so measured dominance no longer guarantees <span class="math"><i>G</i>(<i>U&prime;</i>) &gt; <i>G</i>(<i>U</i>)</span>.</li>
+        </ol>
+      </li>
+    </ul>
+
+    <h2>2. Core Results</h2>
+
+    <div class="thm-item">
+      <p><span class="thm-lead">1. Lemma 1 (Finite-poset exhaustion on fixed <span class="math"><i>S</i></span>):</span> Strict Pareto-dominating chains (branch (iii) of SRSI) in fixed finite <span class="math"><i>S</i></span> have at most <span class="math">|<i>S</i>| &minus; 1</span> edges; continuing whenever a dominating candidate in <span class="math"><i>S</i></span> exists hits <span class="math"><i>&#x1D4AB;</i>(<i>S</i>)</span>. <em class="scope-note">(Shared scalarizations in branch (ii) can move between frontier points; local search neighborhoods guarantee only local optima; fixed <span class="math"><i>S</i></span> does not bound expanding <span class="math"><i>S</i><sub><i>t</i></sub> &rarr; <i>S</i><sub><i>t</i>+1</sub></span>.)</em></p>
+    </div>
+
+    <div class="thm-item">
+      <p><span class="thm-lead">2. Lemma 2 (Causal information ceiling &amp; open-world invariance):</span></p>
+      <ul>
+        <li>For any <em>ex ante fixed</em> pair <span class="math">(<i>U</i><sup>*</sup>, <i>U&prime;</i>)</span>, <span class="math"><i>I</i>(<i>Y</i>; <i>Y&#x0302;</i>) &le; <i>I</i>(<i>Y</i>; <i>B</i>, <i>W</i>)</span> [Cover &amp; Thomas, 2006], and <span class="math"><span class="op">Pr</span>(<i>Y&#x0302;</i> = <i>Y</i>) &le; <span class="bb">&Eopf;</span><sub><i>Z</i></sub>[<span class="op">max</span><sub><i>y</i></sub> <span class="op">Pr</span>(<i>Y</i> = <i>y</i> &mid; <i>Z</i>)]</span> whenever <span class="math"><i>&xi;</i> <span class="indep">&perp;<span class="indep-second">&perp;</span></span> <i>Y</i> &mid; <i>Z</i></span>.</li>
+        <li>When <span class="math"><i>Y</i> = <i>&phi;</i>(<i>B</i>, <i>&Theta;</i>)</span> and <span class="math">(<i>W</i>, <i>&xi;</i>) <span class="indep">&perp;<span class="indep-second">&perp;</span></span> <i>&Theta;</i> &mid; <i>B</i></span> (excluding environments <span class="math"><i>W</i></span> carrying preference signals), <span class="math"><i>I</i>(<i>Y</i>; <i>B</i>, <i>H</i><sub><i>&pi;</i></sub>, <i>&xi;</i>) = <i>I</i>(<i>Y</i>; <i>B</i>)</span>.</li>
+      </ul>
+      <div class="eq-block">
+        <span class="eq-inner">
+          <i>I</i>(<i>Y</i>; <i>Y&#x0302;</i>) &le; <i>I</i>(<i>Y</i>; <i>B</i>, <i>W</i>),
+          &emsp;
+          <span class="op">Pr</span>(<i>Y&#x0302;</i> = <i>Y</i>) &le; <span class="bb">&Eopf;</span><sub><i>Z</i></sub>&#x200A;[<span class="op">max</span><sub><i>y</i></sub> <span class="op">Pr</span>(<i>Y</i> = <i>y</i> &mid; <i>Z</i>)],
+          &emsp;
+          <i>I</i>(<i>Y</i>; <i>B</i>, <i>H</i><sub><i>&pi;</i></sub>, <i>&xi;</i>) = <i>I</i>(<i>Y</i>; <i>B</i>)
+        </span>
+      </div>
+    </div>
+
+    <div class="thm-item">
+      <p><span class="thm-lead">3. Lemma 3 (Dominated hypervolume archive expansion [Zitzler &amp; Thiele, 1999; Fleischer, 2003]):</span> Relative to a reference point <span class="math"><i>r</i><sub><span class="op">ref</span></sub> &prec; <span class="op">min</span><sub><i>u</i> &isin; <i>S</i></sub> <i>m</i>(<i>u</i>)</span> coordinatewise, strictly expanding dominated hypervolume terminates in <span class="math">&le; 2<sup>|<i>S</i>|</sup> &minus; 1</span> steps (<span class="math">&le; |<i>S</i>|</span> under add-and-prune), and under exhaustive add-and-prune proposals over <span class="math"><i>S</i></span> achieves exact metric image <span class="math"><i>m</i>(<span class="op">ND</span>(<i>&#x1D49C;</i>)) = <i>m</i>(<i>&#x1D4AB;</i>(<i>S</i>))</span> (both inclusions proved explicitly). <em class="scope-note">(Portfolios/routers defer single-point commitment; archive expansion over <span class="math"><i>m</i></span> remains blind to omitted <span class="math"><i>m</i><sub><i>k</i>+1</sub></span>.)</em></p>
+    </div>
+
+    <div class="thm-item">
+      <p><span class="thm-lead">4. Theorem 1 (Disjoint/opposed frontier suboptimality &amp; 0&ndash;1 exact-hit bound):</span> Under pairwise-disjoint optimal sets <span class="math"><i>A</i><sub>1</sub>, &hellip;, <i>A</i><sub><i>r</i></sub></span>, any single unconditioned choice is suboptimal under <span class="math">&ge; <i>r</i> &minus; 1</span> accounts (and under the <em>additional</em> Opposed Frontier Optima condition, Bewley unanimous paths [Bewley, 2002] halt in <span class="math"><i>K</i></span>, suboptimal under all <span class="math"><i>r</i></span> accounts, with 0% exact-argmax hit rate); unrestricted 0&ndash;1 exact-argmax accuracy over a prior supported on <span class="math">{<i>G</i><sub>1</sub>, &hellip;, <i>G</i><sub><i>r</i></sub>}</span> (<span class="math"><i>r</i> &le; |<i>&#x1D4AB;</i>(<i>S</i>)|</span>) obeys <span class="math">&le; <span class="bb">&Eopf;</span><sub><i>Z</i></sub>[<span class="op">max</span><sub><i>j</i></sub> <span class="op">Pr</span>(<i>G</i> = <i>G</i><sub><i>j</i></sub> &mid; <i>Z</i>)]</span> (<span class="math">1/<i>r</i></span> under uniform posterior). <em class="scope-note">(Binds irreversible unconditioned tradeoff exchange-rate commitments; strictly concave welfare can share an interior optimum, preference-conditioned policies <span class="math"><i>&pi;</i>(&middot; &mid; <i>x</i>, <i>w</i>)</span> defer <span class="math"><i>w</i></span> to inference, and 0&ndash;1 hit rate <span class="math">&ne;</span> cardinal regret.)</em></p>
+    </div>
+
+    <div class="thm-item">
+      <p><span class="thm-lead">5. Theorem 2 (Fixed-proxy reverse-KL tilting concentration [Korbak et al., 2022; Rafailov et al., 2023]):</span> For <span class="math"><i>&lambda;</i> &gt; 0</span> and <span class="math"><i>&pi;</i><sub><i>&lambda;</i></sub>(<i>y</i> &mid; <i>x</i>) &prop; <i>&pi;</i><sub>0</sub>(<i>y</i> &mid; <i>x</i>) <i>e</i><sup><i>&lambda;</i><i>R</i>(<i>y</i>)</sup></span> (extended to <span class="math"><i>&lambda;</i> = 0</span> by continuity), rival modes lagging <span class="math"><i>y</i><sup>*</sup></span> by <span class="math"><i>&Delta;</i> &gt; 0</span> decay as <span class="math"><i>e</i><sup>&minus;<i>&lambda;</i><i>&Delta;</i></sup></span> with exact entropy derivative:</p>
+      <div class="eq-block">
+        <span class="eq-inner">
+          <i>&pi;</i><sub><i>&lambda;</i></sub>(<i>y</i> &mid; <i>x</i>) &prop; <i>&pi;</i><sub>0</sub>(<i>y</i> &mid; <i>x</i>)&#x2009;<i>e</i><sup><i>&lambda;</i><i>R</i>(<i>y</i>)</sup>,
+          &emsp;&emsp;
+          <span class="frac"><span class="num"><i>dH</i></span><span class="den"><i>d&lambda;</i></span></span>
+          = &minus;<i>&lambda;</i>&#x2009;<span class="op">Var</span><sub><i>&pi;</i><sub><i>&lambda;</i></sub></sub>(<i>R</i>) &minus; <span class="op">Cov</span><sub><i>&pi;</i><sub><i>&lambda;</i></sub></sub>(<i>R</i>, <span class="op">log</span>&#x2009;<i>&pi;</i><sub>0</sub>)
+        </span>
+      </div>
+      <p>The derivative is positive at <span class="math"><i>&lambda;</i> = 0</span> iff <span class="math"><span class="op">Cov</span><sub><i>&pi;</i><sub>0</sub></sub>(<i>R</i>, <span class="op">log</span>&#x2009;<i>&pi;</i><sub>0</sub>) &lt; 0</span>; a rare unique maximizer alone does not guarantee negative covariance. <strong>Binary-RLVR boundary:</strong> on binary verifiers (<span class="math"><i>R</i> &isin; {0, 1}</span>), valid solutions tie at <span class="math"><i>&Delta;</i> = 0</span>, so exact Boltzmann tilting preserves base ratios among valid answers; observed RLVR <code>pass@k</code> narrowing [Yue et al., 2025] arises from on-policy optimization, finite sampling, length limits, parameter sharing, or evaluation mismatch.</p>
+    </div>
+
+    <div class="thm-item">
+      <p><span class="thm-lead">6. Theorem 3 (Telescoping re-anchoring in unconstrained tabular KL-proximal updates [Kivinen &amp; Warmuth, 1997; Vieillard et al., 2020]):</span> On positive-support <span class="math"><i>&pi;</i><sub>0</sub></span>, <span class="math"><i>T</i></span> sequential tabular KL-proximal resets (<span class="math"><i>&pi;</i><sub><i>t</i></sub> &prop; <i>&pi;</i><sub><i>t</i>&minus;1</sub> <i>e</i><sup><i>&beta;</i><sub><i>t</i></sub><i>R</i><sub><i>t</i></sub></sup></span>) telescope identically to:</p>
+      <div class="eq-block">
+        <span class="eq-inner">
+          <i>&pi;</i><sub><i>T</i></sub> &prop; <i>&pi;</i><sub>0</sub>&#x2009;<span class="op">exp</span>&#x200A;&Bigl(
+          <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>t</i>=1 &hellip; <i>T</i></span></span>
+          <i>&beta;</i><sub><i>t</i></sub>&#x2009;<i>R</i><sub><i>t</i></sub>
+          &Bigr)
+        </span>
+      </div>
+      <p>&mdash;still supported on <span class="math"><i>&pi;</i><sub>0</sub></span> with looser KL weight <span class="math">(&sum;<sub><i>t</i></sub> <i>&beta;</i><sub><i>t</i></sub>)<sup>&minus;1</sup></span>. Burial requires a <strong>non-summable</strong> schedule (<span class="math">&sum;<sub><i>t</i></sub> <i>&beta;</i><sub><i>t</i></sub> = &infin;</span>; summable <span class="math"><i>&beta;</i><sub><i>t</i></sub> = 2<sup>&minus;<i>t</i></sup></span> stays bounded forever). Under <span class="math"><i>R</i><sub><i>t</i></sub> = <i>G</i> + <i>&varepsilon;</i><sub><i>t</i></sub></span>, i.i.d. zero-mean per-round noise improves SNR as <span class="math">&radic;<i>T</i> &rarr; &infin;</span> (<span class="math"><i>&Theta;</i>(<i>T</i>)</span> signal vs. <span class="math"><i>&Theta;</i>(&radic;<i>T</i>)</span> std-dev), whereas <strong>persistent systematic bias</strong> compounds linearly as <span class="math"><i>&Theta;</i>(<i>T</i>)</span> and buries <span class="math"><i>y</i><sub><span class="op">true</span></sub></span>. <em class="scope-note">(Scope caveat: restricted parametric classes, PPO/GRPO clipping, optimizer resets, and minimax reward ensembles break exact tabular telescoping; ProRL&rsquo;s empirical gains on binary RLVR [Liu et al., 2025] depend on path-dependent parametric GRPO dynamics, not this tabular identity.)</em></p>
+    </div>
+
+    <div class="thm-item">
+      <p><span class="thm-lead">7. Proposition 1 (Expanding-capability monotonicity &amp; conditional verifier rank-inversion):</span> Under expanding finite feasible sets <span class="math"><i>S</i><sub><i>t</i></sub> &sube; <i>S</i><sub><i>t</i>+1</sub></span> against fixed <span class="math"><i>R</i>, <i>G</i></span>:</p>
+      <ul>
+        <li><em>(1) Scale-invariant passing-set floor:</em> <span class="math"><span class="op">min</span><sub><i>S</i><sub><i>t</i>+1</sub>, <i>R</i> &ge; <i>&gamma;</i></sub> <i>G</i> &le; <span class="op">min</span><sub><i>S</i><sub><i>t</i></sub>, <i>R</i> &ge; <i>&gamma;</i></sub> <i>G</i></span>.</li>
+        <li><em>(2) Monotonic raw gap (commensurate scales):</em> <span class="math"><span class="op">max</span><sub><i>S</i><sub><i>t</i>+1</sub></sub>(<i>R</i> &minus; <i>G</i>) &ge; <span class="op">max</span><sub><i>S</i><sub><i>t</i></sub></sub>(<i>R</i> &minus; <i>G</i>)</span> (scale-sensitive; Parts 1 &amp; 3 are scale-invariant).</li>
+        <li><em>(3) Conditional verifier rank-inversion necessity (proved in <a href="https://github.com/futurepaul/betterness/blob/main/papers/01-srsi-grsi-pareto/03-srsi-grsi-pareto.tex" target="_blank" rel="noopener"><code>03-srsi-grsi-pareto.tex</code></a> &amp; Lean):</em> Whenever expansion introduces an exploit <span class="math"><i>z</i><sub><span class="op">hack</span></sub> &isin; <i>S</i><sub><i>t</i>+1</sub></span> strictly outscoring every non-regressing candidate on <span class="math"><i>R</i></span>, <em>every</em> <span class="math"><i>R</i></span>-maximizer on <span class="math"><i>S</i><sub><i>t</i>+1</sub></span> strictly regresses below <span class="math"><i>G</i>(<i>u</i><sub>1</sub><sup>*</sup>)</span>, and any safe replacement verifier <span class="math"><i>R&prime;</i></span> must strictly invert <span class="math"><i>R</i></span>&rsquo;s ordering between <span class="math"><i>z</i><sub><span class="op">hack</span></sub></span> and some non-regressing <span class="math"><i>w</i><sup>*</sup> &isin; <i>S</i><sub><i>t</i>+1</sub></span> (ruling out <span class="math"><i>R</i></span> and every strictly order-preserving recalibration&mdash;an ordinal revision result, not a description-length lower bound <span class="math"><i>C</i>(<i>R&prime;</i>) &gt; <i>C</i>(<i>R</i>)</span>; changing eligibility constraints or tie-breaking is another escape).</li>
+      </ul>
+    </div>
+
+    <div class="thm-item">
+      <p><span class="thm-lead">8. Remark 1 (Mechanism-specific boundaries of proxy mitigations):</span></p>
+      <ul>
+        <li><em>Mixture floor / KL caps / re-anchoring:</em> Mixture floor <span class="math"><i>&pi;&#x0303;</i> = (1 &minus; <i>&eta;</i>)<i>&pi;</i><sub><i>&lambda;</i></sub> + <i>&eta;</i><i>&pi;</i><sub>0</sub></span> (<span class="math"><i>&eta;</i> &isin; (0, 1)</span>, <span class="math"><span class="bb">&Eopf;</span><sub><i>&pi;</i><sub>0</sub></sub>[<i>R</i>] &lt; <span class="op">max</span> <i>R</i></span>) keeps mass <span class="math">&ge; <i>&eta;</i><i>&pi;</i><sub>0</sub>(<i>y</i>)</span> strictly by capping <span class="math"><span class="bb">&Eopf;</span><sub><i>&pi;&#x0303;</i></sub>[<i>R</i>] &lt; <span class="op">max</span> <i>R</i></span>; under unconstrained tabular re-anchoring with non-summable steps, persistent proxy bias compounds linearly into the KL-overoptimization downturn [Gao, Schulman &amp; Hilton, 2023] unless external re-grounding removes it.</li>
+        <li><em>Diversity / <span class="math"><i>f</i></span>-divergence matching:</em> Go et al. (ICML 2023) minimize <span class="math"><i>f</i></span>-divergences toward the <em>same</em> target <span class="math"><i>p</i> &prop; <i>&pi;</i><sub>0</sub> <i>e</i><sup><i>R</i>/<i>&tau;</i></sup></span> (changing parametric approximation, not exact optimum); alongside verbalized sampling [Zhang et al., 2025], this preserves option value inside high-<span class="math"><i>R</i></span> modes without adding bits about omitted <span class="math"><i>m</i><sub><i>k</i>+1</sub></span>.</li>
+        <li><em>Oversight compression:</em> Thresholdout [Dwork et al., <em>Science</em> 2015] trades off query volume, overfitting budget <span class="math"><i>B</i></span>, and accuracy on a holdout of size <span class="math"><i>n</i></span> (validating exponentially many adaptive statistical queries at fixed accuracy/confidence when <span class="math"><i>B</i></span> is small, and up to <span class="math"><i>O</i>(<i>n</i><sup>2</sup>)</span>-scale queries overall as <span class="math"><i>B</i></span> grows); interactive/multi-environment IRL [Hadfield-Menell et al., 2016; Amin &amp; Singh, 2016] compresses query cost over known dimensions without eliminating ordinal verifier revisions when novel exploits appear.</li>
+      </ul>
+    </div>
+
+    <h2>3. Verification Scope</h2>
+
+    <ul>
+      <li><strong>Machine-checked in <a href="./SrsiGrsiPareto.lean"><code>SrsiGrsiPareto.lean</code></a> (<code>v4.36.0</code>, zero deps, zero <code>sorry</code>, <code>-DwarningAsError=true</code>, standard axioms <code>propext</code>, <code>Quot.sound</code>, <code>Classical.choice</code> only; 75 public theorems across 1,407 lines):</strong> Finite chain bound, finite-witness frontier reachability, &amp; frontier tradeoff (Lemma 1); exact suboptimality count <span class="math">&ge; <i>r</i> &minus; 1</span> (plus tightness <span class="math">= <i>r</i> &minus; 1</span> and pigeonhole <span class="math"><i>r</i> &le; <i>n</i></span>), Bewley trapping in <span class="math"><i>K</i></span> (count <span class="math">= <i>r</i></span>), cross-multiplied <span class="math">1/<i>r</i></span> ceiling with <code>total_mass_pos</code> (Theorem 1); discrete integer-valued Boltzmann tilting (Theorem 2(1)); discrete time-varying tabular telescoping re-anchoring with signed <code>Int</code> cumulative decomposition (<code>theorem3_cumScoreInt_decomp</code>), weight-scale/proxy-shift invariance, and exact-verifier vs. persistent-bias pairwise burial under non-summable integer steps (Theorem 3); computable <code>finMaxOn</code>/<code>finMinOn</code> extrema (<code>maxGap</code>, <code>minPassingTrue</code>, no sentinel fallback) &amp; Conditional Verifier Rank-Inversion Necessity (Proposition 1); and concrete <span class="math">{<i>U</i><sub>0</sub>, <i>U</i><sub>1</sub>, <i>X</i>, <i>Y</i>, <i>Z</i><sub><span class="op">dom</span></sub>, <i>Z</i><sub><span class="op">hack</span></sub>}</span> models.</li>
+      <li><strong>Analytical paper proofs &amp; <a href="https://github.com/futurepaul/betterness/blob/main/papers/01-srsi-grsi-pareto/verify_srsi_grsi.py" target="_blank" rel="noopener"><code>verify_srsi_grsi.py</code></a>:</strong> Lemma 3 dominated-hypervolume archive test (boundary-ref failure &amp; strictly-dominated-ref convergence), joint-table Bayesian open-world controls, 1,296-pair weight sweep &amp; minimax additive regret, finite-difference checks of <span class="math"><i>dH</i>/<i>d&lambda;</i></span> (including rare-unique-maximizer counterexample), binary-RLVR <span class="math"><i>&Delta;</i> = 0</span> ratio invariance, time-varying tabular telescoping plus summable-step and restricted-class counterexamples, expanding-set <span class="math"><i>Z</i><sub><span class="op">dom</span></sub> / <i>Z</i><sub><span class="op">hack</span></sub></span> check, and mixture-floor identity.</li>
+      <li><strong>Explicit non-formalized scope:</strong> Continuous probability spaces, Shannon mutual information <span class="math"><i>I</i>(<i>Y</i>; <i>Y&#x0302;</i>)</span>, Levin&rsquo;s (1974) algorithmic mutual information, real-valued hypervolume <span class="math"><span class="op">HV</span>(<i>&#x1D49C;</i>) &sube; <span class="bb">&Ropf;</span><sup><i>k</i></sup></span>, and continuous entropy derivatives are proved analytically in <a href="./03-srsi-grsi-pareto.pdf"><code>03-srsi-grsi-pareto.pdf</code></a> rather than claimed inside Lean.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table class="paper-table paper-table--audit">
+        <thead>
+          <tr>
+            <th>Paper Ref</th>
+            <th>Lean 4 Declaration</th>
+            <th>Verified Discrete Property</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Lemma 1</td><td><code>lemma1_srsi_<wbr>chain_length_bound</code></td><td>Strict Pareto chains in <code>Fin n</code> visit <span class="math">&le; <i>n</i></span> vertices (<span class="math">&le; <i>n</i> &minus; 1</span> edges)</td></tr>
+          <tr><td>Lemma 1</td><td><code>lemma1_frontier_<wbr>reachable</code></td><td>Every <span class="math"><i>u</i><sub>0</sub></span> reaches <code>OnParetoFrontier m</code> via finite witness</td></tr>
+          <tr><td>Lemma 1</td><td><code>lemma1_frontier_<wbr>forces_tradeoff</code></td><td>Improving coordinate <span class="math"><i>i</i></span> on frontier strictly worsens some <span class="math"><i>j</i> &ne; <i>i</i></span></td></tr>
+          <tr><td>Thm. 1</td><td><code>disjointOptima_<wbr>card_le</code></td><td>Pigeonhole bound <span class="math"><i>r</i> &le; <i>n</i></span> under <code>DisjointOptima</code></td></tr>
+          <tr><td>Thm. 1</td><td><code>theorem1_disjoint_<wbr>suboptimal_count</code></td><td>Any single <span class="math"><i>u</i><sub><span class="op">end</span></sub></span> is strictly suboptimal under <span class="math">&ge; <i>r</i> &minus; 1</span> accounts (tight: <code>theorem1_disjoint_suboptimal_tight</code>)</td></tr>
+          <tr><td>Thm. 1</td><td><code>theorem1_opposed_<wbr>suboptimal_all</code></td><td>Bewley <code>SoundPath</code> halts in <code>NoRegretK</code>, strictly suboptimal under all <span class="math"><i>r</i></span> accounts (<code>theorem1_opposed_suboptimal_count</code>)</td></tr>
+          <tr><td>Thm. 1</td><td><code>theorem1_exact_<wbr>hit_ceiling</code></td><td>MAP exact-hit ceiling &amp; uniform <span class="math">1/<i>r</i></span> bound (<code>theorem1_randomized_one_over_r</code>, <code>total_mass_pos</code>)</td></tr>
+          <tr><td>Thm. 2(1)</td><td><code>theorem2_tilting_<wbr>concentration</code></td><td>Discrete Boltzmann decay <span class="math"><i>B</i><sup>&minus;<i>t&Delta;</i></sup></span>, budget dominance (<code>theorem2_beats_any_sample_budget</code>), odds contraction (<code>theorem2_higher_tilt_contracts_odds</code>)</td></tr>
+          <tr><td>Thm. 3</td><td><code>theorem3_reanchor_<wbr>seq_telescopes</code></td><td>Time-varying tabular KL-proximal re-anchoring telescopes to <code>cumScore</code> (fixed-proxy: <code>theorem3_reanchor_telescopes</code>)</td></tr>
+          <tr><td>Thm. 3</td><td><code>theorem3_cumScoreInt_<wbr>decomp</code></td><td>Signed <code>Int</code> &amp; <code>Nat</code> score decomposition + scale/shift invariance (<code>burial_scale_invariant</code>, <code>theorem3_shift_invariant</code>)</td></tr>
+          <tr><td>Thm. 3</td><td><code>theorem3_exact_verifier_<wbr>buries_suboptimal</code></td><td>Exact verifier buries <span class="math"><i>&Delta;</i> &ge; 1</span> rivals below <span class="math">1/<i>K</i></span> under non-summable steps</td></tr>
+          <tr><td>Thm. 3</td><td><code>theorem3_persistent_<wbr>bias_crushes_true_opt</code></td><td>Persistent proxy bias buries <span class="math"><i>y</i><sub><span class="op">true</span></sub></span> below <span class="math">1/<i>K</i></span> for all <span class="math"><i>T</i> &ge; <i>T</i><sub>0</sub></span></td></tr>
+          <tr><td>Prop. 1(1&ndash;2)</td><td><code>prop1_minPassingTrue_<wbr>antitone</code></td><td>Passing-set true floor falls &amp; raw gap rises (<code>prop1_maxGap_monotone</code>) on <span class="math"><i>S</i><sub>1</sub> &sube; <i>S</i><sub>2</sub></span></td></tr>
+          <tr><td>Prop. 1(3)</td><td><code>prop1_spec_<wbr>coscaling_necessity</code></td><td>Conditional Verifier Rank-Inversion Necessity (<span class="math"><i>R</i>(<i>w</i><sup>*</sup>) &lt; <i>R</i>(<i>z</i><sub><span class="op">hack</span></sub>)</span> yet <span class="math"><i>R&prime;</i>(<i>z</i><sub><span class="op">hack</span></sub>) &lt; <i>R&prime;</i>(<i>w</i><sup>*</sup>)</span>)</td></tr>
+          <tr><td>Witnesses</td><td><code>concrete_opposed_<wbr>frontier_optima</code></td><td>Concrete 2-metric <span class="math">{<i>U</i><sub>0</sub>, <i>U</i><sub>1</sub>, <i>X</i>, <i>Y</i>}</span>, <span class="math"><i>Z</i><sub><span class="op">dom</span></sub> = (6, 6)</span> (<code>countermodel_Z_restores_srsi</code>), &amp; <span class="math"><i>Z</i><sub><span class="op">hack</span></sub> = (8, &minus;10)</span> (<code>concrete_expanding_extrema_and_coscaling</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. Published Literature Cited</h2>
+
+    <ul class="ref-list">
+      <li>Amin, K. &amp; Singh, S. (2016). Towards resolving unidentifiability in inverse reinforcement learning.</li>
+      <li>Bewley, T. F. (2002). Knightian decision theory, Part I. <em>Decisions in Economics and Finance</em>, 25(2):79&ndash;110.</li>
+      <li>Cover, T. M. &amp; Thomas, J. A. (2006). <em>Elements of Information Theory</em>, 2nd ed., Wiley-Interscience.</li>
+      <li>Dwork, C., Feldman, V., Hardt, M., Pitassi, T., Reingold, O. &amp; Roth, A. (2015). The reusable holdout: Preserving validity in adaptive data analysis. <em>Science</em>, 349(6248):636&ndash;638.</li>
+      <li>Fleischer, M. (2003). The measure of Pareto optima: Applications to multi-objective metaheuristics. <em>EMO 2003</em>, LNCS 2632:519&ndash;533.</li>
+      <li>Gao, L., Schulman, J. &amp; Hilton, J. (2023). Scaling laws for reward model overoptimization. <em>ICML 2023</em>.</li>
+      <li>Gerstgrasser, M. et al. (2024). Is model collapse inevitable? Breaking the curse of recursion by accumulating real and synthetic data. <em>COLM 2024</em>.</li>
+      <li>Go, D. et al. (2023). Aligning language models with preferences through <span class="math"><i>f</i></span>-divergence minimization. <em>ICML 2023</em>.</li>
+      <li>Hadfield-Menell, D., Russell, S. J., Abbeel, P. &amp; Dragan, A. (2016). Cooperative inverse reinforcement learning. <em>NeurIPS 2016</em>.</li>
+      <li>Kirk, R. et al. (2024). Understanding the effects of RLHF on LLM generalisation and diversity. <em>ICLR 2024</em>.</li>
+      <li>Kivinen, J. &amp; Warmuth, M. K. (1997). Exponentiated gradient versus gradient descent for linear predictors. <em>Information and Computation</em>, 132(1):1&ndash;63.</li>
+      <li>Korbak, T., Perez, E. &amp; Buckley, C. L. (2022). RL with KL penalties is better viewed as Bayesian inference. <em>Findings of EMNLP 2022</em>.</li>
+      <li>Levin, L. A. (1974). Laws of information conservation (nongrowth) and aspects of the foundation of probability theory. <em>Problems of Information Transmission</em>, 10(3):206&ndash;210.</li>
+      <li>Liu, M. et al. (2025). <em>ProRL</em>: Prolonged reinforcement learning expands reasoning boundaries in large language models. <em>NeurIPS 2025</em>.</li>
+      <li>Rafailov, R. et al. (2023). Direct preference optimization: Your language model is secretly a reward model. <em>NeurIPS 2023</em>.</li>
+      <li>Schmidhuber, J. (2007). G&ouml;del machines: Fully self-referential optimal universal self-improvers.</li>
+      <li>Shumailov, I. et al. (2024). AI models collapse when trained on recursively generated data. <em>Nature</em>, 631:755&ndash;759.</li>
+      <li>Vamplew, P. et al. (2022). Scalar reward is not enough: A response to Silver, Singh, Precup and Sutton. <em>Autonomous Agents and Multi-Agent Systems</em>.</li>
+      <li>Vieillard, N., Kozuno, T., Scherrer, B., Pietquin, O., Munos, R. &amp; Geist, M. (2020). Leverage the average: An analysis of KL regularization in reinforcement learning. <em>NeurIPS 2020</em>.</li>
+      <li>Yue, Y. et al. (2025). Does reinforcement learning really incentivize reasoning capacity in LLMs beyond the base model? <em>NeurIPS 2025</em>.</li>
+      <li>Zhang, J. et al. (2025). Verbalized sampling for diversity preservation under post-training.</li>
+      <li>Zhuang, S. &amp; Hadfield-Menell, D. (2020). Consequences of misaligned AI. <em>NeurIPS 2020</em>, 33:15763&ndash;15773.</li>
+      <li>Zitzler, E. &amp; Thiele, L. (1999). Multiobjective evolutionary algorithms: A comparative case study and the strength Pareto approach. <em>IEEE Transactions on Evolutionary Computation</em>, 3(4):257&ndash;271.</li>
+    </ul>
+
+    <footer class="paper-footer">
+      <a href="./index.html">&larr; Papers Overview</a>
+      <div class="footer-links">
+        <a href="../">Back to Essay</a>
+        <a href="./paper-2.html">Working Paper II [31b] &rarr;</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

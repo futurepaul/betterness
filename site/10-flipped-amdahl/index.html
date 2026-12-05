@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-theme="world">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>10 · Flipped Amdahl — Betterness Learnables</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B87B1E'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FFFDF8'>↑</text></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">Flipped Amdahl</h1>
+        <button type="button" class="listen-btn" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>
+          Gene Amdahl’s law says that when you speed up one part of a system, whatever you <em>didn’t</em> speed up becomes the bottleneck. For decades, writing code and running experiments were slow—so speeding up AI search felt like speeding up everything.
+        </p>
+        <p>
+          Drag <strong>AI Speed</strong> from <strong>1×</strong> to <strong>1,000,000×</strong>. All five AI blocks shrink into sub-second sparks, yet the project still takes ninety calendar days. Roughly <strong>99%+</strong> of real time now lives in the human outer loop: shipping, living with the work, noticing what broke, and discovering what <em>better</em> means.
+        </p>
+        <p>
+          Click <strong>Skip the humans</strong>. You finish in <code>0.02 seconds</code>, and—cut off from reality—the deliverable immediately deep-fries into unusable slop at 100%. Open the notebook below to read why wisdom draws the borders of the map.
+        </p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner">
+        <!-- 1. Wall-Clock Timeline & Calendar -->
+        <section class="timeline-stage" aria-label="5-Cycle Project Wall-Clock Race">
+          <div class="clock-header">
+            <div class="calendar-readout" id="calendar-readout">Day 1 → Day 180 · Total: 180.0 days</div>
+            <div class="share-readout" id="share-readout">AI: 50.0% · Human Outer Loop: 50.0%</div>
+          </div>
+
+          <div class="timeline-track-wrap">
+            <div class="timeline-track" id="timeline-track"></div>
+            <div class="playhead" id="playhead" aria-hidden="true">
+              <span class="playhead-cap"></span>
+            </div>
+          </div>
+
+          <div class="cycle-labels">
+            <span>1. Draft</span>
+            <span>2. Ship &amp; Use</span>
+            <span>3. Notice What Broke</span>
+            <span>4. Revise</span>
+            <span>5. Live With It</span>
+          </div>
+
+          <div class="timeline-legend">
+            <span><i class="swatch swatch-ai"></i> AI Search</span>
+            <span><i class="swatch swatch-human"></i> Human Discovery (real calendar days)</span>
+          </div>
+
+          <!-- Deliverable Card -->
+          <div class="deliverable-card" id="deliverable-card"></div>
+        </section>
+
+        <!-- 2. AI Speed Logarithmic Slider + Solo Trap -->
+        <section class="speed-controls" id="speed-controls">
+          <div class="slider-header">
+            <label for="ai-speed-slider" class="slider-title">AI Speed</label>
+            <strong class="slider-value" id="ai-speed-value">1×</strong>
+          </div>
+
+          <input
+            type="range"
+            id="ai-speed-slider"
+            class="clean-slider speed-range"
+            min="0"
+            max="6"
+            step="0.01"
+            value="0"
+          />
+
+          <div class="speed-stops" role="group" aria-label="AI speed presets">
+            <button type="button" class="speed-stop" data-exp="0">1×</button>
+            <button type="button" class="speed-stop" data-exp="1">10×</button>
+            <button type="button" class="speed-stop" data-exp="2">100×</button>
+            <button type="button" class="speed-stop" data-exp="4">10,000×</button>
+            <button type="button" class="speed-stop" data-exp="6">1,000,000×</button>
+          </div>
+        </section>
+
+        <div class="controls-row">
+          <button type="button" class="btn-quiet" id="skip-humans-btn">
+            Skip the humans
+          </button>
+          <button type="button" class="btn-primary" id="restore-humans-btn" hidden>
+            Restore human check-ins
+          </button>
+          <button type="button" class="btn-quiet" id="notebook-toggle-btn" aria-expanded="false">
+            Open notebook
+          </button>
+        </div>
+
+        <!-- 3. Tactile Two-Page Desk Notebook Spread -->
+        <section class="notebook-leather" id="notebook-spread" hidden aria-label="Open Desk Notebook">
+          <div class="notebook-pages">
+            <article class="notebook-page notebook-page--left">
+              <div class="page-kicker">Galatians 5:22–23</div>
+              <blockquote class="page-quote">
+                “...love, joy, peace, patience, kindness, goodness, faithfulness, gentleness, self-control; against such things there is no law.”
+              </blockquote>
+              <p class="page-note">
+                If <em>against</em> such things there is no law, then <strong>for</strong> these things there is no technology—no closed rulebook an inner loop can brute-force on its own.
+              </p>
+            </article>
+
+            <article class="notebook-page notebook-page--right">
+              <div class="page-kicker">Herman Bavinck’s Map · Zero Carbon Chauvinism</div>
+              <blockquote class="page-quote">
+                “Methodical science fills in the geography inside; wisdom draws the borders of the map.”
+              </blockquote>
+              <p class="page-note">
+                <strong>Zero Carbon Chauvinism:</strong> Humans sit inside an inner loop too (<em>The Good → Humans → AI</em>). Elevate any finite proxy—money, clicks, or status—to ultimate, and humans deep-fry too.
+              </p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

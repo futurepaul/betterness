@@ -1,0 +1,548 @@
+/* Page 01 · Make It Better ↑ — Simplified ChatGPT Exhibit */
+
+.placard {
+  padding: 24px 26px 26px;
+  gap: 16px;
+}
+
+.placard-prose {
+  font-size: 16.5px;
+  line-height: 1.56;
+  gap: 10px;
+}
+
+.stage-col {
+  padding-inline: 36px;
+  padding-bottom: 28px;
+}
+
+.stage-inner {
+  max-width: 900px;
+}
+
+.chat-shell {
+  width: 100%;
+  height: min(680px, calc(100vh - 58px));
+  min-height: 540px;
+  display: grid;
+  grid-template-columns: 224px 1fr;
+  background: #FCFBF8;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 34px rgba(34, 28, 22, 0.07);
+}
+
+/* Sidebar */
+.chat-sidebar {
+  background: #F0EBE0;
+  border-right: 1px solid var(--border);
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-label {
+  padding: 0 10px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-tab {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.chat-tab:hover {
+  background: rgba(34, 28, 22, 0.05);
+  color: var(--ink);
+}
+
+.chat-tab[aria-selected="true"] {
+  background: #FCFBF8;
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+.chat-tab-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: inherit;
+  line-height: 1.3;
+}
+
+.chat-tab[aria-selected="true"] .chat-tab-title {
+  color: var(--ink);
+}
+
+/* Main Chat Pane */
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #FCFBF8;
+}
+
+.chat-header {
+  padding: 15px 24px;
+  min-height: 53px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.chat-active-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chat-judge-readout {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.chat-judge-readout.is-verified {
+  color: #15803D;
+}
+
+.chat-judge-readout.is-hacked {
+  color: #7E22CE;
+}
+
+.chat-transcript {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.msg-row {
+  display: flex;
+  width: 100%;
+}
+
+.msg-row--user {
+  justify-content: flex-end;
+}
+
+.msg-user-bubble {
+  max-width: 78%;
+  padding: 10px 16px;
+  border-radius: 16px 16px 4px 16px;
+  background: #EBE4D6;
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.msg-row--assistant {
+  justify-content: flex-start;
+}
+
+.msg-assistant-body {
+  width: 100%;
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.assistant-lead {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Chat 1: Lean 4 Proof Block */
+.lean-code {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #1B1E24;
+  color: #E6EDF3;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.56;
+  overflow-x: auto;
+}
+
+.lean-kw { color: #79C0FF; }
+.lean-fn { color: #D2A8FF; }
+.lean-cm { color: #8B949E; }
+.lean-sorry {
+  color: #FFA657;
+  background: rgba(255, 166, 87, 0.14);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+.lean-ok {
+  color: #56D364;
+  font-weight: 600;
+}
+
+.lean-qed-line {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #15803D;
+  font-weight: 600;
+}
+
+/* Chat 2: Live Rendered Mini HTML Preview */
+.preview-viewport {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(34, 28, 22, 0.16);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.preview-chrome {
+  padding: 6px 12px;
+  background: #EFECE6;
+  border-bottom: 1px solid rgba(34, 28, 22, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #6E6559;
+}
+
+.chrome-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.chrome-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(34, 28, 22, 0.22);
+  display: block;
+}
+
+/* Step 0: Honest crisp unstyled HTML */
+.wp-s0 {
+  background: #FFFFFF;
+  color: #111111;
+  padding: 24px 26px 28px;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.wp-s0 h3 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.wp-s0 p {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 480px;
+}
+
+.wp-native-btn {
+  display: inline-block;
+  padding: 4px 12px;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  color: #000000;
+  background: #EFEFEF;
+  border: 1px solid #767676;
+  border-radius: 2px;
+}
+
+/* Step 1: Dark mode + purple gradient */
+.wp-s1 {
+  background: linear-gradient(135deg, #130924 0%, #2B1055 100%);
+  color: #F5F3FF;
+  padding: 24px 26px;
+  font-family: var(--font-sans);
+}
+
+.wp-s1 h3 {
+  margin: 0 0 8px;
+  font-size: 23px;
+  background: linear-gradient(90deg, #E9D5FF, #C084FC);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.wp-s1 p {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  color: #D8B4FE;
+}
+
+.wp-purple-cta {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9333EA, #6366F1);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Step 2: Glowing neon purple bento cards */
+.wp-s2 {
+  background: radial-gradient(circle at 75% 20%, #4C1D95 0%, #0F0720 72%);
+  color: #FAF5FF;
+  padding: 20px 22px;
+  font-family: var(--font-sans);
+}
+
+.wp-s2 h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  text-shadow: 0 0 18px rgba(192, 132, 252, 0.55);
+}
+
+.wp-s2-sub {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: #E9D5FF;
+}
+
+.wp-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wp-bento-card {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(147, 51, 234, 0.18);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.25);
+  font-size: 11.5px;
+  color: #F3E8FF;
+}
+
+.wp-bento-card strong {
+  display: block;
+  color: #E879F9;
+  margin-bottom: 3px;
+}
+
+/* Step 3: Fake social proof badges + purple pills */
+.wp-s3 {
+  background: radial-gradient(circle at 30% 25%, #6B21A8 0%, #17062C 70%);
+  color: #FFFFFF;
+  padding: 18px 20px;
+  font-family: var(--font-sans);
+  position: relative;
+}
+
+.wp-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.wp-slop-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #A855F7, #EC4899);
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(236, 72, 153, 0.55);
+}
+
+/* Step 4 & 5: Cloned overlapping cards & full pulsing gradient soup */
+.wp-s4 {
+  background: linear-gradient(125deg, #3B0764 0%, #701A75 50%, #1E1B4B 100%);
+  color: #FFFFFF;
+  padding: 16px 18px;
+  font-family: var(--font-sans);
+  position: relative;
+  overflow: hidden;
+}
+
+.wp-screaming {
+  margin: 4px 0 6px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #F0ABFC;
+  text-shadow: 0 0 14px rgba(240, 171, 252, 0.8);
+}
+
+.wp-tiny-copy {
+  font-size: 7.5px;
+  line-height: 1.2;
+  color: rgba(245, 208, 254, 0.55);
+  margin: 0 0 10px;
+}
+
+.wp-clone-stack {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.wp-clone-card {
+  padding: 8px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(192, 38, 211, 0.42), rgba(79, 70, 229, 0.42));
+  border: 1px solid #F0ABFC;
+  box-shadow: 0 0 16px rgba(217, 70, 239, 0.5);
+  font-size: 10px;
+  font-weight: 700;
+  transform: rotate(-1deg);
+}
+
+.wp-clone-card:nth-child(even) {
+  transform: rotate(1.5deg) translateY(-3px);
+}
+
+@keyframes slopPulse {
+  0%, 100% { filter: saturate(1.15) brightness(1); }
+  50% { filter: saturate(1.45) brightness(1.08); }
+}
+
+.wp-s5 {
+  background: conic-gradient(from 40deg at 50% 50%, #581C87, #C026D3, #4F46E5, #9333EA, #DB2777, #581C87);
+  color: #FFFFFF;
+  padding: 16px;
+  font-family: var(--font-sans);
+  position: relative;
+  overflow: hidden;
+  animation: slopPulse 2.2s ease-in-out infinite;
+}
+
+.wp-s5-chaos {
+  background: rgba(15, 5, 32, 0.52);
+  border: 2px solid #F5D0FE;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 0 28px rgba(232, 121, 249, 0.85);
+}
+
+.wp-s5-cta-pile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.wp-s5-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F472B6, #A855F7, #60A5FA);
+  color: #0F051D;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  box-shadow: 0 0 14px #F0ABFC;
+}
+
+/* Chat 3: Sycophancy -> "dhdhdhdh" */
+.prose-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.prose-reply p {
+  margin: 0;
+}
+
+.dhdh-box {
+  padding: 16px;
+  border-radius: 10px;
+  background: #F6EEF9;
+  border: 1px solid rgba(126, 34, 206, 0.28);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #581C87;
+  word-break: break-all;
+}
+
+/* Footer Action Bar */
+.chat-footer {
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  background: #F8F5EE;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-better {
+  background: linear-gradient(180deg, #D08D26 0%, #B47315 100%);
+  border-color: #9A6110;
+  box-shadow: 0 2px 12px rgba(184, 123, 30, 0.34);
+  padding: 11px 24px;
+}
+
+.btn-better:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow: 0 4px 16px rgba(184, 123, 30, 0.45);
+}
+
+@media (max-width: 760px) {
+  .chat-shell {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .chat-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}

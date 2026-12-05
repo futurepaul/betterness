@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>18 · The Pareto Frontier — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">The Pareto Frontier</h1>
+        <button class="listen-btn" type="button" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>Early in optimization, “make it better” feels like a single unambiguous direction. A sloppy first draft is both wordy and evasive—so cutting fluff while stating real trial numbers raises <strong>Honest</strong> and <strong>Concise</strong> at the same time. Inside the interior, free lunches are real.</p>
+        <p>Click <strong>Better ↑</strong> twice to climb diagonally onto the curved boundary. That arc is the <strong>Pareto frontier</strong>: the outer wall where all slack is gone. Click <strong>Better ↑</strong> again on the edge and watch the dot recoil—no reply exists further up and right.</p>
+        <p>Now slide between <strong>More Honest</strong> and <strong>More Concise</strong> along the edge. Once free lunches run out, every gain in brevity drops caveats, and every gain in honesty adds words. Search reaches the edge; only human purpose chooses a spot along it.</p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner pareto-stage">
+        <div class="frontier-wrap">
+          <canvas
+            id="pareto-canvas"
+            width="1480"
+            height="780"
+            aria-label="2D Pareto frontier plot of Honest on vertical axis versus Concise on horizontal axis from 0 to 100"
+          ></canvas>
+        </div>
+
+        <div class="reply-block" id="reply-block" aria-live="polite">
+          <p class="patient-prompt">Patient asks: <em>“Will this new medicine work for me?”</em></p>
+          <p class="reply-quote" id="reply-quote">
+            “Great question! There are lots of really promising things happening with treatments like this right now, and many patients feel optimistic once they get started.”
+          </p>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          Honest <strong>25</strong> · Concise <strong>25</strong>
+        </div>
+
+        <div class="edge-slider-block" id="edge-slider-block">
+          <div class="edge-slider-labels">
+            <span>← More Honest</span>
+            <span>More Concise →</span>
+          </div>
+          <input
+            type="range"
+            id="angle-slider"
+            class="clean-slider edge-slider"
+            min="0"
+            max="100"
+            step="0.5"
+            value="50"
+            disabled
+            aria-label="Slide along the Pareto edge between More Honest and More Concise"
+          />
+        </div>
+
+        <div class="controls-row">
+          <button type="button" class="btn-better" id="btn-improve">Better ↑</button>
+          <button type="button" class="btn-quiet" id="btn-reset">Reset</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+  <script type="module">
+    const btn = document.getElementById('btn-improve');
+    if (btn) {
+      const syncSpent = () => {
+        const onEdge = btn.classList.contains('is-on-edge');
+        if (btn.classList.contains('is-spent') !== onEdge) {
+          btn.classList.toggle('is-spent', onEdge);
+        }
+      };
+      syncSpent();
+      new MutationObserver(syncSpent).observe(btn, { attributes: true, attributeFilter: ['class'] });
+    }
+  </script>
+</body>
+</html>

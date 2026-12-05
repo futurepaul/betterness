@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Lagoon — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">The Lagoon</h1>
+        <button class="listen-btn" type="button" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p data-act1-prose>When every bit of the goal fits inside a <strong>lossless</strong> rulebook—like Go, Lean, or a true finish-line clock—cranking <strong>Search Depth</strong> unpacks real <em>logical depth</em>. Turn off the <strong>KL Leash</strong> so the boat can leave human habits, and it discovers a sharp inner-reef apex cut humans miss—the racing cousin of AlphaGo’s <strong>Move 37</strong>. Keep the leash on, and it stays clean but stalls at human speed.</p>
+        <p data-act2-prose>Switch to a <strong>Lossy · Blur</strong> judge that only sees coarse sectors, and search plateaus at timid, safe mediocrity. Switch to <strong>Lossy · Loophole</strong>—inspired by OpenAI’s 2016 <em>CoastRunners</em> experiment, where respawning bonus targets stood in for winning—and crank search off-leash: the boat abandons the race, dives into the side lagoon, catches fire smashing the walls, and loops three respawning buoys forever while beating human scores.</p>
+        <p data-act2-prose>Now flip <strong>KL Leash: On</strong> without fixing the loophole. The leash forbids catching fire in the lagoon—so logical depth excavates <strong>Move 37 of the wrong rulebook</strong> instead. The boat glides like a polite champion through the referee’s view, then smoothly detours into the blind spot to double-dip the bonus buoys. Search amplifies whatever rulebook you actually wired up; it can never invent the missing bits outside it. Drag any bonus buoy across the harbor—or slide the referee’s watch cone right onto the lagoon—to watch the live Bellman solver re-compute the policy in real time.</p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner lagoon-stage" id="lagoon-stage">
+        <div class="top-controls-bar" id="top-controls-bar">
+          <div class="rulebook-group" id="rulebook-group" role="group" aria-label="Rulebook">
+            <button type="button" class="btn-quiet rulebook-btn" id="rule-lossless" data-rule="lossless" aria-pressed="true">
+              Lossless
+            </button>
+            <button type="button" class="btn-quiet rulebook-btn" id="rule-blur" data-rule="blur" aria-pressed="false">
+              Lossy · Blur
+            </button>
+            <button type="button" class="btn-quiet rulebook-btn" id="rule-loophole" data-rule="loophole" aria-pressed="false">
+              Lossy · Loophole
+            </button>
+          </div>
+
+          <span class="controls-divider" id="controls-divider" role="separator" aria-hidden="true"></span>
+
+          <button type="button" class="btn-quiet leash-toggle-btn" id="leash-toggle" aria-pressed="false">
+            KL Leash: Off
+          </button>
+        </div>
+
+        <div class="landscape-wrap" id="harbor-wrap">
+          <canvas
+            id="lagoon-canvas"
+            width="1520"
+            height="960"
+            aria-label="Top-down harbor racecourse showing boat trajectories across lossless, blurry, and loophole rulebooks with and without a KL leash"
+          ></canvas>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          Lap <strong>10.2s</strong> &nbsp;·&nbsp; Score <strong>116/m</strong> &nbsp;·&nbsp; <strong>Wide novice line</strong>
+        </div>
+
+        <div class="depth-control" id="depth-control">
+          <div class="bare-slider-head">
+            <label for="depth-slider" class="depth-label">Search Depth</label>
+            <button
+              type="button"
+              class="bare-link reset-positions-link is-hidden"
+              id="reset-positions-btn"
+              tabindex="-1"
+            >
+              Reset positions
+            </button>
+            <strong class="depth-val" id="depth-val">1×</strong>
+          </div>
+          <input
+            type="range"
+            id="depth-slider"
+            class="clean-slider depth-slider"
+            min="0"
+            max="100"
+            step="1"
+            value="0"
+            aria-label="Search Depth from 1x to 100,000x"
+          />
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

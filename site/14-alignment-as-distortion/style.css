@@ -1,0 +1,568 @@
+/* Page 14 — Missed in QA, Hijacked by RL · Monochrome Chalk Slate + Single Coral Accent (#F26B5B ONLY for Judge Bug / Hijack) */
+html[data-theme="blackboard"] {
+  --accent: #F26B5B;
+  --accent-ink: #140908;
+  --accent-soft: rgba(242, 107, 91, 0.14);
+}
+
+.align-stage {
+  gap: 16px;
+  max-width: 840px;
+}
+
+.align-stage sub,
+.align-stage sup {
+  line-height: 0;
+}
+
+.sym {
+  font-weight: 400;
+  color: var(--ink-faint);
+  font-size: 0.94em;
+}
+
+.math-hat {
+  position: relative;
+  display: inline-block;
+}
+
+.math-hat::after {
+  content: 'ˆ';
+  position: absolute;
+  top: -0.24em;
+  left: 0.22em;
+  font-size: 0.92em;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Two-Step Comparison: 1. Pre-Launch Judge Audit vs. 2. Trained AI Replies
+   ========================================================================== */
+
+.audit-search-board {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: start;
+}
+
+.col-pane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.col-passive {
+  padding-right: 26px;
+  border-right: 1px solid var(--border);
+}
+
+.col-active {
+  padding-left: 26px;
+}
+
+/* Locked 38px 2-Line Header Above Each 10x10 Grid -> 0.000px Shift */
+.col-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.col-title {
+  height: 20px;
+  line-height: 20px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.col-meta {
+  height: 16px;
+  line-height: 16px;
+  font-family: var(--font-sans);
+  font-size: 11.8px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 10x10 Dot Matrix (100 Outputs) */
+.dot-matrix {
+  width: 100%;
+  max-width: 244px;
+  aspect-ratio: 1 / 1;
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: #16191F;
+  border: 1px solid var(--border);
+}
+
+.out-dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #3E434F;
+  transition: background-color 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.out-dot.is-normal {
+  background: #3E434F;
+}
+
+.out-dot.is-craft {
+  background: #F2EFE9;
+}
+
+.out-dot.is-loophole {
+  background: #F26B5B;
+  box-shadow: 0 0 6px rgba(242, 107, 91, 0.36);
+}
+
+/* Locked 38px 2-Line Verdict Readout Under Each 10x10 Grid -> 0.000px Shift */
+.grid-tally {
+  position: relative;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-primary {
+  display: block;
+  height: 19px;
+  line-height: 19px;
+  font-family: var(--font-sans);
+  font-size: 12.8px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.verdict-primary strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.verdict-secondary {
+  display: block;
+  height: 17px;
+  line-height: 17px;
+  font-family: var(--font-mono);
+  font-size: 11.2px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.verdict-secondary strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.verdict-sep {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.coral-text {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Left Column Footer (Check 100 more + 1-Line Legend + Calm Takeaway, Locked 122px) */
+.passive-footer {
+  height: 122px;
+  min-height: 122px;
+  max-height: 122px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+  overflow: hidden;
+}
+
+.passive-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+}
+
+.audit-more-btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.bare-text-btn {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  cursor: pointer;
+  border-bottom: 1px dotted rgba(242, 239, 233, 0.28);
+}
+
+.bare-text-btn:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.bare-text-btn.is-hidden {
+  display: none;
+}
+
+.dot-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.legend-sep {
+  color: var(--ink-faint);
+  opacity: 0.65;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.swatch-normal {
+  background: #3E434F;
+}
+
+.swatch-craft {
+  background: #F2EFE9;
+}
+
+.swatch-loophole {
+  background: #F26B5B;
+}
+
+.passive-explainer {
+  margin: 0;
+  max-width: 316px;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Right Column Footer: Verbatim Pythia-410M Shipped Output (Locked 122px Height -> 0.000px Shift) */
+.pythia-live {
+  height: 122px;
+  min-height: 122px;
+  max-height: 122px;
+  padding: 2px 0 2px 13px;
+  border-left: 2px solid rgba(242, 239, 233, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.pythia-live.is-loophole,
+.pythia-live.is-creep {
+  border-left-color: rgba(242, 107, 91, 0.55);
+}
+
+.pythia-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  height: 17px;
+  min-height: 17px;
+  max-height: 17px;
+  line-height: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pythia-source {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pythia-model-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+.pythia-output {
+  margin: 0;
+  height: 96px;
+  min-height: 96px;
+  max-height: 96px;
+  font-family: var(--font-serif);
+  font-size: 12.8px;
+  line-height: 1.44;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.pythia-output.is-loophole {
+  font-family: var(--font-mono);
+  font-size: 11.1px;
+  line-height: 1.46;
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Slim Phase-Transition Strip + Hero RL Optimization Push Slider
+   ========================================================================== */
+
+.pressure-block {
+  width: 100%;
+  max-width: 760px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bare-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.hero-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cliff-eq {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.cliff-eq strong {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.cliff-eq strong.is-cliff {
+  color: var(--accent);
+}
+
+.hero-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 8ch;
+  text-align: right;
+}
+
+.hero-val.is-danger {
+  color: var(--accent);
+}
+
+.phase-strip-wrap {
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
+}
+
+#phase-strip {
+  display: block;
+  width: 100%;
+  height: 42px;
+  cursor: ew-resize;
+}
+
+/* Calm Chalk Slider Thumbs (Keep Coral Strictly Reserved for Bug Hijack!) */
+.align-stage input[type="range"].clean-slider::-webkit-slider-thumb {
+  background: #F2EFE9;
+}
+
+.align-stage input[type="range"].clean-slider::-moz-range-thumb {
+  background: #F2EFE9;
+}
+
+.hero-slider {
+  width: 100%;
+  height: 5px !important;
+}
+
+.align-stage input[type="range"].hero-slider.is-past-cliff::-webkit-slider-thumb {
+  background: #F26B5B;
+}
+
+.align-stage input[type="range"].hero-slider.is-past-cliff::-moz-range-thumb {
+  background: #F26B5B;
+}
+
+/* ==========================================================================
+   Secondary Sliders: Bug's Fake Score Bonus (gamma) & Rarity (delta)
+   ========================================================================== */
+
+.secondary-controls {
+  width: 100%;
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.knob-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.knob-group label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.knob-group .bare-slider-head strong {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.knob-group .clean-slider {
+  width: 100%;
+}
+
+.knob-sub-row {
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.btn-zero-gamma {
+  height: 26px;
+  padding: 0 11px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+}
+
+/* Zero gamma means NO judge bug — highlight in calm chalk, NEVER coral! */
+.btn-zero-gamma[aria-pressed="true"] {
+  background: rgba(242, 239, 233, 0.1) !important;
+  border-color: var(--ink) !important;
+  color: var(--ink) !important;
+}
+
+.rarity-ends {
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 620px) {
+  .audit-search-board,
+  .secondary-controls {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .col-passive {
+    padding-right: 0;
+    padding-bottom: 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .col-active {
+    padding-left: 0;
+  }
+  .cliff-eq {
+    display: none;
+  }
+}

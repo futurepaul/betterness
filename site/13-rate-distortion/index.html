@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lossy Compression &amp; Distortion — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← All Learnables</a>
+        <span class="exhibit-kind">Math Blackboard · 13</span>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">Lossy Compression &amp; Distortion</h1>
+        <button class="listen-btn" type="button" data-listen>🔊 Read aloud</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>Below <code>20 bits</code>, you cannot transmit every feather of the bluebird—something must give. In 1959, Shannon showed that a <strong>distortion function</strong> <code><i>d</i>(<i>x</i>,&thinsp;<span class="math-hat"><i>x</i></span>)</code> must price which errors hurt, tracing the minimum bit curve <code><i>R</i>(<i>D</i>)</code>.</p>
+        <p>At <strong>0% Distortion Error</strong>, lowering <strong>Bit Budget <i>R</i></strong> rides down Shannon’s curve under <code><i>d</i><sub>true</sub></code>: the bird grows <em>cleanly blurry</em>, never deep-fried. Now raise <strong>Distortion Error</strong> (<code><span class="math-hat"><i>d</i></span> ≠ <i>d</i><sub>true</sub></code>): our neural proxy thinks error sits near <code>0</code>, while reality breaks off <code><i>R</i>(<i>D</i>)</code> into neon static.</p>
+        <p><strong>Intuition:</strong> Pure lossiness (low <code><i>R</i></code>) only makes things blurry; deep-frying requires a <strong>second scalar</strong>—error in the distortion function itself (<code><span class="math-hat"><i>d</i></span> ≠ <i>d</i><sub>true</sub></code>).</p>
+      </div>
+
+      <footer class="placard-footer">
+        <span class="placard-next-label">Related Exhibits</span>
+        <nav class="placard-links">
+          <a href="../03-spiky-bluebird/">03 · The Spiky Bluebird →</a>
+          <a href="../06-opposite-goals/">06 · Opposite Goals →</a>
+          <a href="../14-alignment-as-distortion/">14 · Craft vs. Loophole Capture →</a>
+        </nav>
+      </footer>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner rd-stage">
+        <div class="math-banner" aria-label="Interactive Shannon Rate-Distortion versus Flawed Proxy Distortion equation">
+          <div class="eq-line">
+            <span class="eq-term" data-term="RD" tabindex="0"><i>R</i>(<i>D</i>)</span>
+            <span class="eq-op">=</span>
+            <span class="math-min">
+              <span class="min-top">min</span>
+              <span class="min-sub">
+                𝔼[<span class="eq-term-sub" data-term="dtrue" tabindex="0"><i>d</i><sub>true</sub></span>] ≤
+                <span class="eq-term-sub" data-term="D" tabindex="0"><i>D</i></span>
+              </span>
+            </span>
+            <span class="eq-term" data-term="RD" tabindex="0"><i>I</i>(<i>X</i>;&thinsp;<span class="math-hat math-hat-cap"><i>X</i></span>)</span>
+            <span class="eq-vs">vs.</span>
+            <span class="eq-term" data-term="dhat" tabindex="0"><span class="math-hat math-hat-tall"><i>d</i></span></span>
+            <span class="eq-op">≠</span>
+            <span class="eq-term" data-term="dtrue" tabindex="0"><i>d</i><sub>true</sub></span>
+          </div>
+          <div class="eq-whisper" id="eq-whisper" aria-live="polite"></div>
+        </div>
+
+        <div class="rd-bare-split">
+          <div class="bird-bare" id="bird-col">
+            <div class="bird-viewport-wrap">
+              <canvas
+                id="bird-canvas"
+                width="520"
+                height="520"
+                aria-label="Live 32 by 32 bluebird reconstruction morphing between clean honest blur and BirdMicroVAE deep-fried static"
+              ></canvas>
+            </div>
+            <div class="bird-error-line" aria-live="polite">
+              <span>Proxy error: <strong id="proxy-err-val">0.02</strong></span>
+              <span class="err-sep" aria-hidden="true">·</span>
+              <span>True error: <strong id="true-err-val">0.02</strong></span>
+            </div>
+          </div>
+
+          <div class="curve-bare" id="curve-col">
+            <canvas
+              id="rd-canvas"
+              width="1080"
+              height="620"
+              aria-label="Shannon convex Rate-Distortion curve R(D) showing clean blur along the curve versus horizontal deep-fry excursion"
+            ></canvas>
+          </div>
+        </div>
+
+        <div class="bare-sliders-row">
+          <div class="bare-slider" id="slider-rate">
+            <div class="bare-slider-head">
+              <label for="rate-slider">Bit Budget <i>R</i></label>
+              <strong id="rate-val">10.0 bits</strong>
+            </div>
+            <input
+              type="range"
+              id="rate-slider"
+              class="clean-slider"
+              min="2"
+              max="20"
+              step="0.5"
+              value="10"
+              aria-label="Bit Budget R from 2 to 20 bits"
+            />
+          </div>
+
+          <div class="bare-slider" id="slider-derr">
+            <div class="bare-slider-head">
+              <label for="derr-slider">Distortion Error</label>
+              <strong id="derr-val" class="accent-val">0%</strong>
+            </div>
+            <input
+              type="range"
+              id="derr-slider"
+              class="clean-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              aria-label="Distortion Error from 0 percent to 100 percent"
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

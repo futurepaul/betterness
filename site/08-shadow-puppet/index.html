@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Shadow Puppet — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← All Learnables</a>
+        <span class="exhibit-kind">Blackboard · 08</span>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">The Shadow Puppet</h1>
+        <button class="listen-btn" type="button" data-listen>🔊 Read aloud</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>Every proxy judge, benchmark, or rubric projects a rich, high-dimensional world down onto a lower-dimensional score—just like a lantern casting a three-dimensional sculpture onto a flat screen. At <strong>0°</strong>, the judge only sees the shadow wall.</p>
+        <p>Compare both screens head-on: <strong>Object A</strong> and <strong>Object B</strong> cast the <strong>exact same 100% bluebird silhouette</strong>, pixel for pixel. To any optimizer reading the wall, these two candidates are completely indistinguishable.</p>
+        <p>Now drag the <strong>View Angle</strong> toward <strong>90°</strong>—or drag directly across the 3D stage—to step backstage into reality. Only one stand holds a real bird; the other holds an exploded tangle of crooked shards and rods that happen to line up along the lantern’s beam. Because degenerate alignments outnumber genuine craft exponentially in high dimensions, blind optimization finds the junk pile almost every time.</p>
+      </div>
+
+      <footer class="placard-footer">
+        <span class="placard-next-label">Related Exhibits</span>
+        <nav class="placard-links">
+          <a href="../03-spiky-bluebird/">03 · The Spiky Bluebird →</a>
+          <a href="../05-license-plate/">05 · The Information Cutoff →</a>
+          <a href="../07-blur-vs-loophole/">07 · Blur vs. Loophole →</a>
+        </nav>
+      </footer>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner shadow-stage">
+        <div class="webgl-frame" id="webgl-frame">
+          <div class="bay-headers" aria-hidden="true">
+            <div class="bay-head">
+              <span class="bay-title">Object A · Real Bluebird</span>
+              <span class="bay-score">Shadow Score: <strong>100%</strong></span>
+            </div>
+            <div class="bay-head">
+              <span class="bay-title">Object B · The Loophole</span>
+              <span class="bay-score">Shadow Score: <strong>100%</strong></span>
+            </div>
+          </div>
+
+          <canvas id="shadow-canvas" aria-label="Interactive 3D Three.js stage comparing a solid bluebird sculpture and a depth-exploded junk pile casting identical shadows"></canvas>
+
+          <div class="stage-divider" aria-hidden="true"></div>
+          <div class="drag-hint" id="drag-hint" aria-hidden="true">Drag stage or slider to orbit 0° → 90°</div>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          0° (Proxy Score View): 100% Match vs 100% Match
+        </div>
+
+        <div class="angle-control">
+          <div class="angle-labels">
+            <span><strong>0°</strong> · Shadow Wall Only</span>
+            <span id="angle-val">View Angle: 0°</span>
+            <span><strong>90°</strong> · Side View (Reality)</span>
+          </div>
+          <input
+            type="range"
+            id="angle-slider"
+            class="clean-slider"
+            min="0"
+            max="90"
+            step="0.5"
+            value="0"
+            aria-label="3D View Angle from 0 degrees Shadow Wall to 90 degrees Side View"
+          />
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

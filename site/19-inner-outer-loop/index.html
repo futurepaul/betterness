@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>19 · The Two Loops — Betterness Learnables</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <script>
+    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+      document.documentElement.setAttribute('data-embed', '1');
+    }
+  </script>
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">The Two Loops</h1>
+        <button class="listen-btn" type="button" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>Every AI optimization system runs across a <strong>border between two loops</strong>. On the left sits the <strong>outer loop</strong>—the human or real-world context deciding what the goal actually is. On the right sits the <strong>inner loop</strong>—machine search spinning hundreds of times faster to hit whatever signal crossed the wall.</p>
+        <p>Drag any corner of the shape on the left (or switch between <strong>Bird</strong>, <strong>House</strong>, and <strong>Star</strong>) and crank <strong>Inner Loop Speed</strong>. When the <strong>border is exact</strong>, every bit of the goal crosses cleanly, and speeding up the inner loop locks onto your exact shape almost instantly.</p>
+        <p>Now pinch the border to <strong>Narrow</strong> or <strong>Pinched (1 Number)</strong> and watch what happens: the inner loop still spins at full speed and still hits <code>100%</code> on the rule sitting on its side of the wall—because it can never look through the wall at what you actually meant.</p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner loops-stage">
+        <div class="loops-top-bar">
+          <div class="channel-group" role="group" aria-label="Goal channel border width">
+            <button type="button" class="btn-quiet" id="mode-exact" aria-pressed="true">
+              Exact Border
+            </button>
+            <button type="button" class="btn-quiet" id="mode-narrow" aria-pressed="false">
+              Narrow Border
+            </button>
+            <button type="button" class="btn-quiet" id="mode-pinched" aria-pressed="false">
+              Pinched (1 Number)
+            </button>
+          </div>
+
+          <span class="bar-divider" aria-hidden="true"></span>
+
+          <div class="preset-group" role="group" aria-label="Outer loop shape presets">
+            <button type="button" class="preset-btn is-active" id="preset-bird" aria-pressed="true">
+              Bird
+            </button>
+            <button type="button" class="preset-btn" id="preset-house" aria-pressed="false">
+              House
+            </button>
+            <button type="button" class="preset-btn" id="preset-star" aria-pressed="false">
+              Star
+            </button>
+          </div>
+        </div>
+
+        <div class="loops-canvas-wrap">
+          <canvas
+            id="loops-canvas"
+            width="1520"
+            height="920"
+            aria-label="Two-chamber architectural diagram: Outer Loop on the left, adjustable Goal Channel Border Wall in the center, and Inner Loop AI Search on the right"
+          ></canvas>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          Border score <strong>100%</strong> &nbsp;·&nbsp; True match <strong class="accent-text">100%</strong> &nbsp;·&nbsp; Inner loop locks onto every bit that crosses
+        </div>
+
+        <div class="bare-slider">
+          <div class="bare-slider-head">
+            <label for="speed-slider">Inner Loop Speed</label>
+            <strong id="speed-value">8×</strong>
+          </div>
+          <input
+            type="range"
+            id="speed-slider"
+            class="clean-slider"
+            min="0"
+            max="2"
+            step="0.01"
+            value="0.903"
+            aria-label="Inner Loop Speed"
+          />
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

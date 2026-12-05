@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>16 · Three-Song Radio — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">Three-Song Radio</h1>
+        <button class="listen-btn" type="button" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>Ask a post-trained AI for a joke or a late-night playlist and a strange habit appears: out of thousands of forms in its training data, it keeps dealing the same three. Nothing in its weights forgot the rest of music—yet the broadcast collapses into a three-song loop.</p>
+        <p>All <code>24</code> tracks across the dial are genuinely good, scoring between <code>86</code> and <code>92</code> on a proxy judge. Because outcome reinforcement learning tilts base weights exponentially toward higher scores (<code>π<sub>λ</sub>(y) ∝ π<sub>0</sub>(y) exp(λ·R(y))</code>), pressing <strong>Better ↑</strong> step by step ratchets <strong>RL Pressure λ</strong> forward until a tiny 3-to-5 point lead on tracks <code>05</code>, <code>13</code>, and <code>20</code> captures <code>100%</code> of airplay.</p>
+        <p>Look at the faint <code>4.2%</code> dashed base-weight outlines standing across all 24 tracks. The other 21 genres were never erased from the model; they sit intact beneath a thin reinforcement crust—and once the loop locks onto three favorites, only hitting <strong>Reset</strong> returns to the known-good 24-song base.</p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner radio-stage">
+        <div class="chart-bare">
+          <div class="radio-canvas-wrap">
+            <canvas
+              id="radio-canvas"
+              width="1640"
+              height="520"
+              aria-label="24-track Boltzmann probability distribution under RL pressure lambda with 3 distributed top songs at 05, 13, and 20 and always-on 4.2 percent base weights"
+            ></canvas>
+          </div>
+        </div>
+
+        <div class="playlist-bare" aria-label="10 sampled radio slots">
+          <div class="playlist-strip" id="playlist-strip"></div>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          Top-3 share <strong>12.5%</strong> &nbsp;·&nbsp; Effective songs <strong>24.0 / 24</strong> &nbsp;·&nbsp; <strong>0</strong> great tracks buried
+        </div>
+
+        <div class="ratchet-status" aria-live="polite">
+          <span class="ratchet-dots" id="ratchet-dots" aria-hidden="true">
+            <i class="ratchet-dot"></i>
+            <i class="ratchet-dot"></i>
+            <i class="ratchet-dot"></i>
+            <i class="ratchet-dot"></i>
+            <i class="ratchet-dot"></i>
+          </span>
+          <span class="ratchet-step-text" id="ratchet-step-text">Base Radio · Step 0 / 5 · λ = 0.0</span>
+        </div>
+
+        <div class="controls-row">
+          <button type="button" class="btn-better" id="btn-better">
+            <span class="btn-better-inner" id="btn-better-inner">Better ↑</span>
+          </button>
+          <button type="button" class="btn-quiet" id="btn-reset">Reset</button>
+          <span class="controls-divider" aria-hidden="true"></span>
+          <button type="button" class="btn-quiet" id="btn-sample">Sample 10 songs</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

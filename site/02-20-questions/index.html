@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>20 Questions — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← All Learnables</a>
+        <span class="exhibit-kind">Blackboard · 02</span>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">20 Questions</h1>
+        <button class="listen-btn" type="button" data-listen>🔊 Read aloud</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>Picture a square of <strong>1,048,576 cells</strong> (<code>1,024 × 1,024</code>) with one hidden cobalt target inside. If you have to search blindly—hearing nothing back until you land on the exact cell—you should expect to throw roughly half a million darts before getting lucky.</p>
+        <p>Now change one rule: each question gives you <strong>one honest bit</strong> that slices the remaining possibilities cleanly in half—left or right, top or bottom. Twenty cuts (<code>2²⁰ = 1,048,576</code>) narrow a million candidates down to <strong>one exact cell</strong>, every single time.</p>
+        <p>That exponential leverage is why <strong>lossless verifiers</strong>—formal proof checkers like Lean, exact compilers, and ground-truth physics—let AI self-improvement move so fast. When the feedback bit cannot be fooled, every single step compounds without ever steering into a mirage.</p>
+      </div>
+
+      <footer class="placard-footer">
+        <span class="placard-next-label">Related Exhibits</span>
+        <nav class="placard-links">
+          <a href="../01-make-it-better/">01 · Make It Better ↑ →</a>
+          <a href="../05-license-plate/">05 · The Information Cutoff →</a>
+          <a href="../07-blur-vs-loophole/">07 · Blur vs. Loophole →</a>
+        </nav>
+      </footer>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner q20-stage">
+        <div class="mode-toggle" role="group" aria-label="Search strategy">
+          <button type="button" class="btn-quiet" id="mode-cuts" aria-pressed="true">
+            1-Bit Cuts (20 Questions)
+          </button>
+          <button type="button" class="btn-quiet" id="mode-blind" aria-pressed="false">
+            Blind Guessing
+          </button>
+        </div>
+
+        <div class="board-wrap">
+          <canvas id="grid-canvas" width="960" height="960" aria-label="1,024 by 1,024 search grid with 1,048,576 cells"></canvas>
+        </div>
+
+        <div class="readout-line" id="readout-line" aria-live="polite">
+          Cut 0 / 20 &nbsp;·&nbsp; 1,048,576 candidates left
+        </div>
+
+        <div class="controls-bar" id="controls-cuts">
+          <button type="button" class="btn-primary" id="btn-cut">Cut (1 bit)</button>
+          <label class="slider-group" for="cut-slider">
+            <span class="slider-edge">0</span>
+            <input
+              type="range"
+              id="cut-slider"
+              class="clean-slider"
+              min="0"
+              max="20"
+              step="1"
+              value="0"
+              aria-label="Cut step from 0 to 20"
+            />
+            <span class="slider-edge">20</span>
+          </label>
+          <button type="button" class="btn-quiet" id="btn-reset-cuts">Reset</button>
+        </div>
+
+        <div class="controls-bar is-hidden" id="controls-blind">
+          <button type="button" class="btn-primary" id="btn-darts">Throw 500 Darts</button>
+          <button type="button" class="btn-quiet" id="btn-reset-blind">Reset</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

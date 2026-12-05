@@ -1,0 +1,487 @@
+/* Page 11 — A Bit of Taste (?stage=taste) & The Locked Designer (?stage=locked)
+   Monochrome Chalk Slate (#121418) + Single Cobalt Accent (#5FA8FF) */
+html[data-theme="blackboard"] {
+  --accent: #5FA8FF;
+  --accent-ink: #0B1017;
+  --accent-soft: rgba(95, 168, 255, 0.14);
+}
+
+.taste-stage {
+  gap: 24px;
+  max-width: 880px;
+}
+
+.taste-stage.is-stage-locked {
+  gap: 18px;
+}
+
+/* ==========================================================================
+   Act 1 (?stage=taste): Interactive Serif Equation Header
+   ========================================================================== */
+
+.math-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.eq-line {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.eq-op {
+  color: var(--ink-muted);
+  padding: 0 1px;
+}
+
+.math-sum {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 1;
+  margin: 0 1px;
+}
+
+.math-sum .sum-sym {
+  font-size: 22px;
+  line-height: 0.95;
+  color: var(--ink);
+}
+
+.math-sum .sum-bot {
+  font-family: var(--font-serif);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.05;
+}
+
+.eq-term {
+  padding: 1px 3px;
+  border-bottom: 1px dotted rgba(242, 239, 233, 0.28);
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.eq-term:hover,
+.eq-term:focus-visible,
+.eq-term.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  outline: none;
+}
+
+.eq-live-val {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom-color: rgba(95, 168, 255, 0.45);
+}
+
+.eq-n-note {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--ink-muted);
+  margin-left: 2px;
+}
+
+.eq-whisper {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: center;
+}
+
+.eq-whisper sub,
+.eq-whisper sup {
+  line-height: 0;
+}
+
+.eq-whisper strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Shared Two-Column Workspace Directly on #121418 Slate
+   ========================================================================== */
+
+.taste-workspace {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(300px, 392px) 1fr;
+  align-items: center;
+  gap: 40px;
+}
+
+.grid-bare {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid-canvas-wrap {
+  width: 100%;
+  max-width: 392px;
+  aspect-ratio: 1 / 1;
+}
+
+#sites-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.is-stage-locked #sites-canvas {
+  cursor: default;
+}
+
+.site-inspector {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  height: 18px;
+  min-height: 18px;
+  max-height: 18px;
+  line-height: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.site-inspector strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.site-inspector .accent-val {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Act 1 (?stage=taste): 6 Bare Hairline Rows + Quiet Links
+   ========================================================================== */
+
+.switches-bare {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.switches-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.taste-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 6ch auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.row-dot {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  opacity: 0.55;
+  user-select: none;
+}
+
+.switch-seg {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 2px 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, opacity 0.14s ease;
+}
+
+.switch-seg.seg-left {
+  text-align: right;
+}
+
+.switch-seg.seg-right {
+  text-align: left;
+}
+
+.switch-seg.seg-unsaid {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-align: center;
+  color: var(--ink-faint);
+}
+
+.switch-seg:hover {
+  color: var(--ink);
+}
+
+.switch-seg.seg-unsaid[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.taste-row.is-decided .switch-seg[aria-pressed="false"],
+.taste-row.is-soft .switch-seg.seg-unsaid {
+  color: var(--ink-faint);
+}
+
+.taste-row.is-decided .switch-seg[aria-pressed="false"]:hover,
+.taste-row.is-soft .switch-seg:hover {
+  color: var(--ink-muted);
+}
+
+.switch-seg.seg-choice[aria-pressed="true"] {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.taste-row.is-soft .switch-seg.seg-right {
+  color: rgba(95, 168, 255, 0.58);
+}
+
+.switches-bare.is-highlighted .taste-row {
+  border-bottom-color: rgba(95, 168, 255, 0.28);
+}
+
+.switches-bare.is-highlighted .switches-list {
+  border-top-color: rgba(95, 168, 255, 0.28);
+}
+
+.switches-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.bare-dot {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  user-select: none;
+}
+
+.bare-link {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 2px 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--ink-faint);
+  cursor: pointer;
+  border-bottom: 1px dotted transparent;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.bare-link:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink-muted);
+}
+
+.bare-link[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ==========================================================================
+   Act 3 (?stage=locked): The Locked Designer Extension
+   ========================================================================== */
+
+.locked-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.locked-bits-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.locked-bit-row {
+  display: grid;
+  grid-template-columns: 5.5ch 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  height: 41px;
+  min-height: 41px;
+  max-height: 41px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.locked-bit-idx {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 40px;
+  color: var(--ink-faint);
+}
+
+.locked-bit-row.is-passed .locked-bit-idx {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.locked-bit-val {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 40px;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.locked-bit-row.is-passed .locked-bit-val {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.locked-bit-cut {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 40px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.locked-bit-row.is-passed .locked-bit-cut {
+  color: var(--ink-muted);
+}
+
+/* Monochrome Chalk Controls -> Keep Cobalt #5FA8FF Strictly on Grid Ring & Surviving Bits */
+.locked-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding-top: 2px;
+}
+
+.btn-chalk-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(242, 239, 233, 0.52);
+  background: rgba(242, 239, 233, 0.10);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.btn-chalk-primary:hover {
+  background: rgba(242, 239, 233, 0.16);
+  border-color: var(--ink);
+}
+
+.locked-controls .btn-quiet {
+  height: 38px;
+  padding: 0 15px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.locked-controls .btn-quiet:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.locked-reset-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 20px;
+  min-height: 20px;
+}
+
+/* Single Fixed-Height Live Readout Bar */
+.locked-readout {
+  width: 100%;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  line-height: 24px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.locked-readout strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.locked-readout .accent-val {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 660px) {
+  .taste-workspace {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .eq-line {
+    font-size: 19px;
+  }
+  .locked-readout {
+    font-size: 11px;
+  }
+}

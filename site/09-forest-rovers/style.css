@@ -1,0 +1,714 @@
+/* Page 09 · The Forest Rovers — 100% Edge-to-Edge 3D Clearing + Floating Warm Parchment HUD */
+
+html,
+body,
+html[data-embed="1"],
+html[data-embed="1"] body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  overflow: hidden !important;
+  scrollbar-gutter: auto !important;
+  background: #17211A !important;
+}
+
+.exhibit-layout,
+html[data-embed="1"] .exhibit-layout {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.stage-col,
+html[data-embed="1"] .stage-col {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Fixed crisp height in ?embed=1 so shell.js posts 760px (desktop) / 560px (mobile) once
+   with zero collapse to 0 and zero 100vh + 32px feedback loop */
+.stage-inner {
+  width: 100%;
+  max-width: none !important;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  display: block;
+}
+
+html[data-embed="1"] .stage-inner {
+  height: 728px;
+  min-height: 700px;
+}
+
+/* Edge-to-edge full-viewport 3D stage */
+.forest-frame {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  background: #17211A;
+  box-shadow: none;
+}
+
+.forest-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: 1;
+}
+
+#forest-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Standalone-only quiet top-left navigation pill */
+.rover-index-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(246, 242, 234, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(45, 36, 26, 0.14);
+  box-shadow: 0 4px 16px rgba(20, 16, 11, 0.14);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.rover-index-pill:hover {
+  color: var(--ink);
+  background: rgba(252, 250, 245, 0.95);
+  border-color: rgba(45, 36, 26, 0.24);
+}
+
+html[data-embed="1"] .rover-index-pill {
+  display: none !important;
+}
+
+/* 1. Top-center floating Strategy Bar */
+.rover-strategy-mount {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(246, 242, 234, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(45, 36, 26, 0.14);
+  box-shadow: 0 6px 22px rgba(20, 16, 11, 0.16);
+}
+
+.rover-strategy-mount .strategy-picker {
+  display: block;
+  width: auto;
+  gap: 0;
+}
+
+.rover-strategy-mount .strategy-picker-label,
+.rover-strategy-mount .strategy-option-sub {
+  display: none !important;
+}
+
+.rover-strategy-mount .strategy-list {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.rover-strategy-mount .strategy-option {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.rover-strategy-mount .strategy-option:hover {
+  background: rgba(45, 36, 26, 0.06);
+  color: var(--ink);
+}
+
+.rover-strategy-mount .strategy-option[aria-pressed="true"] {
+  background: #FFFDF9;
+  border-color: rgba(45, 36, 26, 0.16);
+  box-shadow: 0 1px 4px rgba(28, 22, 16, 0.10);
+}
+
+.rover-strategy-mount .strategy-option-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: inherit;
+}
+
+.rover-strategy-mount .strategy-option[aria-pressed="true"] .strategy-option-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 2. Right-edge floating Polaroid Stack */
+.polaroid-dock {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  width: 142px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.polaroid-dock-head {
+  pointer-events: auto;
+  align-self: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(246, 242, 234, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(45, 36, 26, 0.14);
+  box-shadow: 0 4px 12px rgba(20, 16, 11, 0.14);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.polaroid-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.polaroid-card {
+  pointer-events: auto;
+  width: 100%;
+  padding: 5px 6px 5px;
+  border-radius: 7px;
+  border: 1px solid rgba(45, 36, 26, 0.18);
+  background: rgba(253, 252, 249, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 6px 18px rgba(16, 20, 16, 0.22);
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+}
+
+.polaroid-card:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.polaroid-card.is-clickable {
+  cursor: pointer;
+}
+
+.polaroid-card.is-human-pick {
+  border-color: rgba(184, 123, 30, 0.42);
+  box-shadow: 0 0 0 1px rgba(184, 123, 30, 0.18), 0 6px 18px rgba(16, 20, 16, 0.22);
+}
+
+.polaroid-card.is-clickable:hover {
+  border-color: var(--accent);
+  background: #FFFDF9;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1.5px rgba(184, 123, 30, 0.42), 0 10px 24px rgba(16, 20, 16, 0.30);
+}
+
+.polaroid-card.is-winner {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 6px 18px rgba(16, 20, 16, 0.22);
+}
+
+.polaroid-card.is-pov-active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.52), 0 8px 22px rgba(16, 20, 16, 0.28);
+}
+
+.pol-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1;
+}
+
+.pol-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.polaroid-card canvas {
+  width: clamp(62px, 10.5vh, 84px);
+  height: clamp(62px, 10.5vh, 84px);
+  border-radius: 3px;
+  background: #0B0F17;
+  display: block;
+}
+
+.pol-cap {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  height: 13px;
+  line-height: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.polaroid-card.is-clickable .pol-cap .stamp-pick {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.polaroid-card.is-clickable:hover .pol-cap .stamp-pick {
+  color: #8f5c0d;
+}
+
+/* 5th Polaroid Card: "None of these · Re-roll" directly under #4 (Reserved Slot Height) */
+.polaroid-card--reroll {
+  min-height: 40px;
+  padding: 7px 8px;
+  border: 1.5px dashed rgba(45, 36, 26, 0.34);
+  background: rgba(246, 242, 234, 0.90);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(16, 20, 16, 0.18);
+  cursor: pointer;
+  justify-content: center;
+  gap: 2px;
+}
+
+.polaroid-card--reroll:hover {
+  background: #FFFDF9;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.polaroid-card--reroll[hidden] {
+  display: flex !important;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reroll-label {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.24;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* 3. Bottom-center floating Control Pill (Controls + 1-line Telemetry inside ONE pill) */
+.rover-bottom-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: min(670px, calc(100vw - 332px));
+  padding: 6px 20px 7px;
+  border-radius: 999px;
+  background: rgba(246, 242, 234, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(45, 36, 26, 0.14);
+  box-shadow: 0 8px 26px rgba(20, 16, 11, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.rover-bottom-bar .controls-row {
+  width: auto;
+  min-height: 30px;
+  height: 30px;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.rover-bottom-bar .btn-primary {
+  height: 30px;
+  min-width: 158px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rover-bottom-bar .btn-primary[hidden],
+.rover-bottom-bar .btn-quiet[hidden],
+.human-prompt-pill[hidden] {
+  display: none !important;
+}
+
+.rover-bottom-bar .btn-primary:active {
+  transform: none;
+}
+
+.human-prompt-pill {
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(184, 123, 30, 0.12);
+  border: 1px solid rgba(184, 123, 30, 0.30);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rover-bottom-bar .btn-quiet {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  background: rgba(255, 253, 249, 0.56);
+  border-color: rgba(45, 36, 26, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.rover-bottom-bar .btn-quiet:hover:not(:disabled) {
+  background: #FFFDF9;
+  border-color: rgba(45, 36, 26, 0.30);
+}
+
+.rover-bottom-bar .btn-quiet[aria-pressed="true"],
+.rover-bottom-bar .btn-quiet.is-active {
+  background: #FFFDF9;
+  border-color: rgba(45, 36, 26, 0.36);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rover-bottom-bar .btn-quiet:disabled {
+  opacity: 0.40;
+  cursor: default;
+}
+
+#auto-run-btn {
+  min-width: 102px;
+}
+
+#pov-btn {
+  min-width: 92px;
+}
+
+#pov-btn.is-active {
+  border-color: rgba(37, 99, 235, 0.45);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.18);
+}
+
+.pov-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+#reset-btn {
+  min-width: 60px;
+}
+
+.telemetry-line {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  text-align: center;
+  height: 15px;
+  min-height: 15px;
+  line-height: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.telemetry-line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Medium tablet clearance so top Strategy Bar never touches top-left Index pill or right Polaroids */
+@media (max-width: 980px) and (min-width: 681px) {
+  .rover-strategy-mount .strategy-option {
+    padding: 5px 9px;
+  }
+  .rover-strategy-mount .strategy-option-title {
+    font-size: 11.5px;
+  }
+  .polaroid-dock {
+    width: 132px;
+  }
+  .rover-bottom-bar {
+    width: min(560px, calc(100vw - 304px));
+    padding: 6px 14px 7px;
+  }
+  .human-prompt-pill {
+    font-size: 11px;
+    padding: 0 10px;
+  }
+}
+
+/* Mobile (< 680px): compact top pill + compact bottom horizontal Polaroid strip + bottom control pill */
+@media (max-width: 680px) {
+  html[data-embed="1"] .stage-inner {
+    height: 528px;
+    min-height: 528px;
+  }
+
+  .rover-index-pill {
+    top: 8px;
+    left: 8px;
+    height: 26px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .rover-strategy-mount {
+    top: 10px;
+    left: 8px;
+    right: 8px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    border-radius: 16px;
+    padding: 4px 5px;
+  }
+
+  html:not([data-embed="1"]) .rover-strategy-mount {
+    top: 40px;
+  }
+
+  .rover-strategy-mount .strategy-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .rover-strategy-mount .strategy-option {
+    padding: 4px 9px;
+  }
+
+  .rover-strategy-mount .strategy-option-title {
+    font-size: 11px;
+  }
+
+  .polaroid-dock {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 72px;
+    width: auto;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .polaroid-dock-head {
+    font-size: 9.5px;
+    line-height: 14px;
+    padding: 2px 9px;
+  }
+
+  .polaroid-stack {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .polaroid-stack:has(.polaroid-card--reroll[hidden]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .polaroid-card {
+    padding: 4px 4px 4px;
+    border-radius: 6px;
+    gap: 2px;
+  }
+
+  .pol-top {
+    font-size: 9px;
+  }
+
+  .pol-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .polaroid-card canvas {
+    width: 48px;
+    height: 48px;
+  }
+
+  .pol-cap {
+    font-size: 8.5px;
+    height: 11px;
+    line-height: 11px;
+  }
+
+  .polaroid-card--reroll {
+    min-height: 0;
+    padding: 4px;
+  }
+
+  .polaroid-card--reroll[hidden] {
+    display: none !important;
+  }
+
+  .reroll-label {
+    font-size: 9px;
+    line-height: 1.18;
+  }
+
+  .rover-bottom-bar {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    transform: none;
+    width: auto;
+    border-radius: 18px;
+    padding: 5px 10px 6px;
+    gap: 3px;
+  }
+
+  .rover-bottom-bar .controls-row {
+    height: 28px;
+    min-height: 28px;
+    gap: 5px;
+  }
+
+  .rover-bottom-bar .btn-primary {
+    height: 28px;
+    min-width: 120px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+
+  .human-prompt-pill {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 10px;
+    max-width: 196px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rover-bottom-bar .btn-quiet {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 10.5px;
+  }
+
+  #auto-run-btn {
+    min-width: 78px;
+  }
+
+  #pov-btn {
+    min-width: 72px;
+  }
+
+  #reset-btn {
+    min-width: 48px;
+  }
+
+  .telemetry-line {
+    font-size: 9.5px;
+    height: 13px;
+    min-height: 13px;
+    line-height: 13px;
+  }
+}

@@ -1,0 +1,595 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.66in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\Ind}{\mathbf{1}}
+
+\title{\textbf{From Scalar RSI to General RSI:\\Pareto Frontiers, Proxy Tilting, and Mitigation Tradeoffs}}
+\author{Paul Miller}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Debates over recursive self-improvement (RSI) routinely conflate optimization
+under a fixed, verifiable scalar metric with open-ended improvement across
+competing or incomplete objectives. We formalize this distinction as
+\emph{Scalar RSI} (SRSI) versus \emph{General RSI} (GRSI) in a strictly
+\emph{substrate-neutral} model that binds any closed computable system (silicon
+or human) denied fresh external evaluative information. Unifying multi-objective
+Pareto geometry \cite{vamplew2022,zhuang2020,bewley2002}, information
+conservation \cite{cover2006,levin1974}, and exponential-family tilting
+\cite{korbak2022,rafailov2023,go2023,gao2023}, we establish: (i)~strict
+Pareto-dominating SRSI over a \emph{fixed} finite candidate set $S$ exhausts
+onto the Pareto frontier $\mathcal{P}(S)$ in at most $|S|-1$ edges; (ii)~even
+in the optimistic case with no omitted attributes, under \emph{Disjoint
+Frontier Optima} across $r \ge 2$ admissible value accounts, any single
+unconditioned deployed choice is strictly suboptimal under at least $r-1$
+accounts (and Bewley unanimous ascent halts strictly suboptimal under all $r$
+accounts under \emph{Opposed Frontier Optima}), while 0--1 exact-argmax hit
+accuracy obeys $\le \E_Z[\max_j \Prb(G=G_j \mid Z)]$; (iii)~for an ex ante
+fixed pair, when the true verdict $Y$ is determined by $(B,\Theta)$ with
+$(W,\xi) \perp\!\!\!\perp \Theta \mid B$, causal adaptive interaction over $W$
+adds zero mutual information about $Y$; (iv)~under reverse-KL tilting
+$\pi_\lambda \propto \pi_0 e^{\lambda R}$ ($\lambda > 0$) on a \emph{fixed}
+graded scalar proxy $R$, rival modes lagging $\arg\max R$ by $\Delta>0$ decay
+exponentially as $e^{-\lambda\Delta}$ with exact entropy derivative
+$\frac{dH}{d\lambda} = -\lambda\,\mathrm{Var}_{\pi_\lambda}(R) -
+\mathrm{Cov}_{\pi_\lambda}(R,\log\pi_0)$ (while binary verifiers with
+$\Delta=0$ among valid solutions preserve base ratios at the exact optimum);
+(v)~unconstrained tabular KL reference resetting
+($\pi_t \propto \pi_{t-1} e^{\beta_t R_t}$) telescopes identically to
+$\pi_0 \exp(\sum_t \beta_t R_t)$---still supported on $\pi_0$ with looser KL
+weight $(\sum_t \beta_t)^{-1}$---so under non-summable step schedules
+($\sum_t \beta_t = \infty$), persistent systematic proxy bias compounds
+linearly across rounds (whereas i.i.d.\ zero-mean per-round noise improves
+signal-to-noise as $\sqrt{T}$); and (vi)~under expanding feasible sets
+$S_t \subseteq S_{t+1}$, the passing-set true-utility floor
+$\min_{u \in S_t : R(u) \ge \gamma} G(u)$ is monotonically non-increasing, and
+whenever expansion introduces an exploit strictly outscoring every
+non-regressing candidate on $R$, preventing regression requires revising $R$'s
+ordinal ranking rather than merely rescaling it. We provide a pinned,
+zero-dependency Lean~4 formalization (\texttt{SrsiGrsiPareto.lean}) and a
+Python sanity-check suite (\texttt{verify\_srsi\_grsi.py}), with an explicit
+audit separating what Lean checks from analytical and empirical claims.
+\end{abstract}
+
+\section{Setup and Definitions}
+
+Let $S$ be a \emph{fixed} finite set of feasible configurations under a given
+architecture and resource envelope, and let $m = (m_1,\dots,m_k) : S \to
+\mathbb{R}^k$ ($k \ge 1$) be the operationalized, verifiable attribute metrics
+(higher is better), potentially a strict subset of a fuller attribute vector
+$\tilde{m} = (m_1,\dots,m_k,m_{k+1},\dots,m_K)$. Write $U' \succ_{\mathrm{P}} U$
+for dominance on the measured coordinates $m$: $m_i(U') \ge m_i(U)$ for all
+$i \le k$ and $m_j(U') > m_j(U)$ for some $j \le k$. The measured Pareto
+frontier is $\mathcal{P}(S) = \{U \in S : \nexists\, V \in S \text{ with }
+V \succ_{\mathrm{P}} U\}$.
+
+Let $B$ denote a system's complete initial basis (instructions, code, weights,
+priors, historical feedback, and inference rules). In an interactive
+\emph{Open} regime, a policy $\pi$ queries an observable environment $W$ over
+$T$ rounds using internal randomness $\xi = (\xi_1,\dots,\xi_T)$, generating a
+causal transcript $H_\pi = (A_1, O_1, \dots, A_T, O_T)$ via
+$A_t = \pi_t(B, H_{<t}, \xi_t)$ and $O_t = \mathcal{E}_t(W, H_{<t}, A_t)$. Set
+$Z = B$ (Closed) or $Z = (B, H_\pi)$ (Open). Crucially, this formalism is
+\emph{substrate-neutral}: it applies identically to an AI lineage or a human
+agent restricted to $(B, W, \xi)$.
+
+Let $\mathcal{G}_Z$ be the nonempty set of admissible true value functions
+$G : S \to \mathbb{R}$ compatible with $Z$. To separate two distinct failure
+modes without contradiction:
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{Complete-attribute tradeoff regime (Lemma~\ref{lem:exhaustion},
+Lemma~\ref{lem:archive}, Theorem~\ref{thm:boundary}):} Every $G \in \mathcal{G}_Z$
+is strictly increasing in measured dominance ($U' \succ_{\mathrm{P}} U \Rightarrow
+G(U') > G(U)$), isolating pure exchange-rate conflict among measured attributes.
+\item \textbf{Omitted-attribute regime (Definition~\ref{def:srsi-grsi}(b),
+\cite{zhuang2020}):} True utility $G$ also depends on an unmeasured attribute
+$m_{k+1}$, so measured dominance $U' \succ_{\mathrm{P}} U$ does \emph{not}
+imply $G(U') > G(U)$ when $m_{k+1}$ degrades.
+\end{itemize}
+Following Bewley's incomplete-preferences unanimity rule \cite{bewley2002},
+under \emph{Bewley unanimous self-certification} a step $U \to U'$ is certified
+only if $G(U') > G(U)$ for all $G \in \mathcal{G}_Z$.
+
+\begin{definition}[Scalar RSI vs.\ General RSI]
+\label{def:srsi-grsi}
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \textbf{SRSI (Scalar / Dominating RSI):} An improvement step $U \to U'$
+in which either (i)~$k=1$ with all other relevant attributes fixed or
+indifferent (as in a hardwired-utility G\"odel machine \cite{schmidhuber2007}),
+(ii)~$B$ supplies a fixed scalarization $U_{\mathrm{agg}}(m)$ shared by all
+$G \in \mathcal{G}_Z$, or (iii)~$U' \succ_{\mathrm{P}} U$ in the complete-attribute
+regime.
+\item \textbf{GRSI (General / Tradeoff-Requiring RSI):} Improvement once
+progress over $S$ requires either (a)~\emph{Tradeoff GRSI}---moving between
+measured frontier points where $m_i(U') > m_i(U)$ and $m_j(U') < m_j(U)$ under
+unresolved exchange rates in $\mathcal{G}_Z$ \cite{vamplew2022}---or
+(b)~\emph{Frame-revision GRSI}---incorporating an omitted attribute $m_{k+1}$
+whose priority relative to $m$ is undecided by $Z$. Under shared resource
+constraints and a non-satiating incomplete proxy, optimizing $m$ alone can drive
+strong optimizers into corners where omitted $m_{k+1}$ degrades severely
+\cite{zhuang2020}.
+\end{enumerate}
+\end{definition}
+
+\section{Main Results}
+
+\begin{lemma}[Finite-poset exhaustion on fixed $S$]
+\label{lem:exhaustion}
+Every chain of strict Pareto-dominating revisions $U_0 \prec_{\mathrm{P}} U_1
+\prec_{\mathrm{P}} \cdots$ (branch~(iii) of SRSI) in a \emph{fixed} finite set
+$S$ has at most $|S|-1$ edges. Continuing whenever a dominating candidate in $S$
+exists terminates at some $U^* \in \mathcal{P}(S)$, where any move strictly
+raising some $m_i$ must strictly lower some $m_j$ ($j \neq i$).
+\end{lemma}
+\begin{proof}
+Along any strictly dominating chain, $\sum_{i=1}^k m_i(U_t)$ strictly increases,
+forbidding repeats, so a chain visits at most $|S|$ vertices ($|S|-1$ edges).
+When no $V \in S$ dominates $U^*$, $U^* \in \mathcal{P}(S)$ by definition.
+(Caveats: under branch~(ii), a shared scalarization can continue stepping
+between incomparable frontier points; under a restricted local search
+neighborhood $\mathcal{N}(U) \subsetneq S$, termination guarantees only a local
+Pareto optimum; and this lemma fixes $S$, placing no bound on expanding feasible
+sets $S_t \to S_{t+1}$.)
+\end{proof}
+
+\begin{lemma}[Information ceiling under causal open-world interaction]
+\label{lem:info}
+Fix a probability model over $(G, W, B, \xi)$ where $\xi \perp\!\!\!\perp (G, W)
+\mid B$, and let $H_\pi$ be generated causally via $A_t = \pi_t(B, H_{<t}, \xi_t)$
+and $O_t = \mathcal{E}_t(W, H_{<t}, A_t)$. For any \emph{ex ante fixed} pair
+$(U^*, U')$ with true verdict $Y = \Ind[G(U') > G(U^*)] \in \{0,1\}$, any
+measurable decision rule $\hat{Y} = f(Z, \xi)$---including arbitrary internal
+evaluator revisions $M \to M'$---satisfies:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \emph{Data-processing ceiling \cite{cover2006}:} $I(Y; \hat{Y}) \le
+I(Y; B, W)$ (and $I(Y; \hat{Y}) \le I(Y; Z)$ whenever $\xi \perp\!\!\!\perp Y
+\mid Z$, which holds automatically for $Z=B$ and for deterministic policies
+$\pi_t(B, H_{<t})$ in the Open case).
+\item \emph{Sharp 0--1 accuracy ceiling:} For any observation $Z$ with
+$\xi \perp\!\!\!\perp Y \mid Z$, $\Prb(\hat{Y}=Y) \le \E_Z[\max_{y\in\{0,1\}}
+\Prb(Y=y \mid Z)]$.
+\item \emph{Open-world invariance when $Y$ is $\Theta$-determined:} Suppose $Y$
+is a measurable function of $(B, \Theta)$ for an unobserved parameter $\Theta$
+satisfying $(W, \xi) \perp\!\!\!\perp \Theta \mid B$ (excluding environments $W$
+that carry preference signals or directly determine $Y$). Then $H_\pi$ is a
+measurable function of $(B, W, \xi)$, hence $H_\pi \perp\!\!\!\perp \Theta \mid B$,
+$I(Y; B, H_\pi, \xi) = I(Y; B)$, and the Open accuracy ceiling equals the Closed
+bound $\E_B[\max_y \Prb(Y=y \mid B)]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By induction on $t$, $(H_\pi, \xi)$ is a measurable function of $(B, W, \xi)$,
+and $\xi \perp\!\!\!\perp (G, W) \mid B$ implies $Y \to (B, W) \to (B, W, \xi)
+\to \hat{Y}$, giving $I(Y; \hat{Y}) \le I(Y; B, W)$ by the data-processing
+inequality \cite{cover2006}. Under $\xi \perp\!\!\!\perp Y \mid Z$, conditioning
+on $(Z, \xi) = (z, \xi_0)$ yields $\Prb(Y = f(z,\xi_0) \mid Z=z) \le
+\max_y \Prb(Y=y \mid Z=z)$. For (3), $Y = \phi(B, \Theta)$ and $(W, \xi)
+\perp\!\!\!\perp \Theta \mid B$ yield $Y \perp\!\!\!\perp (H_\pi, \xi) \mid B$,
+so $I(Y; B, H_\pi, \xi) = I(Y; B)$.
+\end{proof}
+
+\begin{lemma}[Pareto-archive hypervolume expansion \cite{zitzler1999,fleischer2003}]
+\label{lem:archive}
+Fix a reference point $r_{\mathrm{ref}} \in \mathbb{R}^k$ strictly dominated
+by every point in $S$ ($r_{\mathrm{ref}, i} < \min_{u \in S} m_i(u)$ for all
+$i$), and define the dominated hypervolume of an archive $\mathcal{A} \subseteq S$
+by $\mathrm{HV}(\mathcal{A}) = \mathrm{vol}\!\left(\bigcup_{u \in \mathcal{A}}
+[r_{\mathrm{ref}}, m(u)]\right)$. Any sequence of archive updates that strictly
+increases $\mathrm{HV}(\mathcal{A})$ terminates in finitely many steps ($\le
+2^{|S|}-1$, and at most $|S|$ under add-and-prune updates). Under exhaustive
+add-and-prune proposals over $S$ that continue whenever some $u \in S$ strictly
+increases $\mathrm{HV}(\mathcal{A})$, the final non-dominated archive
+$\mathrm{ND}(\mathcal{A})$ has exact metric image $m(\mathcal{P}(S))$.
+\end{lemma}
+\begin{proof}
+Because $S$ is finite, $\mathrm{HV}(\mathcal{A})$ takes at most $2^{|S|}$
+values, so strict increases terminate in $\le 2^{|S|}-1$ steps (and under
+add-and-prune, each candidate enters at most once because pruned points remain
+covered, giving $\le |S|$ steps). Suppose at termination some $u^* \in
+\mathcal{P}(S)$ satisfies $m(u^*) \notin m(\mathcal{A})$. Since $u^* \in
+\mathcal{P}(S)$, no $v \in \mathcal{A}$ has $m(v) \ge m(u^*)$ coordinatewise;
+hence each $v \in \mathcal{A}$ has a coordinate $j_v$ with $m_{j_v}(v) <
+m_{j_v}(u^*)$. Setting $c_i = \max(\{r_{\mathrm{ref},i}\} \cup \{m_i(v) :
+v \in \mathcal{A},\, m_i(v) < m_i(u^*)\}) < m_i(u^*)$ gives a nonempty open box
+$\prod_{i=1}^k (c_i, m_i(u^*)) \subseteq [r_{\mathrm{ref}}, m(u^*)] \setminus
+\bigcup_{v \in \mathcal{A}} [r_{\mathrm{ref}}, m(v)]$ of strictly positive
+volume, contradicting termination; thus $m(\mathcal{P}(S)) \subseteq
+m(\mathcal{A})$. Conversely, if $u \in \mathcal{A}$ is dominated in $S$, by
+Lemma~\ref{lem:exhaustion} some $u^* \in \mathcal{P}(S)$ dominates $u$, and
+since $m(u^*) \in m(\mathcal{A})$, pruning removes $u$; hence
+$m(\mathrm{ND}(\mathcal{A})) = m(\mathcal{P}(S))$.
+\emph{Portfolio caveat:} a router or preference-conditioned policy
+$\pi(\cdot \mid x, w)$ can defer single-point commitment to inference; whenever
+one unconditioned successor $U_{\mathrm{end}} \in S$ must be instantiated,
+selection falls back to Theorem~\ref{thm:boundary}, and archive expansion over
+$m$ remains blind to omitted attributes $m_{k+1}$ \cite{zhuang2020}.
+\end{proof}
+
+\begin{theorem}[Disjoint/opposed frontier suboptimality and 0--1 exact-hit bound]
+\label{thm:boundary}
+In the complete-attribute regime, suppose $\mathcal{G}_Z$ contains $r \ge 2$
+admissible accounts $G_1,\dots,G_r$ whose optimal sets $A_j = \arg\max_{V \in S}
+G_j(V)$ are pairwise disjoint (\emph{Disjoint Frontier Optima}). Then:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \emph{Single-point suboptimality:} Any single choice $U_{\mathrm{end}} \in S$
+is strictly suboptimal under at least $r-1$ of the $r$ accounts. Under the
+additional condition that $K = \{V \in S : G_j(V) \ge G_j(U_0)\ \forall j\}$ is
+disjoint from $\bigcup_{j=1}^r A_j$ (\emph{Opposed Frontier Optima}), every
+Bewley unanimous path \cite{bewley2002} from $U_0$ stays in $K$ and ends
+strictly suboptimal under all $r$ accounts.
+\item \emph{0--1 exact-argmax hit ceiling:} Under any prior supported on
+$\{G_1,\dots,G_r\}$ (where $r \le |\mathcal{P}(S)|$) with $\xi \perp\!\!\!\perp
+G \mid Z$, any rule $U_{\mathrm{end}} = f(Z, \xi)$ obeys
+\[
+  \Prb\!\left(U_{\mathrm{end}} \in \arg\max_{V \in S} G(V)\right)
+  \;\le\;
+  \E_Z\!\left[\max_{j \in \{1,\dots,r\}} \Prb(G = G_j \mid Z)\right],
+\]
+equaling $1/r$ when the conditional posterior over the $r$ accounts is uniform.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1)~Pairwise disjointness lets $U_{\mathrm{end}}$ belong to at most one $A_j$;
+any unanimously improving path from $U_0$ preserves $G_j(V) \ge G_j(U_0)$ for
+all $j$, trapping it inside $K$. (2)~Conditioned on $(Z, \xi)=(z, \xi_0)$,
+$\sum_{j=1}^r \Prb(G=G_j \mid Z=z)\Ind[f(z,\xi_0) \in A_j] \le \max_j
+\Prb(G=G_j \mid Z=z)$; averaging over $(Z, \xi)$ yields the bound.
+\emph{Regret and scope caveats:} (a)~this bounds 0--1 exact-argmax hit rate, not
+cardinal utility---an interior compromise can achieve low minimax additive
+regret despite a $0\%$ hit rate, and strictly concave welfare functions (with
+diminishing marginal returns) can share an interior optimum across wide weight
+ranges; (b)~inference-time preference conditioning $\pi(\cdot \mid x, w)$ defers
+single-point commitment; Theorem~\ref{thm:boundary} binds specifically when an
+irreversible, unconditioned deployment must commit to a single \emph{tradeoff
+exchange rate} among rival objectives (and strongly informative $B$ can push
+$\max_j \Prb(G=G_j \mid Z)$ toward $1$).
+\end{proof}
+
+\begin{theorem}[Fixed-proxy reverse-KL tilting concentration \cite{korbak2022,rafailov2023}]
+\label{thm:tilting}
+Let $\pi_0(\cdot \mid x)$ have positive support on finite $S$, and for
+$\lambda > 0$ let $\pi_\lambda(y \mid x) \propto \pi_0(y \mid x)\exp(\lambda R(y))$
+be the exact reverse-KL regularized maximizer of $\E_\pi[R] - \lambda^{-1}
+D_{\mathrm{KL}}(\pi \parallel \pi_0)$ on a \emph{fixed} scalar proxy $R$
+\cite{korbak2022,rafailov2023} (extended to $\lambda = 0$ by continuity;
+equivalently, $t$ multiplicative tilts with base $b = e^{1/\tau} > 1$ and
+$\lambda = t/\tau$). If $y^* \in \arg\max R$ beats rival mode $y$ by $\Delta > 0$
+($R(y^*) - R(y) \ge \Delta$), then:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \emph{Exponential concentration:}
+$\pi_\lambda(y \mid x) \le \frac{\pi_0(y \mid x)}{\pi_0(y^* \mid x)}\,
+e^{-\lambda\Delta}$. For any finite budget $K$, sufficiently large $\lambda$
+forces $\pi_\lambda(y \mid x) < 1/K$, and increasing $\lambda$ on fixed $R$
+strictly contracts the odds ratio $\pi_\lambda(y)/\pi_\lambda(y^*)$.
+\item \emph{Exact entropy derivative:}
+$\frac{d}{d\lambda} H(\pi_\lambda) = -\lambda\,\mathrm{Var}_{\pi_\lambda}(R) -
+\mathrm{Cov}_{\pi_\lambda}(R, \log\pi_0)$. At $\lambda = 0$, the variance term
+vanishes and the sign is $-\mathrm{Cov}_{\pi_0}(R, \log\pi_0)$ (negative under
+positive typicality bias \cite{zhang2025}, and positive at $\lambda=0$ whenever
+$\mathrm{Cov}_{\pi_0}(R, \log\pi_0) < 0$; note that a rare unique maximizer
+alone does not guarantee negative covariance). For $\lambda > 0$ with
+non-degenerate $R$, the first term $-\lambda\,\mathrm{Var}_{\pi_\lambda}(R)$ is
+strictly negative, though $\frac{dH}{d\lambda}$ can remain positive for small
+$\lambda > 0$ when $\mathrm{Cov}_{\pi_\lambda}(R, \log\pi_0) < 0$.
+\item \emph{Finite-batch omission probability:} Under $N$ i.i.d.\ draws from
+$\pi_\lambda$, mode $y$ is omitted with probability $(1 - \pi_\lambda(y \mid x))^N
+\to 1$ as $\lambda \to \infty$ (absorbing under nonparametric replacement MLE
+\cite{shumailov2024}; avoided by parametric weights, data accumulation
+\cite{gerstgrasser2024}, or fresh pretraining).
+\end{enumerate}
+\emph{Binary-RLVR boundary ($\Delta = 0$):} On a binary verifier $R \in \{0,1\}$,
+all valid solutions tie at $\Delta = 0$, so exact Boltzmann tilting preserves
+base ratios among valid solutions (and raises or preserves mass on every valid
+answer); observed RLVR \texttt{pass@k} narrowing \cite{yue2025} therefore arises
+from on-policy optimization, finite sampling, length limits, parameter sharing,
+or reward/evaluation mismatch rather than the exact KL optimum.
+\end{theorem}
+\begin{proof}
+(1)~$\sum_v \pi_0(v)e^{\lambda R(v)} \ge \pi_0(y^*)e^{\lambda R(y^*)}$.
+(2)~With $Z(\lambda) = \sum_v \pi_0(v)e^{\lambda R(v)}$,
+$H(\pi_\lambda) = -\E_{\pi_\lambda}[\log\pi_0] - \lambda\E_{\pi_\lambda}[R] +
+\log Z(\lambda)$; applying $\frac{d}{d\lambda}\log Z(\lambda) =
+\E_{\pi_\lambda}[R]$ and $\frac{d}{d\lambda}\E_{\pi_\lambda}[h] =
+\mathrm{Cov}_{\pi_\lambda}(h, R)$ gives the identity. (3)~Immediate from i.i.d.\
+sampling.
+\end{proof}
+
+\begin{theorem}[Telescoping re-anchoring in tabular KL-proximal updates \cite{kivinen1997,vieillard2020}]
+\label{thm:reanchor}
+Let $\pi_0(\cdot \mid x)$ have positive support on finite $S$, and suppose an
+unconstrained tabular optimizer performs $T$ sequential KL-proximal rounds with
+periodic reference resetting ($\pi_{\mathrm{ref}} \leftarrow \pi_{t-1}$):
+\[
+  \pi_t(y \mid x)
+  \;=\;
+  \arg\max_{\pi}\;\Big\{\E_{\pi}[R_t] - \beta_t^{-1} D_{\mathrm{KL}}(\pi \parallel \pi_{t-1})\Big\}
+  \;\propto\;
+  \pi_{t-1}(y \mid x)\,\exp\!\big(\beta_t R_t(y)\big)
+  \qquad (t=1,\dots,T,\ \beta_t > 0).
+\]
+Then the $T$-round iterate satisfies the exact telescoping identity (the
+entropic mirror-descent / exponentiated-gradient form \cite{kivinen1997,vieillard2020})
+\[
+  \pi_T(y \mid x) \;\propto\; \pi_0(y \mid x)\,\exp\!\left(\sum_{t=1}^T \beta_t R_t(y)\right).
+\]
+In particular:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \emph{Fixed incomplete proxy ($R_t \equiv R$):}
+$\pi_T \propto \pi_0 \exp\!\big((\sum_{t=1}^T \beta_t) R\big)$ is the exact
+KL-regularized optimum against the \emph{original} reference $\pi_0$ with
+looser KL weight $(\sum_{t=1}^T \beta_t)^{-1}$ (still supported on
+$\mathrm{supp}(\pi_0)$). Under any \emph{non-summable} step schedule
+($\sum_{t=1}^\infty \beta_t = \infty$, e.g.\ constant $\beta_t \equiv \beta > 0$),
+rival modes lagging $y^* \in \arg\max_S R$ by $\Delta > 0$ decay as
+$\exp\!\big(-(\sum_{t=1}^T \beta_t)\Delta\big) \to 0$; conversely, under a
+\emph{summable} schedule ($\sum_{t=1}^\infty \beta_t < \infty$, e.g.\ $\beta_t =
+2^{-t}$), cumulative tilt stays bounded forever.
+\item \emph{Drifting proxy ($R_t = G + \varepsilon_t$, constant $\beta_t \equiv \beta > 0$):}
+The cumulative effective objective is $\beta T G + \beta \sum_{t=1}^T \varepsilon_t$.
+Under exact verification ($\varepsilon_t \equiv 0$), telescoping accumulates pure
+signal $T\beta G$; under i.i.d.\ zero-mean per-round noise $\varepsilon_t$
+with finite pairwise variance $\sigma^2$, the cumulative true signal grows as
+$\Theta(T)$ while the noise standard deviation grows only as $\Theta(\sqrt{T})$,
+so signal-to-noise \emph{improves} as $\sqrt{T} \to \infty$. By contrast,
+whenever $\varepsilon_t$ retains a persistent systematic bias favoring an
+exploit $y_{\mathrm{hack}}$ over $y_{\mathrm{true}}$
+($\bar{\varepsilon}(y_{\mathrm{hack}}) - \bar{\varepsilon}(y_{\mathrm{true}}) >
+G(y_{\mathrm{true}}) - G(y_{\mathrm{hack}})$), error compounds linearly as
+$\Theta(T)$ and exponentially buries $y_{\mathrm{true}}$.
+\end{enumerate}
+\emph{Scope caveat:} This identity is exact only for unconstrained tabular
+KL-proximal updates with policy-independent $R_t$. Restricted parametric policy
+classes (where a small local proximal step can remain stuck at $\pi_0$ even
+when a single deep jump switches), PPO/GRPO clipping, optimizer resets,
+minimax/pessimistic reward ensembles, and finite rollouts break exact
+telescoping; in particular, ProRL's empirical gains on binary RLVR
+\cite{liu2025} depend on path-dependent parametric GRPO dynamics rather than
+this tabular identity.
+\end{theorem}
+\begin{proof}
+Immediate by induction on $T$: at step $t$, dividing $\pi_{t-1}$ by its
+normalizer $Z_{t-1}$ cancels identically upon renormalizing $\pi_t$; positive
+support $\pi_0(y^* \mid x) > 0$ supplies the Theorem~\ref{thm:tilting}(1)
+denominator bound, and the $\Theta(T)$ vs.\ $\Theta(\sqrt{T})$ scaling under
+i.i.d.\ zero-mean noise follows directly from $\mathrm{Var}(\sum_{t=1}^T
+(\varepsilon_t(y^*) - \varepsilon_t(y))) = T\sigma^2$.
+\end{proof}
+
+\begin{proposition}[Expanding-capability monotonicity and conditional verifier rank-inversion]
+\label{prop:attack}
+Let $S_1 \subseteq S_2 \subseteq \cdots \subseteq S_T$ be expanding finite
+feasible policy sets against a fixed proxy $R : S_T \to \mathbb{R}$ and true
+value $G : S_T \to \mathbb{R}$. Then for every $t < T$:
+\begin{enumerate}
+\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+\item \emph{Scale-invariant passing-set floor:} For every proxy threshold
+$\gamma$ attained in $S_t$,
+\[
+  \min_{u \in S_{t+1}:\, R(u)\ge\gamma} G(u)
+  \;\le\;
+  \min_{u \in S_t:\, R(u)\ge\gamma} G(u).
+\]
+\item \emph{Monotonic raw gap (commensurate scales):}
+$\max_{u \in S_{t+1}} \big(R(u) - G(u)\big) \ge \max_{u \in S_t} \big(R(u) - G(u)\big)$.
+(Note: raw $R - G$ is scale-sensitive and can grow from non-selected interior
+points or a pure scale mismatch such as $R = 2G$; Parts~(1) and~(3) capture the
+scale-invariant optimization effect.)
+\item \emph{Conditional verifier rank-inversion necessity:} Suppose
+$u_1^* \in \arg\max_{S_t} R$, and expansion $S_t \subseteq S_{t+1}$ introduces
+an exploit $z_{\mathrm{hack}} \in S_{t+1}$ strictly outscoring every
+non-regressing candidate on $R$ ($\forall v \in S_{t+1}$,
+$G(v) \ge G(u_1^*) \Rightarrow R(v) < R(z_{\mathrm{hack}})$). Then:
+(a)~$z_{\mathrm{hack}} \notin S_t$, $R(u) < R(z_{\mathrm{hack}})$ for all
+$u \in S_t$, and $G(z_{\mathrm{hack}}) < G(u_1^*)$;
+(b)~$\arg\max_{S_{t+1}} R$ is nonempty and \emph{every} $v^* \in
+\arg\max_{S_{t+1}} R$ strictly regresses ($G(v^*) < G(u_1^*)$); and
+(c)~any replacement verifier $R' : S_{t+1} \to \mathbb{R}$ whose maximizers on
+$S_{t+1}$ never regress ($\forall v^* \in \arg\max_{S_{t+1}} R'$,
+$G(v^*) \ge G(u_1^*)$) must strictly invert $R$'s ordering between
+$z_{\mathrm{hack}}$ and some non-regressing $w^* \in S_{t+1}$
+($R(w^*) < R(z_{\mathrm{hack}})$ yet $R'(z_{\mathrm{hack}}) < R'(w^*)$), ruling
+out $R$ and every strictly order-preserving recalibration of $R$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Parts~(1) and~(2) follow immediately from $S_t \subseteq S_{t+1}$. For Part~(3):
+since $u_1^* \in S_t \subseteq S_{t+1}$ and $G(u_1^*) \ge G(u_1^*)$, the
+exploit hypothesis gives $R(u) \le R(u_1^*) < R(z_{\mathrm{hack}})$ for every
+$u \in S_t$, hence $z_{\mathrm{hack}} \notin S_t$; similarly, $G(z_{\mathrm{hack}})
+\ge G(u_1^*)$ would contradict $R(z_{\mathrm{hack}}) < R(z_{\mathrm{hack}})$,
+proving (a). Since $S_{t+1}$ is finite and nonempty, $\arg\max_{S_{t+1}} R$ is
+nonempty; any $v^* \in \arg\max_{S_{t+1}} R$ satisfies $R(v^*) \ge
+R(z_{\mathrm{hack}})$, which by the contrapositive of the exploit hypothesis
+forces $G(v^*) < G(u_1^*)$, proving (b). Finally, pick any $w^* \in
+\arg\max_{S_{t+1}} R'$; safety gives $G(w^*) \ge G(u_1^*)$, so the exploit
+hypothesis yields $R(w^*) < R(z_{\mathrm{hack}})$. Moreover, $R'(z_{\mathrm{hack}})
+\le R'(w^*)$, and equality cannot hold because otherwise $z_{\mathrm{hack}} \in
+\arg\max_{S_{t+1}} R'$ would imply $G(z_{\mathrm{hack}}) \ge G(u_1^*)$,
+contradicting~(a); hence $R'(z_{\mathrm{hack}}) < R'(w^*)$, proving~(c).
+\emph{Scope caveat:} set inclusion $S_t \subseteq S_{t+1}$ alone does not force
+an exploit to appear; Part~(3) proves conditional \emph{ordinal revision} of
+$R$ rather than a formal description-length lower bound $C(R') > C(R)$ (a
+simpler end-to-end invariant can invert $R$ while reducing complexity), and
+regression can also be avoided by changing the selection rule (e.g.\ adding
+hard eligibility constraints or safe tie-breaking).
+\end{proof}
+
+\begin{remark}[Mechanism-specific boundaries of proxy mitigations]
+\label{rem:mitigations}
+Three mitigation families manage single-proxy collapse without erasing the need
+for fresh external judgment when scorecards are incomplete:
+\textbf{(1)~Single-epoch tethering:} A mixture floor $\tilde{\pi} =
+(1-\eta)\pi_\lambda + \eta\pi_0$ ($\eta \in (0,1)$, $\E_{\pi_0}[R] < \max R$)
+guarantees $\tilde{\pi}(y) \ge \eta\pi_0(y)$ strictly at the cost of capping
+$\E_{\tilde{\pi}}[R] < \max R$ (note: a mixture floor does not prevent a harmful
+$\pi_\lambda$ action with probability $1-\eta$, and reverse-KL can delete a rare
+mass-$\epsilon$ event at cost $-\log(1-\epsilon)$). Under unconstrained tabular
+re-anchoring ($\pi_{\mathrm{ref}} \leftarrow \pi_{t-1}$) with non-summable
+steps, Theorem~\ref{thm:reanchor} shows persistent proxy bias compounds linearly
+and re-enters the KL-overoptimization downturn \cite{gao2023} unless external
+re-grounding removes the bias.
+\textbf{(2)~Diversity-preserving methods:} Go et al.\ \cite{go2023} compare
+$f$-divergences (reverse-KL, forward-KL, JS) minimized toward the \emph{same}
+target $p \propto \pi_0 e^{R/\tau}$, where mass-covering divergences change
+parametric approximation rather than the exact optimum; alongside verbalized
+sampling \cite{zhang2025}, this preserves option value inside high-$R$ modes
+without adding bits about omitted $m_{k+1}$.
+\textbf{(3)~Oversight compression:} Thresholdout \cite{dwork2015} trades off
+query volume, overfitting budget $B$, and accuracy on a holdout of size $n$---at
+fixed accuracy and confidence, validating exponentially many adaptive
+statistical queries when $B$ is small (and up to $O(n^2)$-scale queries overall
+as $B$ scales)---and interactive/multi-environment IRL
+\cite{hadfieldmenell2016,amin2016} compresses query cost over known dimensions;
+yet whenever expanding capability unlocks novel exploits
+(Proposition~\ref{prop:attack}(3)), fixed statistical checks still require
+ordinal verifier updates.
+\end{remark}
+
+\section{Concrete Realization and Verification Audit}
+
+Let $k=2$, $G_A(m)=4m_1+m_2$, $G_B(m)=m_1+4m_2$, and
+$S=\{U_0(2,2), U_1(3,3), X(5,1), Y(1,5)\}$.
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{SRSI $\to$ Opposed GRSI:} $U_0 \to U_1$ strictly dominates
+($10 \to 15$ under both $G_A, G_B$). At $U_1 \in \mathcal{P}(S)$, $G_A(X)=21>15>9=G_A(Y)$
+and $G_B(Y)=21>15>9=G_B(X)$, so $K=\{U_0,U_1\}$ contains no optimum (minimax
+additive regret at $U_1$ is $21-15=6$ in both worlds). Across all $1{,}296$
+positive integer weight pairs in $\{1,\dots,6\}^2$, $846$ share an optimum,
+$450$ are disjoint, and $18$ satisfy Opposed Frontier Optima.
+\item \textbf{Countermodel \& fixed-proxy tilting:} Adding $Z_{\mathrm{dom}}=(6,6)$
+restores a shared optimum across both accounts. On $\{U_0,U_1,X,Y\}$ with
+uniform $\pi_0$, $b=2$, and fixed proxy $R=m_1$, tilting suppresses $Y=(1,5)$ at
+rate $16^{-t}$ (below $10^{-6}$ by $t=5$).
+\item \textbf{Expanding-set breakthrough vs.\ exploit witness:} Extending
+$S_1 = \{U_0, U_1, X, Y\}$ to $S_2 = S_1 \cup \{Z_{\mathrm{dom}}(6,6),\allowbreak
+Z_{\mathrm{hack}}(8,-10)\}$ under incomplete proxy $R = m_1$ and true value
+$G = m_1 + m_2$ raises the reachable true optimum from $6$ to $12$ via
+$Z_{\mathrm{dom}}$, yet $\arg\max_{S_2} R = \{Z_{\mathrm{hack}}\}$ drives true
+value strictly \emph{down} ($6 \to -2 < G(U_0)=4$).
+\end{itemize}
+
+\begin{remark}[Transparent verification audit: what Lean checks vs.\ what it does not]
+To avoid proof-washing, we separate three layers explicitly:
+\textbf{(1)~Machine-checked in Lean~4} (\texttt{SrsiGrsiPareto.lean}, pinned via
+\texttt{lean-toolchain} to v4.36.0, zero dependencies, zero \texttt{sorry},
+zero warnings under \texttt{-DwarningAsError=true}, standard axioms
+\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} only):
+finite chain length, finite-witness frontier reachability, and frontier tradeoff
+(Lemma~\ref{lem:exhaustion}); exact suboptimality count $\ge r-1$ (and tightness
+$= r-1$), Bewley trapping in $K$ with count $= r$, and the cross-multiplied
+$1/r$ ceiling with strictly positive denominator mass for $r, \sum w, s > 0$
+(Theorem~\ref{thm:boundary}); discrete integer-valued fixed-proxy Boltzmann
+concentration (Theorem~\ref{thm:tilting}(1)); general discrete time-varying
+tabular telescoping re-anchoring with signed-\texttt{Int} cumulative
+decomposition (\texttt{theorem3\_cumScoreInt\_decomp}), weight-scale and
+proxy-shift invariance, and exact-verifier vs.\ persistent-bias pairwise burial
+under non-summable integer steps (Theorem~\ref{thm:reanchor}); computable
+finite-subset extrema (\texttt{maxGap}, \texttt{minPassingTrue}) and
+Conditional Verifier Rank-Inversion Necessity (Proposition~\ref{prop:attack});
+and the concrete $\{U_0,U_1,X,Y,Z_{\mathrm{dom}},Z_{\mathrm{hack}}\}$ models.
+\textbf{(2)~Analytical paper proofs \& Python sanity checks}
+(\texttt{verify\_srsi\_grsi.py}, covering Lemma~\ref{lem:archive} dominated
+hypervolume with boundary vs.\ strictly dominated reference points, joint-table
+Bayesian open-world controls, the 1,296-pair weight sweep, finite-difference
+checks of $\frac{dH}{d\lambda}$ including the rare-unique-maximizer
+counterexample, binary-RLVR $\Delta=0$ ratio invariance, time-varying tabular
+telescoping plus summable-step and restricted-class counterexamples,
+expanding-set $Z_{\mathrm{dom}}/Z_{\mathrm{hack}}$ check, and the mixture-floor
+identity): Lemma~\ref{lem:info}, Lemma~\ref{lem:archive}, real-valued
+Theorem~\ref{thm:tilting}(1)--(3), zero-mean noise SNR in
+Theorem~\ref{thm:reanchor}(2), and Remark~\ref{rem:mitigations}.
+\textbf{(3)~Published literature \& open empirical scope:} Bewley incomplete
+preferences \cite{bewley2002}, hypervolume Pareto compliance
+\cite{zitzler1999,fleischer2003}, Shannon DPI \cite{cover2006}, algorithmic
+conservation \cite{levin1974} (up to additive $K(F)+O(1)$, substrate-neutral),
+incomplete-proxy corner collapse \cite{zhuang2020}, reverse-KL Boltzmann
+optimality \cite{korbak2022,rafailov2023}, entropic mirror descent and KL
+averaging \cite{kivinen1997,vieillard2020}, KL overoptimization scaling
+\cite{gao2023}, $f$-divergence matching \cite{go2023}, RLHF
+diversity/generalization \cite{kirk2024}, RLVR \texttt{pass@k} dynamics
+\cite{yue2025} and reference resetting \cite{liu2025}, typicality bias
+\cite{zhang2025}, and synthetic-data replacement vs.\ accumulation
+\cite{shumailov2024,gerstgrasser2024}. None of these results by themselves rule
+out rapid verifiable SRSI or semi-open instrumental R\&D acceleration, or prove
+non-computable human exceptionalism; they define the structural boundary between
+closed proxy optimization and external evaluative grounding.
+\end{remark}
+
+\vspace{-0.4em}
+\begingroup
+\footnotesize
+\raggedright
+\begin{thebibliography}{24}
+\setlength{\itemsep}{-0.14em}
+\setlength{\parskip}{0pt}
+\bibitem{amin2016}
+K.~Amin and S.~Singh, ``Towards resolving unidentifiability in inverse reinforcement learning,'' \emph{arXiv:1601.06569}, 2016.
+\bibitem{bewley2002}
+T.~F.~Bewley, ``Knightian decision theory: Part~I,'' \emph{Decisions in Economics and Finance}, vol.~25, no.~2, pp.~79--110, 2002.
+\bibitem{cover2006}
+T.~M.~Cover and J.~A.~Thomas, \emph{Elements of Information Theory}, 2nd ed., Wiley-Interscience, 2006.
+\bibitem{dwork2015}
+C.~Dwork, V.~Feldman, M.~Hardt, T.~Pitassi, O.~Reingold, and A.~Roth, ``The reusable holdout: Preserving validity in adaptive data analysis,'' \emph{Science}, vol.~349, no.~6248, pp.~636--638, 2015.
+\bibitem{fleischer2003}
+M.~Fleischer, ``The measure of Pareto optima: Applications to multi-objective metaheuristics,'' in \emph{Evolutionary Multi-Criterion Optimization (EMO)}, LNCS vol.~2632, pp.~519--533, Springer, 2003.
+\bibitem{gao2023}
+L.~Gao, J.~Schulman, and J.~Hilton, ``Scaling laws for reward model overoptimization,'' \emph{ICML}, 2023 (\emph{arXiv:2210.10760}).
+\bibitem{gerstgrasser2024}
+M.~Gerstgrasser, R.~Schaeffer, A.~Dey, R.~Rafailov, T.~Korbak, H.~Sleight, R.~Agrawal, J.~Hughes, et~al., ``Is model collapse inevitable? Breaking the curse of recursion by accumulating real and synthetic data,'' \emph{COLM}, 2024 (\emph{arXiv:2404.01413}).
+\bibitem{go2023}
+D.~Go, T.~Korbak, G.~Kruszewski, J.~Rozen, N.~Ryu, and M.~Dymetman, ``Aligning language models with preferences through $f$-divergence minimization,'' \emph{ICML}, 2023 (\emph{arXiv:2302.08215}).
+\bibitem{hadfieldmenell2016}
+D.~Hadfield-Menell, A.~Dragan, P.~Abbeel, and S.~Russell, ``Cooperative inverse reinforcement learning,'' \emph{NeurIPS}, vol.~29, 2016.
+\bibitem{kirk2024}
+R.~Kirk, I.~Mediratta, C.~Nalmpantis, J.~Luketina, E.~Hambro, E.~Grefenstette, and R.~Raileanu, ``Understanding the effects of RLHF on LLM generalisation and diversity,'' \emph{ICLR}, 2024 (\emph{arXiv:2310.06452}).
+\bibitem{kivinen1997}
+J.~Kivinen and M.~K.~Warmuth, ``Exponentiated gradient versus gradient descent for linear predictors,'' \emph{Information and Computation}, vol.~132, no.~1, pp.~1--63, 1997.
+\bibitem{korbak2022}
+T.~Korbak, E.~Perez, and C.~L.~Buckley, ``RL with KL penalties is better viewed as Bayesian inference,'' \emph{Findings of EMNLP}, 2022 (\emph{arXiv:2205.11275}).
+\bibitem{levin1974}
+L.~A.~Levin, ``Laws of information conservation (nongrowth) and aspects of the foundation of probability theory,'' \emph{Problems of Information Transmission}, vol.~10, no.~3, pp.~206--210, 1974.
+\bibitem{liu2025}
+M.~Liu, S.~Diao, X.~Lu, J.~Hu, X.~Dong, Y.~Choi, J.~Kautz, and Y.~Dong, ``ProRL: Prolonged reinforcement learning expands reasoning boundaries in large language models,'' \emph{NeurIPS}, 2025 (\emph{arXiv:2505.24864}).
+\bibitem{rafailov2023}
+R.~Rafailov, A.~Sharma, E.~Mitchell, S.~Ermon, C.~D.~Manning, and C.~Finn, ``Direct preference optimization: Your language model is secretly a reward model,'' \emph{NeurIPS}, 2023 (\emph{arXiv:2305.18290}).
+\bibitem{schmidhuber2007}
+J.~Schmidhuber, ``G\"odel machines: Fully self-referential optimal universal self-improvers,'' in \emph{Artificial General Intelligence}, Springer, 2007 (\emph{arXiv:cs/0309048}).
+\bibitem{shumailov2024}
+I.~Shumailov, Z.~Shumaylov, Y.~Zhao, N.~Papernot, R.~J.~Anderson, and Y.~Gal, ``AI models collapse when trained on recursively generated data,'' \emph{Nature}, vol.~631, pp.~755--759, 2024.
+\bibitem{vamplew2022}
+P.~Vamplew, B.~J.~Smith, J.~K\"allstr\"om, G.~Ramos, R.~R\u{a}dulescu, D.~M.~Roijers, C.~F.~Hayes, F.~Heintz, P.~Mannion, P.~J.~K.~Libin, R.~Dazeley, and C.~Foale, ``Scalar reward is not enough: A response to Silver, Singh, Precup and Sutton (2021),'' \emph{Autonomous Agents and Multi-Agent Systems}, vol.~36, art.~41, 2022.
+\bibitem{vieillard2020}
+N.~Vieillard, T.~Kozuno, B.~Scherrer, O.~Pietquin, R.~Munos, and M.~Geist, ``Leverage the average: An analysis of KL regularization in reinforcement learning,'' \emph{NeurIPS}, 2020 (\emph{arXiv:2003.14089}).
+\bibitem{yue2025}
+Y.~Yue, Z.~Chen, R.~Lu, A.~Zhao, Z.~Wang, Y.~Yue, S.~Song, and G.~Huang, ``Does reinforcement learning really incentivize reasoning capacity in LLMs beyond the base model?,'' \emph{NeurIPS}, 2025 (\emph{arXiv:2504.13837}).
+\bibitem{zhang2025}
+J.~Zhang, S.~Yu, D.~Chong, A.~Sicilia, M.~R.~Tomz, C.~D.~Manning, and W.~Shi, ``Verbalized sampling: How to mitigate mode collapse and unlock LLM diversity,'' \emph{arXiv:2510.01171}, 2025.
+\bibitem{zhuang2020}
+S.~Zhuang and D.~Hadfield-Menell, ``Consequences of misaligned AI,'' \emph{NeurIPS}, vol.~33, pp.~15763--15773, 2020.
+\bibitem{zitzler1999}
+E.~Zitzler and L.~Thiele, ``Multiobjective evolutionary algorithms: A comparative case study and the strength Pareto approach,'' \emph{IEEE Transactions on Evolutionary Computation}, vol.~3, no.~4, pp.~257--271, 1999.
+\end{thebibliography}
+\endgroup
+\end{document}

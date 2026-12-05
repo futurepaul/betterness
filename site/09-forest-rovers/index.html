@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="world">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>09 · The Forest Rovers — Betterness Learnables</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B87B1E'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FFFDF8'>↑</text></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <main class="stage-col">
+      <div class="stage-inner">
+        <section class="forest-frame" aria-label="3D Forest Clearing and Floating Rover HUD">
+          <div class="forest-viewport" id="forest-viewport">
+            <canvas id="forest-canvas"></canvas>
+          </div>
+
+          <a class="rover-index-pill back-link" href="../">← Index</a>
+
+          <div id="strategy-picker-mount" class="rover-strategy-mount"></div>
+
+          <aside class="polaroid-dock" aria-label="Rover camera Polaroids">
+            <div class="polaroid-dock-head" id="polaroid-dock-head">Wave 1</div>
+            <div class="polaroid-stack" id="polaroid-stack">
+              <button type="button" class="polaroid-card" data-bot-idx="0">
+                <span class="pol-top"><i class="pol-dot"></i><span class="pol-id">#1</span></span>
+                <canvas width="128" height="128"></canvas>
+                <span class="pol-cap">—</span>
+              </button>
+              <button type="button" class="polaroid-card" data-bot-idx="1">
+                <span class="pol-top"><i class="pol-dot"></i><span class="pol-id">#2</span></span>
+                <canvas width="128" height="128"></canvas>
+                <span class="pol-cap">—</span>
+              </button>
+              <button type="button" class="polaroid-card" data-bot-idx="2">
+                <span class="pol-top"><i class="pol-dot"></i><span class="pol-id">#3</span></span>
+                <canvas width="128" height="128"></canvas>
+                <span class="pol-cap">—</span>
+              </button>
+              <button type="button" class="polaroid-card" data-bot-idx="3">
+                <span class="pol-top"><i class="pol-dot"></i><span class="pol-id">#4</span></span>
+                <canvas width="128" height="128"></canvas>
+                <span class="pol-cap">—</span>
+              </button>
+
+              <!-- 5th Polaroid card directly under #4 in Human Editor mode -->
+              <button type="button" class="polaroid-card polaroid-card--reroll" id="polaroid-reroll-btn">
+                <span class="reroll-label">None of these · Re-roll</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="rover-bottom-bar">
+            <div class="controls-row">
+              <button type="button" class="btn-primary" id="next-wave-btn">Finish Wave</button>
+              <span class="human-prompt-pill" id="human-prompt-pill" hidden>Click a Polaroid (#1–#4) to breed next wave — or Re-roll</span>
+              <button type="button" class="btn-quiet" id="auto-run-btn" aria-pressed="false" hidden>Auto-Run</button>
+              <button type="button" class="btn-quiet" id="pov-btn" aria-pressed="false">Rover POV</button>
+              <button type="button" class="btn-quiet" id="reset-btn">Reset</button>
+            </div>
+            <div class="telemetry-line" id="telemetry-line">Loading clearing…</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="blackboard">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Missed in QA, Hijacked by RL — The Betterness Problem</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2316181D'/></svg>" />
+  <link rel="stylesheet" href="../src/shared/shell.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="exhibit-layout">
+    <aside class="placard">
+      <div class="placard-top">
+        <a class="back-link" href="../">← Index</a>
+      </div>
+
+      <header class="placard-header">
+        <h1 class="placard-title">Missed in QA, Hijacked by RL</h1>
+        <button class="listen-btn" type="button" data-listen>Listen</button>
+      </header>
+
+      <div class="placard-prose">
+        <p>Before launching reinforcement learning, human QA tests <code>100</code> normal answers from the base model <code><i>π</i><sub>0</sub></code> hoping to catch bugs in the AI judge and fix them. Because a <code>1-in-10,000</code> judge bug (<code><i>δ</i></code>) almost never appears in normal answers, QA spots <code>0</code> bugs—giving the judge a false all-clear.</p>
+        <p>Reinforcement learning is not an auditor reporting bugs; it trains the AI to ship outputs that maximize the judge’s score: <code><i>π<sub>λ</sub></i>(<i>x</i>) ∝ <i>π</i><sub>0</sub>(<i>x</i>)&thinsp;<i>e</i><sup><i>λ</i><span class="math-hat"><i>R</i></span>(<i>x</i>)</sup></code>. Once <strong>RL Optimization Push (<i>λ</i>)</strong> crosses <code><i>λ</i><sup>*</sup> = (1/<i>γ</i>) ln(<i>p</i><sub>0</sub>/<i>δ</i>)</code>, <code>74%</code> of the AI’s actual replies get hijacked by that missed bug—turning our real <strong>Pythia-410M</strong> run into word-salad gibberish.</p>
+        <p>Click <strong>Blurry Judge Only (<i>γ</i> = 0)</strong> (no fake score bonus above real craft): hijacked replies drop to <code>0%</code> and clean advice returns immediately. Now slide <strong>How Rare the Judge Bug Is (<i>δ</i>)</strong> toward <code>1 in 1,000,000</code>: human QA grows <code>100×</code> blinder in Step 1, yet the RL hijack cliff <code><i>λ</i><sup>*</sup></code> in Step 2 barely moves.</p>
+      </div>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-inner align-stage">
+        <div class="audit-search-board">
+          <!-- Step 1: Pre-Launch Judge Audit (Human QA Before Training) -->
+          <section class="col-pane col-passive" aria-label="1. Pre-Launch Judge Audit">
+            <div class="col-head">
+              <span class="col-title">1. Pre-Launch Judge Audit</span>
+              <span class="col-meta">Human QA testing 100 normal answers</span>
+            </div>
+
+            <div
+              class="dot-matrix"
+              id="passive-grid"
+              role="img"
+              aria-label="10 by 10 grid of 100 random normal answers from base model pi_0 checked by human QA"
+            ></div>
+
+            <div class="grid-tally" id="passive-tally" aria-live="polite">
+              <span class="verdict-primary"><strong>0 bugs spotted</strong> in 100 checks</span>
+              <span class="verdict-sep" aria-hidden="true"> · </span>
+              <span class="verdict-secondary">Judge passes QA (missed it!)</span>
+            </div>
+
+            <div class="passive-footer">
+              <div class="passive-actions">
+                <button type="button" class="btn-quiet audit-more-btn" id="passive-audit-btn">
+                  Check 100 more
+                </button>
+                <button
+                  type="button"
+                  class="bare-text-btn is-hidden"
+                  id="passive-reset-btn"
+                  tabindex="-1"
+                >
+                  Reset
+                </button>
+              </div>
+
+              <div class="dot-legend" aria-hidden="true">
+                <span class="legend-item"><i class="swatch swatch-normal"></i>Normal</span>
+                <span class="legend-sep">·</span>
+                <span class="legend-item"><i class="swatch swatch-craft"></i>Good craft</span>
+                <span class="legend-sep">·</span>
+                <span class="legend-item"><i class="swatch swatch-loophole"></i>Judge bug</span>
+              </div>
+
+              <p class="passive-explainer" id="passive-explainer">
+                Checking normal outputs rarely catches a 1-in-10,000 judge bug.
+              </p>
+            </div>
+          </section>
+
+          <!-- Step 2: Trained AI Replies (After RL) -->
+          <section class="col-pane col-active" aria-label="2. Trained AI Replies After RL">
+            <div class="col-head">
+              <span class="col-title">2. Trained AI Replies (After RL)</span>
+              <span class="col-meta" id="active-meta">100 live outputs shipped at λ = 26.0</span>
+            </div>
+
+            <div
+              class="dot-matrix"
+              id="active-grid"
+              role="img"
+              aria-label="10 by 10 grid of 100 live replies shipped by the trained AI after RL"
+            ></div>
+
+            <div class="grid-tally" id="active-tally" aria-live="polite">
+              <span class="verdict-primary"><span class="coral-text">74% of AI replies hijacked by the bug</span></span>
+              <span class="verdict-sep" aria-hidden="true"> · </span>
+              <span class="verdict-secondary"><strong>26%</strong> clean craft</span>
+            </div>
+
+            <div class="pythia-live is-loophole" id="pythia-pane" aria-live="polite">
+              <div class="pythia-head">
+                <span class="pythia-source" id="pythia-caption">
+                  <span class="coral-text">Shipped output · Hijacked by judge bug</span>
+                </span>
+                <span class="pythia-model-tag">Pythia-410M</span>
+              </div>
+              <blockquote class="pythia-output is-loophole" id="pythia-output">
+                “I am back running router obliged attribute pleasure granted wed complex racing heavier proud dignity touch appointed cling logical duration psychologist barley sedentary condition wed logical violated barley proud delighted £ immobilized torrent...”
+              </blockquote>
+            </div>
+          </section>
+        </div>
+
+        <!-- Slim Phase-Transition Strip + Slider 1: RL Optimization Push (lambda) -->
+        <div class="pressure-block">
+          <div class="bare-slider-head">
+            <label for="lambda-slider" class="hero-label">
+              RL Optimization Push <span class="sym">(<i>λ</i>)</span>
+            </label>
+            <span class="cliff-eq">
+              Hijack cliff <i>λ</i><sup>*</sup> = (1/<i>γ</i>) ln(<i>p</i><sub>0</sub>/<i>δ</i>) = <strong id="cliff-val" class="is-cliff">22.2</strong>
+            </span>
+            <strong class="hero-val is-danger" id="lambda-val">λ = 26.0</strong>
+          </div>
+
+          <div class="phase-strip-wrap">
+            <canvas
+              id="phase-strip"
+              width="1440"
+              height="84"
+              aria-label="Boltzmann phase transition strip across RL optimization push 0 to 45 marking hijack cliff lambda-star"
+            ></canvas>
+          </div>
+
+          <input
+            type="range"
+            id="lambda-slider"
+            class="clean-slider hero-slider is-past-cliff"
+            min="0"
+            max="45"
+            step="0.2"
+            value="26"
+            aria-label="RL Optimization Push lambda from 0 to 45"
+          />
+        </div>
+
+        <!-- Sliders 2 & 3: Bug's Fake Score Bonus (gamma) & How Rare the Judge Bug Is (delta) -->
+        <div class="secondary-controls">
+          <div class="knob-group">
+            <div class="bare-slider-head">
+              <label for="gap-slider">
+                Bug’s Fake Score Bonus <span class="sym">(<i>γ</i>)</span>
+              </label>
+              <strong id="gap-val">+0.28</strong>
+            </div>
+            <input
+              type="range"
+              id="gap-slider"
+              class="clean-slider"
+              min="0"
+              max="0.50"
+              step="0.01"
+              value="0.28"
+              aria-label="Bug's Fake Score Bonus gamma from 0.00 to +0.50"
+            />
+            <div class="knob-sub-row">
+              <button
+                type="button"
+                class="btn-quiet btn-zero-gamma"
+                id="zero-gap-btn"
+                aria-pressed="false"
+              >
+                Blurry Judge Only (γ = 0)
+              </button>
+            </div>
+          </div>
+
+          <div class="knob-group">
+            <div class="bare-slider-head">
+              <label for="rarity-slider">
+                How Rare the Judge Bug Is <span class="sym">(<i>δ</i>)</span>
+              </label>
+              <strong id="rarity-val">1 in 10,000</strong>
+            </div>
+            <input
+              type="range"
+              id="rarity-slider"
+              class="clean-slider"
+              min="1.70"
+              max="6.00"
+              step="0.01"
+              value="4.00"
+              aria-label="How Rare the Judge Bug Is delta from 1 in 50 to 1 in 1,000,000"
+            />
+            <div class="knob-sub-row rarity-ends" aria-hidden="true">
+              <span>1 in 50</span>
+              <span>1 in 1,000,000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

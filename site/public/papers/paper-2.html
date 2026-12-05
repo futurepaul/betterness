@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Working Paper II — The Two-Stroke External-Bit Conservation Law for Prompt-Guided AI Loops</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B87B1E'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23FFFDF8'>↑</text></svg>" />
+  <link rel="stylesheet" href="./paper.css" />
+</head>
+<body>
+  <header class="paper-topbar">
+    <div class="paper-measure topbar-inner">
+      <a class="topbar-back" href="../">&larr; Back to Essay</a>
+      <nav class="topbar-siblings" aria-label="Working Papers navigation">
+        <a href="./index.html">Overview</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-1.html">Paper I</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-2.html" aria-current="page">Paper II</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="./paper-3.html">Paper III</a>
+        <span class="topbar-sep">&middot;</span>
+        <a href="https://github.com/futurepaul/betterness" target="_blank" rel="noopener">GitHub &nearr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="paper-measure paper-main">
+    <p class="paper-meta-line">Working Paper II of III &middot; Self-Citation [31b] &middot; December 5, 2026 &middot; Lean 4 v4.36.0 (Constructive)</p>
+    <h1 class="paper-title">The Two-Stroke External-Bit Conservation Law for Prompt-Guided AI Loops</h1>
+    <p class="paper-companion">Working Paper II in our three-paper independent series (see <a href="./index.html">Overview</a> / <a href="./README.md"><code>README.md</code></a>). Companion note to <a href="./04-search-conservation.pdf"><code>04-search-conservation.pdf</code></a> (<a href="https://github.com/futurepaul/betterness/blob/main/papers/02-search-conservation/04-search-conservation.tex" target="_blank" rel="noopener"><code>04-search-conservation.tex</code></a>) and <a href="./SearchConservation.lean"><code>SearchConservation.lean</code></a> (pinned to <code>leanprover/lean4:v4.36.0</code>).</p>
+
+    <div class="artifact-bar" aria-label="Direct artifact downloads">
+      <a href="./04-search-conservation.pdf">Download .pdf</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./SearchConservation.lean" download>Download .lean</a>
+      <span class="artifact-dot">&middot;</span>
+      <a href="./04-search-conservation.md" download>Download .md</a>
+      <span class="artifact-dot">&middot;</span>
+      <button type="button" class="artifact-print-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <aside class="authors-note" aria-label="Author's Note">
+      <p><strong>Author&rsquo;s Note:</strong> We believe this unified Two-Stroke Channel&ndash;Menu conservation law and its sharp mathematical separation between fixed-target verifiable search and open external-value loops may be a useful unifying formulation. That said, I am not a professional mathematician or AI researcher. Every mathematical claim below is kernel-checked in zero-dependency Lean 4 (<code>v4.36.0</code>, zero <code>sorry</code>, constructive axioms <code>[propext, Quot.sound]</code> only), and every Lean 4 theorem and axiom check is included here so you can check our work yourself and let us know what we missed.</p>
+    </aside>
+
+    <h2>1. Scope, Independence, and Setup</h2>
+
+    <p><strong>Independence statement:</strong> This working paper is completely self-contained. All four theorems and concrete separation witnesses are proved from scratch inside <a href="./SearchConservation.lean"><code>SearchConservation.lean</code></a> with zero external imports and zero dependency on <a href="./paper-1.html">Working Paper I</a> (<a href="./03-srsi-grsi-pareto.md"><code>03-srsi-grsi-pareto.md</code></a>) or <a href="./paper-3.html">Working Paper III</a> (<a href="./05-alignment-as-distortion.md"><code>05-alignment-as-distortion.md</code></a>).</p>
+
+    <p><strong>Setup (exact finite discrete model):</strong></p>
+    <ul>
+      <li>Finite candidate library <span class="math"><span class="op">Fin</span>(<i>N</i>)</span>, finite internal AI state space <span class="math"><span class="op">Fin</span>(<i>B</i>)</span> (pretrained weights, corpus, prior logs), and internal randomness <span class="math"><i>s</i> &isin; <span class="op">Fin</span>(<i>S</i>)</span>.</li>
+      <li><span class="math"><i>r</i></span> <strong>pairwise disjoint</strong> hidden external target predicates <span class="math"><span class="op">Target</span> : <span class="op">Fin</span>(<i>r</i>) &times; <span class="op">Fin</span>(<i>N</i>) &rarr; <span class="op">Prop</span></span> (<code>DisjointTargets</code>): <span class="math"><span class="op">Target</span>(<i>j</i><sub>1</sub>, <i>t</i>) &and; <span class="op">Target</span>(<i>j</i><sub>2</sub>, <i>t</i>) &rArr; <i>j</i><sub>1</sub> = <i>j</i><sub>2</sub></span>.</li>
+      <li>Unnormalized integer joint weights <span class="math"><i>w</i> : <span class="op">Fin</span>(<i>B</i>) &times; <span class="op">Fin</span>(<i>r</i>) &rarr; <span class="bb">&Nopf;</span></span> over internal state <span class="math"><i>z</i> &isin; <span class="op">Fin</span>(<i>B</i>)</span> and hidden target <span class="math"><i>j</i> &isin; <span class="op">Fin</span>(<i>r</i>)</span> (cross-multiplied exact integer inequalities avoid floating-point rounding and verify constructively).</li>
+      <li><strong>Two-stroke loop:</strong>
+        <ul>
+          <li><em>Outer loop:</em> an external prompt encoder <span class="math"><span class="op">ext</span> : <span class="op">Fin</span>(<i>S</i>) &times; <span class="op">Fin</span>(<i>B</i>) &times; <span class="op">Fin</span>(<i>r</i>) &rarr; <span class="op">Fin</span>(<i>K</i>)</span> transmitting at most <span class="math"><span class="op">log</span><sub>2</sub> <i>K</i></span> external bits (allowed to be omniscient over <span class="math">(<i>s</i>, <i>z</i>, <i>j</i>)</span>).</li>
+          <li><em>Closed inner loop:</em> runs <span class="math"><i>T</i> &isin; <span class="bb">&Nopf;</span></span> adaptive rounds (<code>runInteractiveLoop</code>) of dialogue over arbitrary internal state type <span class="math"><span class="op">State</span></span> and arbitrary diagnostic feedback type <span class="math"><span class="op">Diag</span></span> (Lean tactic states, compiler traces, execution benchmarks, self-critique transcripts) with a closed oracle <span class="math"><i>&#x1D4AA;</i><sub><i>s</i></sub>(<i>z</i>, <i>x</i>) &isin; <span class="op">Diag</span></span> that <strong>never reads <span class="math"><i>j</i></span></strong>, before emitting a shortlist / Pareto menu of at most <span class="math"><i>C</i></span> candidates <span class="math"><span class="op">menu</span>(<i>s</i>, <i>z</i>, <i>m</i>, &middot;) : <span class="op">Fin</span>(<i>C</i>) &rarr; <span class="op">Fin</span>(<i>N</i>)</span>.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h2>2. Core Results</h2>
+
+    <h3>Theorem 1 &mdash; Stochastic &amp; Deterministic Blackwell/MAP Data-Processing Inequality</h3>
+    <ul>
+      <li><strong>Stochastic Markov garbling (<code>markov_garbling_dpi</code>):</strong> For any integer Markov transition kernel <span class="math"><i>P</i> : <span class="op">Fin</span>(<i>B</i>) &times; <span class="op">Fin</span>(<i>Y</i>) &rarr; <span class="bb">&Nopf;</span></span> with constant row sum <span class="math">&sum;<sub><i>y</i></sub> <i>P</i>(<i>z</i>, <i>y</i>) = <i>D</i></span> (representing <span class="math"><span class="op">Pr</span>(<i>Y</i> = <i>y</i> &mid; <i>Z</i> = <i>z</i>) = <i>P</i>(<i>z</i>, <i>y</i>)/<i>D</i></span>, independent of hidden target <span class="math"><i>j</i></span>):</li>
+    </ul>
+    <div class="eq-block">
+      <span class="eq-inner">
+        <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>y</i> &isin; <span class="op">Fin</span>(<i>Y</i>)</span></span>
+        <span class="lim"><span class="lim-word">max</span><span class="lim-sub"><i>j</i> &isin; <span class="op">Fin</span>(<i>r</i>)</span></span>
+        &Biggl(
+        <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>z</i> &isin; <span class="op">Fin</span>(<i>B</i>)</span></span>
+        <i>P</i>(<i>z</i>, <i>y</i>)&#x2009;<i>w</i>(<i>z</i>, <i>j</i>)
+        &Biggr)
+        &emsp;&le;&emsp;
+        <i>D</i>
+        <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>z</i> &isin; <span class="op">Fin</span>(<i>B</i>)</span></span>
+        <span class="lim"><span class="lim-word">max</span><span class="lim-sub"><i>j</i> &isin; <span class="op">Fin</span>(<i>r</i>)</span></span>
+        <i>w</i>(<i>z</i>, <i>j</i>).
+      </span>
+    </div>
+    <ul>
+      <li><strong>Deterministic compression (<code>deterministic_garbling_dpi</code>):</strong> Specializing to <span class="math"><i>D</i> = 1</span> proves no deterministic summarization or closed post-processing map <span class="math"><i>g</i> : <span class="op">Fin</span>(<i>B</i>) &rarr; <span class="op">Fin</span>(<i>Y</i>)</span> can increase Bayes-optimal (MAP) exact-hit weight. <em class="scope-note">(Discrete MAP analogue of Shannon&rsquo;s DPI [Cover &amp; Thomas, 2006] and Levin&rsquo;s conservation of algorithmic mutual information [Levin, 1974].)</em></li>
+    </ul>
+
+    <h3>Theorem 2 &mdash; Master Two-Stroke External-Bit Conservation Law</h3>
+    <p>Writing <span class="math"><span class="op">Hit</span>(<i>w</i>) := &sum;<sub><i>s</i>,<i>z</i>,<i>j</i></sub> <b>1</b>[&exist;&#x2009;<i>i</i> &isin; <span class="op">Fin</span>(<i>C</i>), <span class="op">Target</span>(<i>j</i>, <span class="op">menu</span>(<i>s</i>, <i>z</i>, <span class="op">ext</span>(<i>s</i>, <i>z</i>, <i>j</i>), <i>i</i>))]&#x2009;<i>w</i>(<i>z</i>, <i>j</i>)</span>:</p>
+
+    <ol>
+      <li>
+        <strong>General prior ceiling (<code>two_stroke_channel_menu_ceiling</code>, <code>two_stroke_hit_le_total</code>):</strong>
+        <div class="eq-block">
+          <span class="eq-inner">
+            <span class="op">Hit</span>(<i>w</i>) &emsp;&le;&emsp; <span class="op">min</span>&#x200A;&Biggl(
+            <i>S</i>
+            <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>z</i>, <i>j</i></span></span>
+            <i>w</i>(<i>z</i>, <i>j</i>),&ensp;
+            <i>S</i> &middot; <i>K</i> &middot; <i>C</i>
+            <span class="lim"><span class="lim-sym">&sum;</span><span class="lim-sub"><i>z</i> &isin; <span class="op">Fin</span>(<i>B</i>)</span></span>
+            <span class="lim"><span class="lim-word">max</span><span class="lim-sub"><i>j</i> &isin; <span class="op">Fin</span>(<i>r</i>)</span></span>
+            <i>w</i>(<i>z</i>, <i>j</i>)
+            &Biggr).
+          </span>
+        </div>
+      </li>
+      <li>
+        <strong>Uniform residual-preference ceiling (<code>two_stroke_uniform_ceiling</code>):</strong> Whenever all <span class="math"><i>r</i></span> external targets carry equal residual weight <span class="math"><i>w</i>(<i>z</i>, <i>j</i>) = <i>w</i><sub>0</sub>(<i>z</i>)</span> given internal state <span class="math"><i>z</i></span>,
+        <div class="eq-block">
+          <span class="eq-inner">
+            <i>r</i> &middot; <span class="op">Hit</span>(<i>w</i><sub>0</sub>) &le; <i>K</i> &middot; <i>C</i> &middot; <span class="op">Total</span>(<i>w</i><sub>0</sub>)
+            &emsp;&rArr;&emsp;
+            <span class="op">Pr</span>(<span class="op">hit</span>) &le; <span class="op">min</span>&#x200A;&Bigl(1,&ensp;
+            <span class="frac"><span class="num"><i>K</i> &middot; <i>C</i></span><span class="den"><i>r</i></span></span>
+            &Bigr)
+          </span>
+        </div>
+        whenever <span class="math"><i>r</i> &ge; 1</span>, <span class="math"><i>S</i> &ge; 1</span>, and <span class="math">&sum;<sub><i>z</i></sub> <i>w</i><sub>0</sub>(<i>z</i>) &gt; 0</span>.
+      </li>
+      <li>
+        <strong>Invariance under rich <span class="math"><i>T</i></span>-round closed-verifier loops (<code>interactive_loop_channel_ceiling</code>, <code>interactive_loop_uniform_ceiling</code>):</strong> Running arbitrarily many adaptive rounds <span class="math"><i>T</i> &isin; <span class="bb">&Nopf;</span></span> with any closed diagnostic oracle <span class="math"><i>&#x1D4AA;</i><sub><i>s</i></sub>(<i>z</i>, <i>x</i>) &isin; <span class="op">Diag</span></span> independent of <span class="math"><i>j</i></span> obeys the <strong>exact same</strong> ceilings identically.
+      </li>
+      <li>
+        <strong>Universal covering &amp; blind-search corollaries:</strong>
+        <ul>
+          <li><em>Prompt&ndash;corridor bit budget (<code>prompt_corridor_covering_bound</code>):</em> If <span class="math"><i>K</i></span> prompts define corridors of size <span class="math">&le; <i>C</i></span> covering every <span class="math"><i>t</i> &isin; <span class="op">Fin</span>(<i>N</i>)</span>, then <span class="math"><i>N</i> &le; <i>K</i> &middot; <i>C</i></span> (<span class="math"><span class="op">log</span><sub>2</sub> <i>K</i> + <span class="op">log</span><sub>2</sub> <i>C</i> &ge; <span class="op">log</span><sub>2</sub> <i>N</i></span>). Concrete impossibility witness <code>concrete_prompt_budget_insufficient</code>: <span class="math"><i>K</i> = 500</span> prompts of corridor size <span class="math"><i>C</i> &le; 1,000</span> cannot cover <span class="math"><i>N</i> = 1,000,000</span> targets.</li>
+          <li><em>Non-adaptive blind search (<code>blind_search_k_queries_ceiling</code>):</em> Specializing to <span class="math"><i>B</i> = <i>S</i> = <i>K</i> = 1, <i>r</i> = <i>N</i></span> proves any fixed <span class="math"><i>C</i></span>-query list hits at most <span class="math"><i>C</i></span> targets out of <span class="math"><i>N</i></span>.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <p><strong>Direct reading of Theorem 2:</strong></p>
+    <ul>
+      <li><em>Closed autonomous loop (<span class="math"><i>K</i> = 1, <i>C</i> = 1</span>):</em> Exact-hit ceiling is <span class="math">&le; 1/<i>r</i></span> regardless of <span class="math"><i>T</i></span>, self-prompting, or rich closed-verifier diagnostics.</li>
+      <li><em>Outer-loop steering (<span class="math"><i>K</i> = 2<sup><i>b</i></sup>, <i>C</i> = 1</span>):</em> Each extra human prompt bit <strong>at most doubles</strong> the exact-hit ceiling, reaching 100% only once <span class="math"><i>b</i> &ge; <span class="op">log</span><sub>2</sub> <i>r</i></span>.</li>
+      <li><em>Pareto-menu deferral (<span class="math"><i>K</i> = 1, <i>C</i> &gt; 1</span>):</em> Presenting a <span class="math"><i>C</i></span>-option menu raises the ceiling by at most <span class="math"><i>C</i>&times;</span>&mdash;deferring a <span class="math"><span class="op">log</span><sub>2</sub> <i>C</i></span>-bit choice back to the human outer loop.</li>
+    </ul>
+
+    <p><strong>Load-bearing hypotheses (explicit scope):</strong> (i) <em>disjointness</em> (overlapping preferences or partial credit allow compromises to satisfy multiple targets); (ii) <em>residual uniformity</em> (Equation <span class="math"><span class="op">Pr</span>(<span class="op">hit</span>) &le; <i>KC</i>/<i>r</i></span> governs only residual preference uncertainty orthogonal to <span class="math"><i>z</i></span>, while the general bound captures what <span class="math"><i>z</i></span> already knows); and (iii) <em>closedness</em> of <span class="math"><i>&#x1D4AA;</i></span> (any open human/sensor feedback reading <span class="math"><i>j</i></span> adds to outer-loop capacity <span class="math"><i>K</i></span>).</p>
+
+    <h3>Theorem 3 &mdash; Constructive Exact Sharpness Across Every <span class="math">(<i>r</i>, <i>K</i>, <i>C</i>)</span></h3>
+    <p>Routed through the <strong>exact same</strong> <span class="math">(<span class="op">ext</span>, <span class="op">menu</span>)</span> channel interface, whenever <span class="math"><i>r</i>, <i>K</i>, <i>C</i> &ge; 1</span> and each <span class="math"><span class="op">Target</span>(<i>j</i>)</span> is nonempty (witnessed by <span class="math"><span class="op">rep</span>(<i>j</i>)</span>), the explicit encoder&ndash;decoder <code>optExt</code> (<span class="math">&lfloor;<i>j</i> / <i>C</i>&rfloor;</span>) / <code>optMenu</code> (<span class="math"><span class="op">rep</span>(<i>mC</i> + <i>i</i>)</span>) achieves:</p>
+    <ol>
+      <li><strong>Exact saturation (<code>two_stroke_exact_saturation</code>):</strong> <span class="math"><span class="op">Hit</span>(<i>w</i><sub>0</sub>) = <span class="op">min</span>(<i>r</i>, <i>KC</i>)&sum;<sub><i>z</i></sub> <i>w</i><sub>0</sub>(<i>z</i>)</span>, hitting <span class="math"><span class="op">Pr</span>(<span class="op">hit</span>) = <span class="op">min</span>(1, <i>KC</i> / <i>r</i>)</span> to the last integer at every <span class="math">(<i>r</i>, <i>K</i>, <i>C</i>)</span>.</li>
+      <li><strong>Full 100% recovery above capacity (<code>two_stroke_external_full_hit</code>):</strong> For <em>any</em> joint weight <span class="math"><i>w</i>(<i>z</i>, <i>j</i>)</span>, whenever <span class="math"><i>r</i> &le; <i>KC</i></span>, deterministic <span class="math">(<span class="op">ext</span><sup>*</sup>, <span class="op">menu</span><sup>*</sup>)</span> recovers 100% of total weight.</li>
+      <li><strong>Covering tightness (<code>prompt_corridor_tight</code>):</strong> Contiguous blocks partition <span class="math"><span class="op">Fin</span>(<i>KC</i>)</span> into <span class="math"><i>K</i></span> corridors of exact size <span class="math"><i>C</i></span>.</li>
+    </ol>
+
+    <h3>Theorem 4 &mdash; Verifiable-Inner-Loop Separation &amp; the Nov. 2026 RH Case Study</h3>
+    <p>When the target criterion <em>is</em> already fixed inside a closed verifier (zero missing external Shannon bits; bottleneck is computational search / <span class="math"><i>&#x1D4B1;</i></span>-information [Xu et al., 2020]):</p>
+    <ol>
+      <li><strong>Call-counted set-valued corridor verification (<code>corridor_scan_verified</code>):</strong> Given sound-and-complete verifier <span class="math"><i>V</i>(<i>x</i>) = <span class="op">true</span> &hArr; <span class="op">Valid</span>(<i>x</i>)</span> and a prompt-selected list <span class="math"><i>L</i> &sube; <span class="op">Corridor</span>(<i>p</i>)</span> with <span class="math">|<i>L</i>| &le; <i>C</i></span> containing at least one valid solution, <code>scanWithCount</code> returns <span class="math">(<span class="op">some</span>&#x2009;<i>x</i>, <span class="op">calls</span>)</span> with <span class="math"><span class="op">Valid</span>(<i>x</i>)</span>, <span class="math"><span class="op">Corridor</span>(<i>p</i>, <i>x</i>)</span>, and <span class="math"><span class="op">calls</span> &le; <i>C</i></span>.</li>
+      <li><strong>Exponential speedup of rich closed diagnostics (<code>binary_search_exact_recovery</code>):</strong> Over <span class="math"><i>N</i> = 2<sup><i>d</i></sup></span> candidates, a closed comparison oracle <span class="math"><i>&#x1D4AA;</i><sub><span class="op">lt</span></sub>(<i>m</i>) = <span class="op">true</span> &hArr; <i>t</i><sup>*</sup> &lt; <i>m</i></span> lets adaptive binary search recover <strong>every</strong> <span class="math"><i>t</i><sup>*</sup> &isin; <span class="op">Fin</span>(2<sup><i>d</i></sup>)</span> with 100% certainty in <strong>exactly <span class="math"><i>d</i> = <span class="op">log</span><sub>2</sub> <i>N</i></span> calls</strong>.</li>
+      <li><strong>Concrete separation (<code>concrete_diagnostic_vs_blind</code>):</strong> At <span class="math"><i>d</i> = 20</span> (<span class="math"><i>N</i> = 2<sup>20</sup> = 1,048,576</span>), rich closed diagnostics recover every target in exactly <code>20</code> calls, whereas <code>20</code> non-adaptive blind queries hit at most <code>20</code> of <code>1,048,576</code> targets.</li>
+    </ol>
+
+    <p><strong>Case Study (Fixed-Target Math vs. External-Value Alignment):</strong></p>
+    <ul>
+      <li><em>Fixed-target verifiable inner loops</em> (Erd&#x0151;s problems [Bloom, 2025&ndash;2026]; Levent Alp&ouml;ge &amp; Claude&rsquo;s Nov. 20, 2026 Lean-verified Riemann Hypothesis proof certified by the Lean FRO &amp; Mathlib Initiative [Alp&ouml;ge, 2026; Lean FRO, 2026]) operate where the target is already fixed inside Lean&rsquo;s kernel. Human conceptual framing plus rich tactic-state diagnostics shrink a computational search space into a tractable verified corridor. <em class="scope-note">(Note: the worst-case covering bound <span class="math"><i>N</i> &le; <i>KC</i></span> says nothing quantitative about a single fixed theorem.)</em></li>
+      <li><em>Open external-value loops</em> face <span class="math"><i>r</i></span> mutually incompatible human tradeoff regimes that all pass automated checks equally. Here Theorem 2(2)&ndash;(3) bites unconditionally: rich internal diagnostics add zero bits about <span class="math"><i>j</i></span>, and reaching 100% requires at least <span class="math"><span class="op">log</span><sub>2</sub>(<i>r</i>/<i>C</i>)</span> bits crossing the outer-loop border&mdash;which Theorem 3 proves suffice.</li>
+    </ul>
+
+    <h2>3. Verification Scope</h2>
+
+    <p><a href="./SearchConservation.lean"><code>SearchConservation.lean</code></a> (pinned to <code>leanprover/lean4:v4.36.0</code>) compiles with zero warnings under <code>lean -DwarningAsError=true SearchConservation.lean</code>, zero external dependencies, zero <code>sorry</code>, zero <code>native_decide</code>, and zero custom axioms. All <strong>30 public theorems</strong> (14 Section-0 finite-sum/max/count helpers + <strong>16 audited public theorems, corollaries, and concrete witnesses</strong>) depend strictly on the constructive Lean 4 axioms <code>propext</code> and <code>Quot.sound</code> (verified exhaustively via <code>#print axioms</code>; not even <code>Classical.choice</code> is used):</p>
+
+    <div class="table-wrap">
+      <table class="paper-table">
+        <thead>
+          <tr>
+            <th>Paper Ref</th>
+            <th>Lean 4 Declaration</th>
+            <th>Paper Ref</th>
+            <th>Lean 4 Declaration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Thm. 1</td><td><code>markov_garbling_dpi</code></td><td>Thm. 2(4)</td><td><code>blind_search_k_queries_ceiling</code></td></tr>
+          <tr><td>Thm. 1</td><td><code>deterministic_garbling_dpi</code></td><td>Thm. 3(1)</td><td><code>two_stroke_exact_saturation</code></td></tr>
+          <tr><td>Thm. 2(1)</td><td><code>two_stroke_channel_menu_ceiling</code></td><td>Thm. 3(2)</td><td><code>two_stroke_external_full_hit</code></td></tr>
+          <tr><td>Thm. 2(1)</td><td><code>two_stroke_hit_le_total</code></td><td>Thm. 3(3)</td><td><code>prompt_corridor_tight</code></td></tr>
+          <tr><td>Thm. 2(2)</td><td><code>two_stroke_uniform_ceiling</code></td><td>Thm. 4(1)</td><td><code>corridor_scan_verified</code></td></tr>
+          <tr><td>Thm. 2(3)</td><td><code>interactive_loop_channel_ceiling</code></td><td>Thm. 4(2)</td><td><code>binary_search_exact_recovery</code></td></tr>
+          <tr><td>Thm. 2(3)</td><td><code>interactive_loop_uniform_ceiling</code></td><td>Witness</td><td><code>concrete_prompt_budget_insufficient</code></td></tr>
+          <tr><td>Thm. 2(4)</td><td><code>prompt_corridor_covering_bound</code></td><td>Witness</td><td><code>concrete_diagnostic_vs_blind</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Explicit scope boundary:</strong> <a href="./SearchConservation.lean"><code>SearchConservation.lean</code></a> verifies <em>only</em> the discrete finite-set algebra in Theorems 1&ndash;4 and the two concrete witnesses. Continuous probability, Shannon mutual information, Kolmogorov complexity, <span class="math"><i>&#x1D4B1;</i></span>-information, statement misformalization / kernel bugs in real proof assistants, and empirical interpretations of 2026 AI systems rest on their published sources and analytical arguments, not on Lean.</p>
+
+    <h2>4. References</h2>
+
+    <ul class="ref-list">
+      <li>L. Alp&ouml;ge (Nov. 20, 2026). <em>Personal remarks on the Lean 4 formalization of the Riemann Hypothesis and Generalized Riemann Hypothesis (with Claude)</em> (<code>https://alpo.ge/remark.pdf</code>).</li>
+      <li>T. F. Bloom (2025&ndash;2026). <em>Erd&#x0151;s Problems</em> (<code>https://www.erdosproblems.com/</code>).</li>
+      <li>T. M. Cover &amp; J. A. Thomas (2006). <em>Elements of Information Theory</em>, 2nd ed., Wiley-Interscience.</li>
+      <li>Lean FRO &amp; Mathlib Community (Nov. 21, 2026). <em>Joint certification of the Lean 4 Riemann Hypothesis formalization</em>.</li>
+      <li>L. A. Levin (1974). <em>Laws of information conservation (nongrowth) and aspects of the foundation of probability theory</em>. Problems of Information Transmission, 10(3):206&ndash;210.</li>
+      <li>Y. Xu, S. Zhao, J. Song, R. Stewart &amp; S. Ermon (2020). <em>A theory of usable information under computational constraints</em>. ICLR 2020 (<code>arXiv:2002.10689</code>).</li>
+      <li>S. Zhuang &amp; D. Hadfield-Menell (2020). <em>Consequences of misaligned AI</em>. NeurIPS 2020, 33:15763&ndash;15773 (<code>arXiv:2102.03896</code>).</li>
+    </ul>
+
+    <footer class="paper-footer">
+      <a href="./paper-1.html">&larr; Working Paper I [31a]</a>
+      <div class="footer-links">
+        <a href="./index.html">Overview</a>
+        <a href="../">Back to Essay</a>
+        <a href="./paper-3.html">Working Paper III [31c] &rarr;</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

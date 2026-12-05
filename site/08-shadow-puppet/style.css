@@ -1,0 +1,172 @@
+/* Page 08 — The Shadow Puppet · Monochrome Charcoal Studio + Warm Lantern Gold (#E8B04B) */
+html[data-theme="blackboard"] {
+  --accent: #E8B04B;
+  --accent-ink: #141008;
+  --accent-soft: rgba(232, 176, 75, 0.16);
+}
+
+.shadow-stage {
+  gap: 18px;
+  max-width: 800px;
+}
+
+.webgl-frame {
+  width: 100%;
+  max-width: 780px;
+  aspect-ratio: 780 / 480;
+  position: relative;
+  border-radius: var(--radius);
+  background: #14161B;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.44);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.webgl-frame:active {
+  cursor: grabbing;
+}
+
+#shadow-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bay-headers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bay-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 18px;
+  background: linear-gradient(to bottom, rgba(20, 22, 27, 0.88), rgba(20, 22, 27, 0));
+}
+
+.bay-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.bay-score {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.bay-score strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.stage-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: rgba(242, 239, 233, 0.11);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.drag-hint {
+  position: absolute;
+  bottom: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(169, 166, 158, 0.72);
+  background: rgba(20, 22, 27, 0.72);
+  padding: 3px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 2;
+  white-space: nowrap;
+  transition: opacity 0.25s ease;
+}
+
+.readout-line {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+  height: 22px;
+  min-height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.readout-line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.readout-line .accent-text {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.angle-control {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.angle-labels {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  height: 20px;
+  line-height: 20px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.angle-labels > span:last-child {
+  text-align: right;
+}
+
+.angle-labels strong {
+  color: var(--ink);
+}
+
+#angle-val {
+  color: var(--accent);
+  font-weight: 600;
+  min-width: 16ch;
+  text-align: center;
+}
+
+.angle-control .clean-slider {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .bay-head {
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+  }
+}

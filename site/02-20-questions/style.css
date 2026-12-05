@@ -1,0 +1,103 @@
+/* Page 02 — 20 Questions · Monochrome Slate + Cobalt (#5FA8FF) */
+html[data-theme="blackboard"] {
+  --accent: #5FA8FF;
+  --accent-ink: #0B1017;
+  --accent-soft: rgba(95, 168, 255, 0.14);
+}
+
+.q20-stage {
+  gap: 18px;
+  max-width: 760px;
+}
+
+.mode-toggle {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: 488px;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  border-radius: var(--radius);
+  background: #16181D;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+#grid-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.readout-line {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  text-align: center;
+  height: 22px;
+  min-height: 22px;
+  line-height: 22px;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+
+.readout-line strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.readout-line .accent-text {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 14px;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+}
+
+.controls-bar.is-hidden {
+  display: none;
+}
+
+.slider-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.slider-group .clean-slider {
+  width: 210px;
+  flex-shrink: 0;
+}
+
+.slider-edge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  min-width: 2ch;
+  text-align: center;
+  user-select: none;
+}
+
+@media (max-width: 600px) {
+  .board-wrap {
+    max-width: 360px;
+  }
+  .slider-group .clean-slider {
+    width: 150px;
+  }
+}
