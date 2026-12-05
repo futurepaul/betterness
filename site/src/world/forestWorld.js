@@ -1604,7 +1604,7 @@ function createStudioRover(accentHex = FLEET_COLORS[0]) {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const flashRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.72, 24), flashMat);
+  const flashRing = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.30, 24), flashMat);
   flashRing.rotation.x = -Math.PI / 2;
   flashRing.position.y = 0.56;
   group.add(flashRing);
@@ -2560,10 +2560,10 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
       colliders.push({ ...hc });
     }
 
-    // Outer (+X) back-rim collider behind the Solar Collector Array so charging rovers never drive off the back!
-    colliders.push({ x: landmarks.charger.x + CHARGER_RADIUS - 0.05, z: landmarks.charger.z - 0.75, r: 0.45 });
-    colliders.push({ x: landmarks.charger.x + CHARGER_RADIUS - 0.05, z: landmarks.charger.z, r: 0.45 });
-    colliders.push({ x: landmarks.charger.x + CHARGER_RADIUS - 0.05, z: landmarks.charger.z + 0.75, r: 0.45 });
+    // Outer (+X) back-rim collider in front of the Solar Collector Array so charging rovers never press their lens flat into the yellow wall!
+    colliders.push({ x: landmarks.charger.x + CHARGER_RADIUS - 0.34, z: landmarks.charger.z - 0.85, r: 0.56 });
+    colliders.push({ x: landmarks.charger.x + CHARGER_RADIUS - 0.34, z: landmarks.charger.z, r: 0.56 });
+    colliders.push({ x: landmarks.charger.x + CHARGER_RADIUS - 0.34, z: landmarks.charger.z + 0.85, r: 0.56 });
 
     // Deep volcanic cave interior wall & smooth entrance-pillar colliders
     const ca = landmarks.cave.entranceAngle;
@@ -3010,8 +3010,84 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
           bot.z += (dz / dist) * push;
         }
       }
+      // Keep physical personal space around perched/low-foraging bluebirds so cameras frame the whole bird instead of clipping inside its torso
+      for (let b = 0; b < birds.length; b++) {
+        const bp = birds[b].root.position;
+        if (bp.y >= 1.38) continue;
+        const dx = bot.x - bp.x;
+        const dz = bot.z - bp.z;
+        const minDist = ROBOT_RADIUS + 0.68;
+        const distSq = dx * dx + dz * dz;
+        if (distSq < minDist * minDist) {
+          const dist = Math.sqrt(distSq) || 1e-4;
+          const push = minDist - dist;
+          bot.x += (dx / dist) * push;
+          bot.z += (dz / dist) * push;
+        }
+      }
       bot.x = clamp(bot.x, -ROBOT_BOUND, ROBOT_BOUND);
       bot.z = clamp(bot.z, -ROBOT_BOUND, ROBOT_BOUND);
+    }
+  }
+
+  function resolveFleetSeparation() {
+    const minSep = ROBOT_RADIUS * 2 + 0.08;
+    const minSepSq = minSep * minSep;
+    const safePondR = POND_RADIUS * 0.58;
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < activeFleetCount; i++) {
+        const a = fleetState[i];
+        for (let j = i + 1; j < activeFleetCount; j++) {
+          const b = fleetState[j];
+          const dx = b.x - a.x;
+          const dz = b.z - a.z;
+          const dSq = dx * dx + dz * dz;
+          if (dSq < minSepSq) {
+            const dist = Math.sqrt(dSq);
+            const nx = dist > 1e-4 ? dx / dist : Math.cos((i + j + 1) * 1.3);
+            const nz = dist > 1e-4 ? dz / dist : Math.sin((i + j + 1) * 1.3);
+            const halfPush = 0.5 * (minSep - dist);
+            const aWasSafe = Math.hypot(a.x - landmarks.pond.x, a.z - landmarks.pond.z) >= safePondR;
+            const bWasSafe = Math.hypot(b.x - landmarks.pond.x, b.z - landmarks.pond.z) >= safePondR;
+            if (a.alive && b.alive) {
+              a.x -= nx * halfPush;
+              a.z -= nz * halfPush;
+              b.x += nx * halfPush;
+              b.z += nz * halfPush;
+            } else if (a.alive) {
+              a.x -= nx * halfPush * 2;
+              a.z -= nz * halfPush * 2;
+            } else if (b.alive) {
+              b.x += nx * halfPush * 2;
+              b.z += nz * halfPush * 2;
+            }
+            // Never let neighbor separation push a dry shoreline rover inward into the deep pond drown zone
+            if (a.alive && aWasSafe) {
+              const pdx = a.x - landmarks.pond.x;
+              const pdz = a.z - landmarks.pond.z;
+              const pd = Math.hypot(pdx, pdz);
+              if (pd < safePondR) {
+                const inv = pd > 1e-4 ? safePondR / pd : 1;
+                a.x = landmarks.pond.x + (pd > 1e-4 ? pdx * inv : safePondR);
+                a.z = landmarks.pond.z + (pd > 1e-4 ? pdz * inv : 0);
+              }
+            }
+            if (b.alive && bWasSafe) {
+              const pdx = b.x - landmarks.pond.x;
+              const pdz = b.z - landmarks.pond.z;
+              const pd = Math.hypot(pdx, pdz);
+              if (pd < safePondR) {
+                const inv = pd > 1e-4 ? safePondR / pd : 1;
+                b.x = landmarks.pond.x + (pd > 1e-4 ? pdx * inv : safePondR);
+                b.z = landmarks.pond.z + (pd > 1e-4 ? pdz * inv : 0);
+              }
+            }
+          }
+        }
+      }
+      for (let i = 0; i < activeFleetCount; i++) {
+        if (fleetState[i].alive) resolveCollisionsFor(fleetState[i]);
+      }
     }
   }
 
@@ -3408,7 +3484,7 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
     const distPond = Math.hypot(bot.x - landmarks.pond.x, bot.z - landmarks.pond.z);
     const inCave = isPointInCave(bot.x, bot.z);
     const onCharger = distCharger <= landmarks.charger.radius;
-    const nearPond = distPond <= landmarks.pond.radius + 0.72;
+    const nearPond = distPond <= landmarks.pond.radius + 1.35;
     const birdInFrame = isAnyBirdInPose(bot.x, bot.z, bot.heading, bot.pitch, inCave);
     return {
       index: i,
@@ -3542,6 +3618,13 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
 
   function setGhostTrails(trails) {
     clearGhostTrails();
+    // Clear settled camera flash rings so parked rovers look crisp at wave end
+    for (let i = 0; i < activeFleetCount; i++) {
+      if (fleetState[i].flashAlpha > 0) {
+        fleetState[i].flashAlpha = 0;
+        syncBotRig(i);
+      }
+    }
     if (!roversVisible || !Array.isArray(trails)) return;
     for (let t = 0; t < trails.length; t++) {
       const trail = trails[t];
@@ -3578,16 +3661,18 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
     const rng = mulberry32(s);
     simTime = (s % 1000) * 0.1;
     pond.resetSparkleSeed(s ^ 0x51a7);
+    updateBirds(simTime);
+    pond.updatePond(simTime, _sunVec);
 
-    const baseX = (rng() - 0.5) * 1.6;
-    const baseZ = (rng() - 0.5) * 1.6;
+    const baseX = (rng() - 0.5) * 1.4;
+    const baseZ = (rng() - 0.5) * 1.4;
     const baseHeading = rng() * Math.PI * 2;
 
     for (let i = 0; i < MAX_FLEET; i++) {
       const bot = fleetState[i];
-      const fanAng = (i / MAX_FLEET) * Math.PI * 2;
-      bot.x = baseX + Math.cos(fanAng) * 0.18;
-      bot.z = baseZ + Math.sin(fanAng) * 0.18;
+      const fanAng = (i / MAX_FLEET) * Math.PI * 2 + 0.35;
+      bot.x = baseX + Math.cos(fanAng) * 0.82;
+      bot.z = baseZ + Math.sin(fanAng) * 0.82;
       resolveCollisionsFor(bot);
       bot.heading = baseHeading;
       bot.prevHeading = baseHeading;
@@ -3604,12 +3689,14 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
       bot.extSurprise = 0;
       bot.lastSectors.fill(0);
       fleetRigs[i].group.visible = roversVisible && i < activeFleetCount;
-      if (i < activeFleetCount) syncBotRig(i);
+    }
+
+    resolveFleetSeparation();
+    for (let i = 0; i < activeFleetCount; i++) {
+      syncBotRig(i);
     }
 
     clearGhostTrails();
-    updateBirds(simTime);
-    pond.updatePond(simTime, _sunVec);
     renderFleetPanoramas(activeFleetCount, null);
 
     const out = new Array(activeFleetCount);
@@ -3686,6 +3773,10 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
         bot.chargeRate = 0;
         motions[i] = { throttle: 0, turn: 0 };
       }
+    }
+
+    resolveFleetSeparation();
+    for (let i = 0; i < activeFleetCount; i++) {
       syncBotRig(i);
     }
 
@@ -3725,31 +3816,36 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
     pollenPoints.visible = false;
     if (beatPropsGroupRef) beatPropsGroupRef.visible = false;
     heroSetPieces.root.visible = false;
+    // Hide Layer 2 (synthetic pond optical-flow octahedra) from human-visible Polaroids so Polaroids match Rover POV & 3D clearing 1:1
+    robotCamera.layers.disable(2);
 
-    const fx = -Math.sin(pose.heading);
-    const fz = -Math.cos(pose.heading);
-    robotCamera.position.set(pose.x + fx * 0.34, ROBOT_CAM_Y, pose.z + fz * 0.34);
-    robotCamera.rotation.set(pose.pitch || 0, pose.heading || 0, 0);
-    robotCamera.updateMatrixWorld(true);
-    if (Number.isFinite(pose.simTime)) {
-      updateBirds(pose.simTime);
-      pond.updatePond(pose.simTime, _sunVec);
+    try {
+      const fx = -Math.sin(pose.heading);
+      const fz = -Math.cos(pose.heading);
+      robotCamera.position.set(pose.x + fx * 0.34, ROBOT_CAM_Y, pose.z + fz * 0.34);
+      robotCamera.rotation.set(pose.pitch || 0, pose.heading || 0, 0);
+      robotCamera.updateMatrixWorld(true);
+      if (Number.isFinite(pose.simTime)) {
+        updateBirds(pose.simTime);
+        pond.updatePond(pose.simTime, _sunVec, { advanceSparkles: false });
+      }
+
+      renderer.setRenderTarget(previewRT);
+      renderer.clear();
+      renderer.render(scene, robotCamera);
+      renderer.readRenderTargetPixels(previewRT, 0, 0, PREVIEW_SIZE, PREVIEW_SIZE, previewPixelBuf);
+      renderer.setRenderTarget(null);
+    } finally {
+      robotCamera.layers.enable(2);
+      restoreAllRobots(prevRobotVis);
+      ghostTrailGroup.visible = prevTrailVis;
+      sunbeamGroup.visible = prevBeamsVis;
+      pollenPoints.visible = prevPollenVis;
+      if (beatPropsGroupRef) beatPropsGroupRef.visible = prevPropsVis;
+      heroSetPieces.root.visible = prevHeroSetVis;
+      updateBirds(savedTime);
+      pond.updatePond(savedTime, _sunVec, { advanceSparkles: false });
     }
-
-    renderer.setRenderTarget(previewRT);
-    renderer.clear();
-    renderer.render(scene, robotCamera);
-    renderer.readRenderTargetPixels(previewRT, 0, 0, PREVIEW_SIZE, PREVIEW_SIZE, previewPixelBuf);
-    renderer.setRenderTarget(null);
-
-    restoreAllRobots(prevRobotVis);
-    ghostTrailGroup.visible = prevTrailVis;
-    sunbeamGroup.visible = prevBeamsVis;
-    pollenPoints.visible = prevPollenVis;
-    if (beatPropsGroupRef) beatPropsGroupRef.visible = prevPropsVis;
-    heroSetPieces.root.visible = prevHeroSetVis;
-    updateBirds(savedTime);
-    pond.updatePond(savedTime, _sunVec);
 
     if (!previewOffscreen) {
       previewOffscreen = document.createElement('canvas');
@@ -3780,6 +3876,27 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
     ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
     ctx.drawImage(previewOffscreen, 0, 0, targetCanvas.width, targetCanvas.height);
     return true;
+  }
+
+  function renderLiveCameraPreview(botIndex, targetCanvas) {
+    if (botIndex < 0 || botIndex >= activeFleetCount || !targetCanvas) return false;
+    const bot = fleetState[botIndex];
+    return renderPosePreview(snapshotPoseFor(bot), targetCanvas);
+  }
+
+  function captureLivePhoto(botIndex) {
+    if (botIndex < 0 || botIndex >= activeFleetCount) return null;
+    const bot = fleetState[botIndex];
+    const fx = -Math.sin(bot.heading);
+    const fz = -Math.cos(bot.heading);
+    robotCamera.position.set(bot.x + fx * 0.34, ROBOT_CAM_Y, bot.z + fz * 0.34);
+    robotCamera.rotation.set(bot.pitch, bot.heading, 0);
+    robotCamera.updateMatrixWorld(true);
+    const img32 = renderCameraToRgb32(robotCamera, botIndex);
+    const framePose = snapshotPoseFor(bot);
+    const inCave = isPointInCave(bot.x, bot.z);
+    const birdInFrame = isAnyBirdInPose(bot.x, bot.z, bot.heading, bot.pitch, inCave);
+    return { img32, framePose, birdInFrame };
   }
 
   function resize(w, h) {
@@ -3854,6 +3971,8 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
     setFleetHighlight,
     setGhostTrails,
     renderPosePreview,
+    renderLiveCameraPreview,
+    captureLivePhoto,
     renderFrame,
     resize,
     isPointInCave,

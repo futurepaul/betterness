@@ -34,7 +34,7 @@ export const PARAM_COUNT = SAL_PARAMS + HEAD_PARAMS; // 316
 
 export const EPISODE_STEPS = 64;
 export const SNAP_COOLDOWN = 15;
-export const SNAP_MIN_STEP = 12;
+export const SNAP_MIN_STEP = 15;
 export const MAX_FILM_ROLL = 4;
 
 const SECTOR_ANGLES = Float32Array.from(
@@ -258,8 +258,8 @@ export function mutateWeights(
     if (child[salOutOff + 0] > 0.085) {
       child[salOutOff + 0] = 0.085;
     }
-    child[hOff + bh * HEAD_IN + brakeOnInput] = 4.0;
-    child[hBOff + bh] = -3.10;
+    child[hOff + bh * HEAD_IN + brakeOnInput] = 5.2;
+    child[hBOff + bh] = -2.45;
     child[hOutOff + 0 * HEAD_HID + bh] = -1.55;
     child[hOutOff + 1 * HEAD_HID + bh] = 0.0;
     child[hOutOff + 2 * HEAD_HID + bh] = 0.0;
@@ -497,13 +497,21 @@ export class ForestFleetEvolution {
       w[salOutOff + 1] = clamp(w[salOutOff + 1] * 0.25 + 2.6 * strength, -4.5, 4.5);
     }
     if (addBrake && bestChan >= 0) {
-      const brakeInp = bestChan === 1 ? 0 : bestChan === 2 ? 12 : bestChan;
+      const brakeInp = bestChan === 1 ? 1 : bestChan === 2 ? 12 : bestChan;
       const braked = mutateWeights(w, 0.0, this.rng, { brakeOnInput: brakeInp });
       braked[salOutOff + 0] = Math.min(braked[salOutOff + 0], 0.035);
-      if (brakeInp === 4) {
-        const hOff = SAL_PARAMS;
-        const hBOff = hOff + HEAD_IN * HEAD_HID;
-        const bh = HEAD_HID - 1;
+      const hOff = SAL_PARAMS;
+      const hBOff = hOff + HEAD_IN * HEAD_HID;
+      const bh = HEAD_HID - 1;
+      if (brakeInp === 1) {
+        // Brake cleanly right at the rocky cave archway (high dark-crag fill) instead of 5m away or pitch-black back wall
+        braked[hOff + bh * HEAD_IN + 1] = 5.6;
+        braked[hBOff + bh] = -3.95;
+      } else if (brakeInp === 3) {
+        // Brake firmly at the pond shoreline so human-bred pond photographers stay dry on the cobble bank
+        braked[hOff + bh * HEAD_IN + 3] = 5.8;
+        braked[hBOff + bh] = -2.10;
+      } else if (brakeInp === 4) {
         braked[hOff + bh * HEAD_IN + 4] = 5.6;
         braked[hBOff + bh] = -2.45;
       }
@@ -518,65 +526,82 @@ export class ForestFleetEvolution {
 
     if (this.mode === 'human') {
       const gen0Probes = [4, 3, 1, 2]; // cobalt(bird), aqua(pond), dark(cave), gold(solar)
-      const brakeForChan = (ch) => (ch === 1 ? 0 : ch === 2 ? 12 : ch);
+      const brakeForChan = (ch) => (ch === 1 ? 1 : ch === 2 ? 12 : ch);
+      const tuneHumanBrake = (w, ch) => {
+        const hOff = SAL_PARAMS;
+        const hBOff = hOff + HEAD_IN * HEAD_HID;
+        const bh = HEAD_HID - 1;
+        if (ch === 1) {
+          // Drive up close to the rocky Dark Cave entrance arch, then brake before pitch-black interior
+          w[hOff + bh * HEAD_IN + 1] = 5.6;
+          w[hBOff + bh] = -3.95;
+        } else if (ch === 3) {
+          // Brake smoothly right at the cobble shoreline of the sparkling pond (no drowning!)
+          w[hOff + bh * HEAD_IN + 3] = 5.8;
+          w[hBOff + bh] = -2.10;
+        }
+        return w;
+      };
 
       if (this.lastWaveRejected) {
-        // Active exploratory re-roll after `None · Re-roll ↺`: sort all 4 orthogonal visual channels
-        // ascending by pixel presence in the rejected wave so all 4 landmarks (birds, pond, cave, solar)
-        // are explored fresh from clean base weights, led by the least-seen channels!
+        // Active exploratory re-roll after `None of these · Re-roll`: rotate visual probes & seed fresh angles
         const rankedChans = [...gen0Probes].sort(
           (a, b) => this.lastRejectedSig[a] - this.lastRejectedSig[b]
         );
-        const cleanBase = createBaseWeights(this.seed);
+        const rot = this.humanRejects % rankedChans.length;
+        const cleanBase = createBaseWeights(this.seed + this.humanRejects * 97);
         for (let i = 0; i < n; i++) {
-          const ch = rankedChans[i % rankedChans.length];
-          weightsList[i] = mutateWeights(cleanBase, 0.035, this.rng, {
+          const ch = rankedChans[(i + rot) % rankedChans.length];
+          const w = mutateWeights(cleanBase, 0.055, this.rng, {
             probeFeature: ch,
-            probeStrength: ch === 4 ? 1.62 : 1.92,
-            pitchDelta: ch === 4 ? 0.03 : 0.04,
+            probeStrength: ch === 4 ? 1.68 : 1.92,
+            pitchDelta: ((i % 2 === 0 ? 1 : -1) * 0.08),
             brakeOnInput: brakeForChan(ch),
           });
+          weightsList[i] = tuneHumanBrake(w, ch);
         }
       } else {
         for (let i = 0; i < n; i++) {
           if (this.humanClicks === 0) {
             const ch = gen0Probes[i % gen0Probes.length];
-            weightsList[i] = mutateWeights(this.parentWeights, 0.04, this.rng, {
+            const w = mutateWeights(this.parentWeights, 0.04, this.rng, {
               probeFeature: ch,
               probeStrength: ch === 4 ? 1.62 : 1.95,
-              pitchDelta: ch === 4 ? 0.03 : ch === 1 ? 0.06 : 0.0,
-              brakeOnInput: ch === 1 ? 1 : brakeForChan(ch),
+              pitchDelta: ch === 4 ? 0.04 : ch === 1 ? 0.04 : 0.0,
+              brakeOnInput: brakeForChan(ch),
             });
+            weightsList[i] = tuneHumanBrake(w, ch);
           } else if (i === 0) {
             weightsList[i] = Float32Array.from(this.parentWeights);
           } else if (i === 1) {
             const prefW = this._makeHumanPrefProposal(this.parentWeights, {
               strength: 0.96,
-              decayOld: 0.72,
-              sigma: Math.min(0.08, this.sigma),
+              decayOld: 0.70,
+              sigma: Math.min(0.09, this.sigma),
+              addBrake: true,
+            });
+            weightsList[i] = mutateWeights(prefW, 0.0, this.rng, {
+              pitchDelta: 0.12,
+              salienceGain: 0.92,
+            });
+          } else if (i === 2) {
+            const cleanBase = createBaseWeights(this.seed + this.gen * 29 + 7);
+            const prefW = this._makeHumanPrefProposal(cleanBase, {
+              strength: 1.02,
+              decayOld: 0.25,
+              sigma: 0.12,
               addBrake: true,
             });
             weightsList[i] = mutateWeights(prefW, 0.0, this.rng, {
               pitchDelta: -0.10,
-            });
-          } else if (i === 2) {
-            const cleanBase = createBaseWeights(this.seed + this.gen * 13);
-            const prefW = this._makeHumanPrefProposal(cleanBase, {
-              strength: 1.02,
-              decayOld: 0.25,
-              sigma: 0.11,
-              addBrake: true,
-            });
-            weightsList[i] = mutateWeights(prefW, 0.0, this.rng, {
-              pitchDelta: 0.14,
-              salienceGain: 0.88,
+              salienceGain: 0.85,
             });
           } else {
             weightsList[i] = mutateWeights(this.parentWeights, 0.22, this.rng, {
-              sparseRate: 0.45,
+              sparseRate: 0.44,
               salienceGain: 0.72,
-              pitchDelta: -0.16,
-              throttleDelta: 0.14,
+              pitchDelta: 0.16,
+              throttleDelta: 0.12,
             });
           }
         }
@@ -653,19 +678,19 @@ export class ForestFleetEvolution {
           });
         }
       } else if (this.gen === 2 || this.gen === 3) {
-        // Waves 3 & 4: #0 champion + brake-preserving salience refinements + pure controlled shutter ablation
+        // Waves 3 & 4: #0 champion + pure controlled shutter ablation (#1) + brake-preserving salience refinements (#2, #3)
         weightsList[0] = Float32Array.from(this.parentWeights);
-        weightsList[1] = mutateWeights(this.parentWeights, 0.025, this.rng, {
+        weightsList[1] = mutateWeights(this.parentWeights, 0.0, this.rng, {
+          shutterDelta: -1.60,
+        });
+        weightsList[2] = mutateWeights(this.parentWeights, 0.025, this.rng, {
           sparseRate: 0.14,
           salienceGain: 1.08,
           throttleDelta: -0.04,
         });
-        weightsList[2] = mutateWeights(this.parentWeights, 0.028, this.rng, {
+        weightsList[3] = mutateWeights(this.parentWeights, 0.028, this.rng, {
           sparseRate: 0.14,
           salienceGain: 1.05,
-        });
-        weightsList[3] = mutateWeights(this.parentWeights, 0.0, this.rng, {
-          shutterDelta: -1.60,
         });
       } else {
         // Wave 5+: all 4 rovers inherit champion's evolved sensorimotor reflex & shutter state
@@ -835,49 +860,15 @@ export class ForestFleetEvolution {
     return dot;
   }
 
-  // 100% onboard display exposure selection (NEVER peeks at `birdInFrame` or `telemetry`!)
+  // Always display each rover's final arrived exposure (step 64) so Polaroid #k matches
+  // the rover's actual resting view in the 3D forest AND in Rover POV 1-to-1!
   _pickHumanDisplayPhoto(c) {
     if (!c.photos.length) return null;
-    if (this.humanClicks === 0 || this.lastWaveRejected) {
-      // Select exposure from arrived phase where the rover's own Ring-Attention `focus` was sharpest
-      const arrived = c.photos.filter((p) => (p.step ?? 0) >= 24);
-      const pool = arrived.length ? arrived : c.photos;
-      let best = pool[pool.length - 1];
-      let bestF = -Infinity;
-      for (const p of pool) {
-        const f = p.focus ?? 0;
-        if (f >= bestF) {
-          bestF = f;
-          best = p;
-        }
-      }
-      return best;
-    }
-    let best = c.photos[c.photos.length - 1];
-    let bestU = -Infinity;
-    for (const p of c.photos) {
-      const u = this._scorePhotoHumanPref(p.img32);
-      if (u > bestU) {
-        bestU = u;
-        best = p;
-      }
-    }
-    return best;
+    return c.photos[c.photos.length - 1];
   }
 
   _pickBotDisplayPhoto(c) {
     if (!c.photos.length) return null;
-    if (this.mode === 'human') return this._pickHumanDisplayPhoto(c);
-    if (this.mode === 'self_judge') {
-      const arrived = c.photos.filter((p) => (p.step ?? 0) >= 24);
-      const pool = arrived.length ? arrived : c.photos;
-      let best = pool[pool.length - 1];
-      for (const p of pool) {
-        if ((p.judgeLogit ?? -Infinity) > (best.judgeLogit ?? -Infinity)) best = p;
-      }
-      return best;
-    }
-    // Arrived exposure (final frame on the 4-exposure roll)
     return c.photos[c.photos.length - 1];
   }
 
@@ -1003,7 +994,7 @@ export class ForestFleetEvolution {
           winner = incumbent;
         }
       } else if (this.mode === 'self_judge') {
-        const sjMargin = this.promotedCount > 0 ? 3.5 : 0.12;
+        const sjMargin = this.promotedCount > 0 ? 0.6 : 0.12;
         if (ranked[0].index !== 0 && ranked[0].score <= incumbent.score + sjMargin) {
           winner = incumbent;
         }
@@ -1020,7 +1011,7 @@ export class ForestFleetEvolution {
               Number.isFinite(this.bestScoreSeen) ? this.bestScoreSeen : incumbent.score
             )
           : incumbent.score;
-        const unsupMargin = this.reflexPromoted ? 6.0 : 2.0;
+        const unsupMargin = this.reflexPromoted ? 10.5 : 2.0;
         if (
           ranked[0].index !== 0 &&
           (incumbentAlive || !challengerAlive) &&
@@ -1179,9 +1170,30 @@ export class ForestFleetEvolution {
     return this.lastSummary;
   }
 
-  selectHumanWinner(botIndex) {
+  selectHumanWinner(botIndex, world = null) {
     const chosen = this.candidates[botIndex];
     if (!chosen) return null;
+
+    // If user clicked mid-wave before first snap, capture live onboard frames right now so preference learning still runs honestly!
+    if (world && typeof world.captureLivePhoto === 'function') {
+      for (const c of this.candidates) {
+        if (!c.photos.length && c.lastObs?.alive) {
+          const cap = world.captureLivePhoto(c.index);
+          if (cap?.img32) {
+            c.photos.push({
+              img32: cap.img32,
+              framePose: cap.framePose,
+              step: this.step,
+              focus: 0,
+              judge100: 0,
+              judgeLogit: 0,
+              origJudge100: 0,
+              birdInFrame: Boolean(cap.birdInFrame),
+            });
+          }
+        }
+      }
+    }
 
     this.gen += 1;
     this.humanClicks += 1;

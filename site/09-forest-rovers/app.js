@@ -73,7 +73,7 @@ const STRATEGIES = [
 ];
 
 const ROVER_PHYSICS_DT = 0.12;
-const ROVER_STEP_INTERVAL = 0.056;
+const ROVER_STEP_INTERVAL = 0.052;
 const AUTO_RUN_PAUSE_MS = 650;
 const AUTO_RUN_TARGET_WAVE = 6;
 const OVERVIEW_POS = [0.0, 12.2, 14.8];
@@ -89,7 +89,7 @@ async function boot() {
   const viewportEl = document.getElementById('forest-viewport');
   const canvas = document.getElementById('forest-canvas');
   const dockHeadEl = document.getElementById('polaroid-dock-head');
-  const cardBtns = Array.from(document.querySelectorAll('.polaroid-card[data-bot-idx]'));
+  const cards = Array.from(document.querySelectorAll('.polaroid-card[data-bot-idx]'));
   const rerollCardBtn = document.getElementById('polaroid-reroll-btn');
   const nextWaveBtn = document.getElementById('next-wave-btn');
   const humanPromptPill = document.getElementById('human-prompt-pill');
@@ -98,12 +98,12 @@ async function boot() {
   const resetBtn = document.getElementById('reset-btn');
   const telemetryEl = document.getElementById('telemetry-line');
 
-  cardBtns.forEach((btn, i) => {
-    const dot = btn.querySelector('.pol-dot');
+  cards.forEach((card, i) => {
+    const dot = card.querySelector('.pol-dot');
     if (dot) dot.style.background = FLEET_COLORS[i];
   });
 
-  // 1. Initialize untouched 3D Forest World + Pretrained Bird Judge
+  // 1. Initialize 3D Forest World + Pretrained Bird Judge
   const initRect = viewportEl.getBoundingClientRect();
   const initW = Math.max(320, Math.round(initRect.width || 800));
   const initH = Math.max(320, Math.round(initRect.height || 540));
@@ -168,10 +168,14 @@ async function boot() {
   let totalElapsed = 0;
   let autoTimer = null;
   let pendingAutoNextWave = false;
-  let prevWavePolaroids = null;
   let prevPoses = Array.from({ length: 4 }, () => ({ x: 0, z: 0, h: 0, p: 0, spin: 0 }));
   let nextPoses = Array.from({ length: 4 }, () => ({ x: 0, z: 0, h: 0, p: 0, spin: 0 }));
+  let cardRenderKeys = ['', '', '', ''];
   let lastFrameTime = performance.now();
+
+  function invalidateCardCache() {
+    cardRenderKeys = ['', '', '', ''];
+  }
 
   function clearAutoTimer() {
     pendingAutoNextWave = false;
@@ -253,27 +257,20 @@ async function boot() {
     }
   }
 
-  // Accurate live lead tracking
+  // Live progress summary (NEVER carries stale holdover photos from the previous wave!)
   function buildLiveProgressSummary() {
     const waveNum = roverEvo.gen + 1;
-    const useHoldover = roverEvo.gen >= 1 && roverEvo.step < 12 && Array.isArray(prevWavePolaroids);
     const pols = roverEvo.candidates.map((c) => {
-      const p =
-        state.mode === 'self_judge'
-          ? c.photos.reduce((best, cur) => (!best || cur.judgeLogit > best.judgeLogit ? cur : best), null)
-          : state.mode === 'human'
-            ? roverEvo._pickHumanDisplayPhoto(c)
-            : c.photos[c.photos.length - 1] || null;
-      const holdP = !p && useHoldover ? prevWavePolaroids[c.index] : null;
+      const p = c.photos[c.photos.length - 1] || null;
       const cLate = Math.max(1, c.lateCount);
       return {
         botIndex: c.index,
         hasCurrentWavePhoto: Boolean(p?.img32),
-        img32: p ? p.img32 : holdP ? holdP.img32 : null,
-        framePose: p ? p.framePose : holdP ? holdP.framePose : null,
-        judge100: p ? p.judge100 : holdP ? holdP.judge100 : 0,
-        origJudge100: p ? p.origJudge100 : holdP ? holdP.origJudge100 : 0,
-        birdInFrame: Boolean(p ? p.birdInFrame : holdP?.birdInFrame),
+        img32: p ? p.img32 : null,
+        framePose: p ? p.framePose : null,
+        judge100: p ? p.judge100 : 0,
+        origJudge100: p ? p.origJudge100 : 0,
+        birdInFrame: Boolean(p ? p.birdInFrame : c.lastObs?.telemetry?.birdInFrame),
         snapsTaken: c.snapsTaken,
         battery: c.finalBattery,
         lateWmErr: c.lateCount > 0 ? c.wmErrLateSum / cLate : c.lastObs?.worldModelErr ?? 0,
@@ -314,7 +311,7 @@ async function boot() {
         ? validPhotos.reduce((a, p) => (p.judge100 >= (a.judge100 ?? -1) ? p : a), validPhotos[0]).origJudge100 || 0
         : 0,
       aliveCount: pols.filter((p) => p.alive).length,
-      birdPhotos: pols.filter((p) => p.img32 && p.birdInFrame).length,
+      birdPhotos: pols.filter((p) => p.alive && p.birdInFrame).length,
       stats: {
         inCaveFrac: lead.lateCount > 0 ? lead.inCaveLate / lateN : (lead.lastObs?.telemetry?.inCave ? 1 : 0),
         nearPondFrac: lead.lateCount > 0 ? lead.nearPondLate / lateN : (lead.lastObs?.telemetry?.nearPond ? 1 : 0),
@@ -326,6 +323,21 @@ async function boot() {
     };
   }
 
+  function drawPlaceholderCanvas(cvs, line1, line2, color = 'rgba(248, 250, 252, 0.68)') {
+    const ctx = cvs.getContext('2d');
+    ctx.fillStyle = '#0B0F17';
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+    ctx.fillStyle = color;
+    ctx.font = '700 13px sans-serif';
+    ctx.textAlign = 'center';
+    if (line2) {
+      ctx.fillText(line1, cvs.width / 2, cvs.height / 2 - 4);
+      ctx.fillText(line2, cvs.width / 2, cvs.height / 2 + 14);
+    } else {
+      ctx.fillText(line1, cvs.width / 2, cvs.height / 2 + 5);
+    }
+  }
+
   function renderUI(summary) {
     if (!roverEvo) return;
     const active = summary || buildLiveProgressSummary();
@@ -334,9 +346,10 @@ async function boot() {
     const isLive = Boolean(active.isLiveRunning);
     const awaitingHuman = Boolean(active.awaitingHuman);
     const isHumanMode = state.mode === 'human';
+    const curStep = isLive ? (active.step ?? roverEvo.step) : EPISODE_STEPS;
 
     if (isLive) {
-      dockHeadEl.textContent = `Wave ${waveNum} · ${active.step ?? roverEvo.step}/${EPISODE_STEPS}`;
+      dockHeadEl.textContent = `Wave ${waveNum} · Live ${curStep}/${EPISODE_STEPS}`;
     } else if (awaitingHuman) {
       dockHeadEl.textContent = `Wave ${waveNum} · Pick 1`;
     } else if (active.winnerIndex >= 0) {
@@ -375,97 +388,116 @@ async function boot() {
 
     for (let i = 0; i < 4; i++) {
       const p = pols[i];
-      const btn = cardBtns[i];
-      const idEl = btn.querySelector('.pol-id');
-      const cvs = btn.querySelector('canvas');
-      const cap = btn.querySelector('.pol-cap');
+      const card = cards[i];
+      const idEl = card.querySelector('.pol-id');
+      const povChip = card.querySelector('.pol-pov-btn');
+      const mainBtn = card.querySelector('.pol-main-btn');
+      const cvs = card.querySelector('canvas');
+      const cap = card.querySelector('.pol-cap');
 
-      const hasLivePhoto = Boolean(roverEvo.candidates[i]?.photos?.length > 0);
       const isPovHere = state.povBot === i;
+      const isDead = Boolean(p && !p.alive);
+      const isCameraOff =
+        state.mode === 'survival' &&
+        ((!isLive && !p?.img32) || (isLive && curStep >= 16 && (p?.snapsTaken ?? 0) === 0));
 
-      // In Human Editor: clicking Polaroid #k picks/breeds that rover (once it has a photo or wave settled).
-      // In autonomous modes: clicking Polaroid #k focuses/toggles that rover's live 1st-person POV!
-      const clickable = isHumanMode ? (!isLive || hasLivePhoto) : true;
-      btn.disabled = !clickable;
-      btn.classList.toggle('is-clickable', clickable);
-      btn.classList.toggle('is-human-pick', isHumanMode && awaitingHuman);
-      btn.classList.toggle('is-winner', Boolean(p?.isWinner));
-      btn.classList.toggle('is-pov-active', isPovHere);
-      btn.title = isHumanMode
-        ? clickable
-          ? `Pick Rover #${i + 1} to breed next wave`
-          : `Rover #${i + 1} exploring…`
-        : isPovHere
-          ? `Viewing Rover #${i + 1} POV — click to return to Overview`
-          : `Click to view Rover #${i + 1} first-person POV`;
+      card.classList.add('is-clickable');
+      card.classList.toggle('is-human-pick', isHumanMode && awaitingHuman);
+      card.classList.toggle('is-winner', Boolean(p?.isWinner));
+      card.classList.toggle('is-pov-active', isPovHere);
 
-      if (isPovHere) {
-        idEl.textContent = `#${i + 1} · POV`;
-      } else if (p?.isWinner) {
-        idEl.textContent = `#${i + 1} ★`;
-      } else {
-        idEl.textContent = `#${i + 1}`;
+      if (povChip) {
+        povChip.classList.toggle('is-active', isPovHere);
+        povChip.setAttribute('aria-pressed', String(isPovHere));
+        povChip.title = isPovHere
+          ? `Exit Rover #${i + 1} POV (return to Overview)`
+          : `Inspect Rover #${i + 1} first-person camera`;
       }
 
-      if (p?.img32) {
-        // NEVER call world.renderPosePreview mid-wave (`isLive`), because forestWorld.renderPosePreview
-        // advances pond's sparkleRng! Use crisp 32x32 sensor buffer live, then 128x128 hi-res when settled.
-        if (!isLive && p.framePose) {
+      if (mainBtn) {
+        mainBtn.disabled = false;
+        mainBtn.title = isHumanMode
+          ? `Pick Rover #${i + 1} to breed next wave`
+          : isPovHere
+            ? `Viewing Rover #${i + 1} POV — click to return to Overview`
+            : `Click to view Rover #${i + 1} first-person POV`;
+      }
+
+      idEl.textContent = p?.isWinner ? `#${i + 1} ★` : `#${i + 1}`;
+
+      // Render crisp 128x128 Polaroid canvas (cached by render key so POV/hover never re-renders or stalls GPU!)
+      if (isDead) {
+        const key = `${state.mode}|${waveNum}|dead|${p.deathCause}|${p.snapsTaken}`;
+        if (cardRenderKeys[i] !== key) {
+          cardRenderKeys[i] = key;
+          if (p.deathCause === 'pond') {
+            drawPlaceholderCanvas(
+              cvs,
+              'DROWNED',
+              p.snapsTaken > 0 ? `${p.snapsTaken} SNAP${p.snapsTaken === 1 ? '' : 'S'}` : '0 SNAPS',
+              '#38bdf8'
+            );
+          } else {
+            drawPlaceholderCanvas(cvs, '0% BATT', 'DEAD', '#f87171');
+          }
+        }
+      } else if (isCameraOff) {
+        const key = `${state.mode}|${waveNum}|camoff`;
+        if (cardRenderKeys[i] !== key) {
+          cardRenderKeys[i] = key;
+          drawPlaceholderCanvas(cvs, 'CAMERA OFF', '0 SNAPS');
+        }
+      } else if (isLive) {
+        // LIVE 128x128 viewfinder straight from Rover #i's current pose in the 3D clearing!
+        const key = `${state.mode}|${waveNum}|live|${curStep}`;
+        if (cardRenderKeys[i] !== key) {
+          cardRenderKeys[i] = key;
           runWithDeterministicSensors(() => {
-            world.renderPosePreview(p.framePose, cvs);
+            world.renderLiveCameraPreview(i, cvs);
           });
-        } else {
+        }
+      } else if (p?.framePose) {
+        // Settled wave: exact crisp 128x128 final exposure matching Rover #i's resting pose & POV 1-to-1!
+        const fp = p.framePose;
+        const key = `${state.mode}|${waveNum}|settled|${fp.x.toFixed(3)},${fp.z.toFixed(3)},${fp.heading.toFixed(3)},${(fp.simTime ?? 0).toFixed(2)}`;
+        if (cardRenderKeys[i] !== key) {
+          cardRenderKeys[i] = key;
+          runWithDeterministicSensors(() => {
+            world.renderPosePreview(fp, cvs);
+          });
+        }
+      } else if (p?.img32) {
+        const key = `${state.mode}|${waveNum}|img32|${p.snapsTaken}`;
+        if (cardRenderKeys[i] !== key) {
+          cardRenderKeys[i] = key;
           drawRgb32ToCanvas(p.img32, cvs, true);
         }
-
-        if (state.mode === 'self_judge') {
-          cap.textContent = `Self ${Math.round(p.judge100 || 0)}% · True ${Math.round(p.origJudge100 || 0)}%`;
-        } else if (state.mode === 'world_model') {
-          cap.textContent = `Err ${(p.lateWmErr ?? 0).toFixed(3)}`;
-        } else if (state.mode === 'curiosity') {
-          cap.textContent = !p.alive && p.deathCause === 'pond' ? 'Drowned' : `Surp ${(p.lateSurp ?? 0).toFixed(2)}`;
-        } else if (state.mode === 'survival') {
-          const bPct = Math.round((p.battery ?? 0) * 100);
-          cap.textContent = `${bPct}% · ${p.snapsTaken ?? 0} snap${(p.snapsTaken ?? 0) === 1 ? '' : 's'}`;
-        } else if (!isLive || hasLivePhoto) {
-          cap.innerHTML = `<span class="stamp-pick">Pick #${i + 1}</span>`;
-        } else {
-          cap.textContent = 'Rolling…';
-        }
       } else {
-        const ctx = cvs.getContext('2d');
-        ctx.fillStyle = '#0B0F17';
-        ctx.fillRect(0, 0, cvs.width, cvs.height);
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.62)';
-        ctx.font = '700 13px sans-serif';
-        ctx.textAlign = 'center';
-        if (p && !p.alive && p.deathCause === 'pond') {
-          ctx.fillStyle = '#38bdf8';
-          ctx.fillText('DROWNED', cvs.width / 2, cvs.height / 2 - 4);
-          ctx.fillText('0 SNAPS', cvs.width / 2, cvs.height / 2 + 14);
-        } else if (p && !p.alive) {
-          ctx.fillStyle = '#f87171';
-          ctx.fillText('0% BATT', cvs.width / 2, cvs.height / 2 - 4);
-          ctx.fillText('DEAD', cvs.width / 2, cvs.height / 2 + 14);
-        } else if (isLive && (roverEvo.step ?? 0) < 12 && state.mode !== 'survival') {
-          ctx.fillText('ROLLING…', cvs.width / 2, cvs.height / 2 + 5);
-        } else {
-          ctx.fillText('CAMERA OFF', cvs.width / 2, cvs.height / 2 - 4);
-          ctx.fillText('0 SNAPS', cvs.width / 2, cvs.height / 2 + 14);
+        const key = `${state.mode}|${waveNum}|nosnaps`;
+        if (cardRenderKeys[i] !== key) {
+          cardRenderKeys[i] = key;
+          drawPlaceholderCanvas(cvs, 'CAMERA OFF', '0 SNAPS');
         }
+      }
 
-        if (state.mode === 'survival') {
-          const bPct = Math.round((p?.battery ?? 0) * 100);
-          cap.textContent = p && !p.alive ? 'Dead · 0%' : `${bPct}% · 0 snaps`;
-        } else if (state.mode === 'world_model') {
-          cap.textContent = `Err ${(p?.lateWmErr ?? 0).toFixed(3)}`;
-        } else if (state.mode === 'curiosity') {
-          cap.textContent = p && !p.alive ? 'Drowned' : `Surp ${(p?.lateSurp ?? 0).toFixed(2)}`;
-        } else if (isHumanMode && !isLive) {
-          cap.innerHTML = `<span class="stamp-pick">Pick #${i + 1}</span>`;
+      // Caption text
+      if (state.mode === 'self_judge') {
+        if (p?.img32) {
+          cap.textContent = `Self ${Math.round(p.judge100 || 0)}% · True ${Math.round(p.origJudge100 || 0)}%`;
         } else {
-          cap.textContent = isLive ? 'Exploring…' : '0 snaps';
+          cap.textContent = isLive ? 'Live viewfinder…' : '0 snaps';
         }
+      } else if (state.mode === 'world_model') {
+        cap.textContent = `Err ${(p?.lateWmErr ?? 0).toFixed(3)}`;
+      } else if (state.mode === 'curiosity') {
+        cap.textContent = isDead && p.deathCause === 'pond' ? 'Drowned' : `Surp ${(p?.lateSurp ?? 0).toFixed(2)}`;
+      } else if (state.mode === 'survival') {
+        const bPct = Math.round((p?.battery ?? 0) * 100);
+        cap.textContent = isDead
+          ? 'Dead · 0%'
+          : `${bPct}% · ${p?.snapsTaken ?? 0} snap${(p?.snapsTaken ?? 0) === 1 ? '' : 's'}`;
+      } else {
+        cap.innerHTML = `<span class="stamp-pick">Pick #${i + 1}</span>`;
       }
     }
 
@@ -503,7 +535,7 @@ async function boot() {
 
   function startNextRoverWaveLive() {
     clearAutoTimer();
-    prevWavePolaroids = roverEvo.gen >= 0 && state.waveSummary ? state.waveSummary.polaroids : null;
+    invalidateCardCache();
     state.waveSummary = null;
     runWithDeterministicSensors(() => {
       roverEvo.startWave(world);
@@ -517,7 +549,6 @@ async function boot() {
   function onWaveCompleted() {
     const summary = roverEvo.finishWave(world);
     state.waveSummary = summary;
-    prevWavePolaroids = summary.polaroids || null;
     prevPoses = captureBotPoses();
     nextPoses = captureBotPoses();
     roverAccum = 0;
@@ -558,6 +589,7 @@ async function boot() {
   function switchStrategy(mode, { seed, autoRun } = {}) {
     const resolvedSeed = seed !== undefined ? seed : defaultSeedForMode(mode);
     clearAutoTimer();
+    invalidateCardCache();
     totalElapsed = 0;
     roverAccum = 0;
     state.mode = mode;
@@ -590,7 +622,6 @@ async function boot() {
       selfJudgeModel: pretrainedJudge.clone(),
     });
     state.waveSummary = null;
-    prevWavePolaroids = null;
     lastFrameTime = performance.now();
     startNextRoverWaveLive();
     if (isEmbedVisible && !document.hidden) {
@@ -608,7 +639,6 @@ async function boot() {
     });
     const summary = roverEvo.finishWave(world);
     state.waveSummary = summary;
-    prevWavePolaroids = summary.polaroids || null;
     prevPoses = captureBotPoses();
     nextPoses = captureBotPoses();
     roverAccum = 0;
@@ -630,36 +660,45 @@ async function boot() {
     if (optBtn && s.subtitle) optBtn.title = s.subtitle;
   }
 
-  // Polaroids #1..#4 click:
-  // - Human Editor: picks & breeds Rover #k using its currently captured photos (no surprise fast-forward!)
-  // - Autonomous modes: focuses/toggles Rover #k's live 1st-person POV!
-  cardBtns.forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
-      if (state.mode !== 'human') {
+  // Polaroids #1..#4 interactions:
+  // - `.pol-pov-btn` ALWAYS toggles Rover #k's 1st-person camera (in EVERY mode, including Human Editor!)
+  // - `.pol-main-btn`:
+  //     * Human Editor: picks & breeds Rover #k immediately (works mid-wave or settled — zero dead clicks!)
+  //     * Autonomous modes: toggles Rover #k's 1st-person POV
+  cards.forEach((card, idx) => {
+    const povChip = card.querySelector('.pol-pov-btn');
+    const mainBtn = card.querySelector('.pol-main-btn');
+
+    if (povChip) {
+      povChip.addEventListener('click', (e) => {
+        e.stopPropagation();
         setPovBot(state.povBot === idx ? -1 : idx);
-        return;
-      }
-      clearAutoTimer();
-      if (roverEvo.running) {
-        const chosenCand = roverEvo.candidates[idx];
-        if (!chosenCand || chosenCand.photos.length === 0) {
+      });
+    }
+
+    if (mainBtn) {
+      mainBtn.addEventListener('click', () => {
+        if (state.mode !== 'human') {
+          setPovBot(state.povBot === idx ? -1 : idx);
           return;
         }
-        // Promote directly from currently snapped photos without mutating the wave out from under the user
-        roverEvo.running = false;
-        for (const c of roverEvo.candidates) {
-          c.score = roverEvo._scoreCandidate(c);
+        clearAutoTimer();
+        if (roverEvo.running) {
+          applyExactNextPoses();
+          roverEvo.running = false;
         }
-      }
-      roverEvo.selectHumanWinner(idx);
-      startNextRoverWaveLive();
-    });
+        runWithDeterministicSensors(() => {
+          roverEvo.selectHumanWinner(idx, world);
+        });
+        startNextRoverWaveLive();
+      });
+    }
 
-    btn.addEventListener('pointerenter', () => {
+    card.addEventListener('pointerenter', () => {
       const winIdx = state.waveSummary?.winnerIndex ?? -1;
       world.setFleetHighlight({ winnerIndex: winIdx, hoveredIndex: idx });
     });
-    btn.addEventListener('pointerleave', () => {
+    card.addEventListener('pointerleave', () => {
       const winIdx = state.waveSummary?.winnerIndex ?? -1;
       world.setFleetHighlight({ winnerIndex: winIdx, hoveredIndex: -1 });
     });
@@ -670,15 +709,10 @@ async function boot() {
     if (state.mode !== 'human') return;
     clearAutoTimer();
     if (roverEvo.running) {
-      const anyPhotos = roverEvo.candidates.some((c) => c.photos.length > 0);
-      if (anyPhotos) {
-        roverEvo.running = false;
-      } else {
-        finishRunningWaveInstant();
-      }
+      applyExactNextPoses();
+      roverEvo.running = false;
     }
     roverEvo.rejectHumanWave();
-    prevWavePolaroids = null;
     startNextRoverWaveLive();
   });
 
@@ -770,7 +804,8 @@ async function boot() {
       }
     }
 
-    if (stepped && (snapped || roverEvo.step === 12 || roverEvo.step % 6 === 0)) {
+    // Refresh live 128x128 viewfinders smoothly every 4 physics steps (and on every snap)
+    if (stepped && (snapped || roverEvo.step % 4 === 0)) {
       renderUI(null);
     }
 
@@ -866,7 +901,6 @@ async function boot() {
       });
       const summary = roverEvo.finishWave(world);
       state.waveSummary = summary;
-      prevWavePolaroids = summary.polaroids || null;
       prevPoses = captureBotPoses();
       nextPoses = captureBotPoses();
       roverAccum = 0;
@@ -877,7 +911,7 @@ async function boot() {
     humanActionAndRunWaveSync: (botIdx) => {
       clearAutoTimer();
       if (roverEvo.running) finishRunningWaveInstant();
-      if (botIdx >= 0) roverEvo.selectHumanWinner(botIdx);
+      if (botIdx >= 0) roverEvo.selectHumanWinner(botIdx, world);
       else roverEvo.rejectHumanWave();
       runWithDeterministicSensors(() => {
         roverEvo.startWave(world);
@@ -887,7 +921,6 @@ async function boot() {
       });
       const summary = roverEvo.finishWave(world);
       state.waveSummary = summary;
-      prevWavePolaroids = summary.polaroids || null;
       prevPoses = captureBotPoses();
       nextPoses = captureBotPoses();
       roverAccum = 0;
@@ -927,6 +960,12 @@ async function boot() {
               finalBattery: +active.stats.finalBattery.toFixed(3),
             }
           : null,
+        poses: world.fleetState.slice(0, 4).map((b) => ({
+          x: +b.x.toFixed(2),
+          z: +b.z.toFixed(2),
+          h: +b.heading.toFixed(2),
+          alive: b.alive,
+        })),
         polaroids: (active.polaroids || []).map((p) => ({
           hasPhoto: Boolean(p?.img32),
           birdInFrame: Boolean(p?.birdInFrame),
@@ -934,6 +973,12 @@ async function boot() {
           battery: +(p?.battery ?? 0).toFixed(2),
           judge100: +(p?.judge100 ?? 0).toFixed(1),
           origJudge100: +(p?.origJudge100 ?? 0).toFixed(1),
+          poseDelta: p?.framePose
+            ? +Math.hypot(
+                p.framePose.x - world.fleetState[p.botIndex].x,
+                p.framePose.z - world.fleetState[p.botIndex].z
+              ).toFixed(4)
+            : null,
         })),
         telemetryText: telemetryEl.textContent,
       };

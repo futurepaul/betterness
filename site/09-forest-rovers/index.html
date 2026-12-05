@@ -24,26 +24,46 @@
           <aside class="polaroid-dock" aria-label="Rover camera Polaroids">
             <div class="polaroid-dock-head" id="polaroid-dock-head">Wave 1</div>
             <div class="polaroid-stack" id="polaroid-stack">
-              <button type="button" class="polaroid-card" data-bot-idx="0">
-                <span class="pol-top"><i class="pol-dot"></i><span class="pol-id">#1</span></span>
-                <canvas width="128" height="128"></canvas>
-                <span class="pol-cap">—</span>
-              </button>
-              <button type="button" class="polaroid-card" data-bot-idx="1">
-                <span class="pol-top"><i class="pol-dot"></i><span class="pol-id">#2</span></span>
-                <canvas width="128" height="128"></canvas>
-                <span class="pol-cap">—</span>
-              </button>
-              <button type="button" class="polaroid-card" data-bot-idx="2">
-                <span class="pol-top"><i class="pol-dot"></i><span class="pol-id">#3</span></span>
-                <canvas width="128" height="128"></canvas>
-                <span class="pol-cap">—</span>
-              </button>
-              <button type="button" class="polaroid-card" data-bot-idx="3">
-                <span class="pol-top"><i class="pol-dot"></i><span class="pol-id">#4</span></span>
-                <canvas width="128" height="128"></canvas>
-                <span class="pol-cap">—</span>
-              </button>
+              <div class="polaroid-card" data-bot-idx="0">
+                <div class="pol-top">
+                  <span class="pol-id-wrap"><i class="pol-dot"></i><span class="pol-id">#1</span></span>
+                  <button type="button" class="pol-pov-btn" data-pov-idx="0" title="Toggle Rover #1 first-person camera">POV</button>
+                </div>
+                <button type="button" class="pol-main-btn" data-pick-idx="0">
+                  <canvas width="128" height="128"></canvas>
+                  <span class="pol-cap">—</span>
+                </button>
+              </div>
+              <div class="polaroid-card" data-bot-idx="1">
+                <div class="pol-top">
+                  <span class="pol-id-wrap"><i class="pol-dot"></i><span class="pol-id">#2</span></span>
+                  <button type="button" class="pol-pov-btn" data-pov-idx="1" title="Toggle Rover #2 first-person camera">POV</button>
+                </div>
+                <button type="button" class="pol-main-btn" data-pick-idx="1">
+                  <canvas width="128" height="128"></canvas>
+                  <span class="pol-cap">—</span>
+                </button>
+              </div>
+              <div class="polaroid-card" data-bot-idx="2">
+                <div class="pol-top">
+                  <span class="pol-id-wrap"><i class="pol-dot"></i><span class="pol-id">#3</span></span>
+                  <button type="button" class="pol-pov-btn" data-pov-idx="2" title="Toggle Rover #3 first-person camera">POV</button>
+                </div>
+                <button type="button" class="pol-main-btn" data-pick-idx="2">
+                  <canvas width="128" height="128"></canvas>
+                  <span class="pol-cap">—</span>
+                </button>
+              </div>
+              <div class="polaroid-card" data-bot-idx="3">
+                <div class="pol-top">
+                  <span class="pol-id-wrap"><i class="pol-dot"></i><span class="pol-id">#4</span></span>
+                  <button type="button" class="pol-pov-btn" data-pov-idx="3" title="Toggle Rover #4 first-person camera">POV</button>
+                </div>
+                <button type="button" class="pol-main-btn" data-pick-idx="3">
+                  <canvas width="128" height="128"></canvas>
+                  <span class="pol-cap">—</span>
+                </button>
+              </div>
 
               <!-- 5th Polaroid card directly under #4 in Human Editor mode -->
               <button type="button" class="polaroid-card polaroid-card--reroll" id="polaroid-reroll-btn">
@@ -55,7 +75,7 @@
           <div class="rover-bottom-bar">
             <div class="controls-row">
               <button type="button" class="btn-primary" id="next-wave-btn">Finish Wave</button>
-              <span class="human-prompt-pill" id="human-prompt-pill" hidden>Click a Polaroid (#1–#4) to breed next wave — or Re-roll</span>
+              <span class="human-hint-text" id="human-prompt-pill" hidden>Pick the best Polaroid on the right →</span>
               <button type="button" class="btn-quiet" id="auto-run-btn" aria-pressed="false" hidden>Auto-Run</button>
               <button type="button" class="btn-quiet" id="pov-btn" aria-pressed="false">Rover POV</button>
               <button type="button" class="btn-quiet" id="reset-btn">Reset</button>

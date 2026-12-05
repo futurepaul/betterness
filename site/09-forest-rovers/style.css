@@ -195,10 +195,10 @@ html[data-embed="1"] .rover-index-pill {
 /* 2. Right-edge floating Polaroid Stack */
 .polaroid-dock {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  bottom: 14px;
-  width: 142px;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: 154px;
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -217,7 +217,7 @@ html[data-embed="1"] .rover-index-pill {
   align-self: center;
   padding: 3px 11px;
   border-radius: 999px;
-  background: rgba(246, 242, 234, 0.86);
+  background: rgba(246, 242, 234, 0.88);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(45, 36, 26, 0.14);
@@ -242,7 +242,7 @@ html[data-embed="1"] .rover-index-pill {
   pointer-events: auto;
   width: 100%;
   padding: 5px 6px 5px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid rgba(45, 36, 26, 0.18);
   background: rgba(253, 252, 249, 0.96);
   backdrop-filter: blur(8px);
@@ -251,23 +251,14 @@ html[data-embed="1"] .rover-index-pill {
   font-family: var(--font-sans);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  align-items: stretch;
+  gap: 4px;
   box-shadow: 0 6px 18px rgba(16, 20, 16, 0.22);
   transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
 }
 
-.polaroid-card:disabled {
-  cursor: default;
-  opacity: 1;
-}
-
-.polaroid-card.is-clickable {
-  cursor: pointer;
-}
-
 .polaroid-card.is-human-pick {
-  border-color: rgba(184, 123, 30, 0.42);
+  border-color: rgba(184, 123, 30, 0.45);
   box-shadow: 0 0 0 1px rgba(184, 123, 30, 0.18), 0 6px 18px rgba(16, 20, 16, 0.22);
 }
 
@@ -275,7 +266,7 @@ html[data-embed="1"] .rover-index-pill {
   border-color: var(--accent);
   background: #FFFDF9;
   transform: translateY(-1px);
-  box-shadow: 0 0 0 1.5px rgba(184, 123, 30, 0.42), 0 10px 24px rgba(16, 20, 16, 0.30);
+  box-shadow: 0 0 0 1.5px rgba(184, 123, 30, 0.44), 0 10px 24px rgba(16, 20, 16, 0.30);
 }
 
 .polaroid-card.is-winner {
@@ -293,6 +284,7 @@ html[data-embed="1"] .rover-index-pill {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 4px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
@@ -300,17 +292,73 @@ html[data-embed="1"] .rover-index-pill {
   line-height: 1;
 }
 
+.pol-id-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .pol-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
+}
+
+.pol-pov-btn {
+  appearance: none;
+  border: 1px solid rgba(45, 36, 26, 0.16);
+  background: rgba(246, 242, 234, 0.85);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.pol-pov-btn:hover {
+  background: #FFFDF9;
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #1d4ed8;
+}
+
+.pol-pov-btn.is-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.pol-main-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pol-main-btn:disabled {
+  cursor: default;
 }
 
 .polaroid-card canvas {
-  width: clamp(62px, 10.5vh, 84px);
-  height: clamp(62px, 10.5vh, 84px);
-  border-radius: 3px;
+  width: clamp(72px, 11.4vh, 96px);
+  height: clamp(72px, 11.4vh, 96px);
+  border-radius: 4px;
   background: #0B0F17;
   display: block;
 }
@@ -321,23 +369,39 @@ html[data-embed="1"] .rover-index-pill {
   font-size: 9.5px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  height: 13px;
-  line-height: 13px;
+  height: 18px;
+  line-height: 18px;
   color: var(--ink-muted);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.polaroid-card.is-clickable .pol-cap .stamp-pick {
-  color: var(--accent);
+.polaroid-card .pol-cap .stamp-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(184, 123, 30, 0.14);
+  border: 1px solid rgba(184, 123, 30, 0.34);
+  color: #8f5c0d;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.01em;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
-.polaroid-card.is-clickable:hover .pol-cap .stamp-pick {
-  color: #8f5c0d;
+.polaroid-card:hover .pol-cap .stamp-pick {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFDF8;
 }
 
 /* 5th Polaroid Card: "None of these · Re-roll" directly under #4 (Reserved Slot Height) */
@@ -421,7 +485,7 @@ html[data-embed="1"] .rover-index-pill {
 
 .rover-bottom-bar .btn-primary[hidden],
 .rover-bottom-bar .btn-quiet[hidden],
-.human-prompt-pill[hidden] {
+.human-hint-text[hidden] {
   display: none !important;
 }
 
@@ -429,20 +493,18 @@ html[data-embed="1"] .rover-index-pill {
   transform: none;
 }
 
-.human-prompt-pill {
+.human-hint-text {
   height: 30px;
-  padding: 0 13px;
-  border-radius: 999px;
-  background: rgba(184, 123, 30, 0.12);
-  border: 1px solid rgba(184, 123, 30, 0.30);
+  padding: 0 8px 0 4px;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
+  user-select: none;
 }
 
 .rover-bottom-bar .btn-quiet {
@@ -538,9 +600,9 @@ html[data-embed="1"] .rover-index-pill {
     width: min(560px, calc(100vw - 304px));
     padding: 6px 14px 7px;
   }
-  .human-prompt-pill {
+  .human-hint-text {
     font-size: 11px;
-    padding: 0 10px;
+    padding: 0 4px;
   }
 }
 
@@ -678,11 +740,11 @@ html[data-embed="1"] .rover-index-pill {
     font-size: 11px;
   }
 
-  .human-prompt-pill {
+  .human-hint-text {
     height: 28px;
-    padding: 0 9px;
-    font-size: 10px;
-    max-width: 196px;
+    padding: 0 4px;
+    font-size: 10.5px;
+    max-width: 176px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
