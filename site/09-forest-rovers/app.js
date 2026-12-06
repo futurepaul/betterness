@@ -120,6 +120,7 @@ async function boot() {
   const pickerMount = document.getElementById('strategy-picker-mount');
   const viewportEl = document.getElementById('forest-viewport');
   const canvas = document.getElementById('forest-canvas');
+  const dockEl = document.querySelector('.polaroid-dock');
   const dockHeadEl = document.getElementById('polaroid-dock-head');
   const cards = Array.from(document.querySelectorAll('.polaroid-card[data-bot-idx]'));
   const rerollCardBtn = document.getElementById('polaroid-reroll-btn');
@@ -129,6 +130,82 @@ async function boot() {
   const povBtn = document.getElementById('pov-btn');
   const resetBtn = document.getElementById('reset-btn');
   const telemetryEl = document.getElementById('telemetry-line');
+  const loupeEl = document.getElementById('polaroid-loupe');
+  const loupeDotEl = document.getElementById('loupe-dot');
+  const loupeIdEl = document.getElementById('loupe-id');
+  const loupeHintEl = document.getElementById('loupe-hint');
+  const loupeCanvas = document.getElementById('loupe-canvas');
+  const loupeCapEl = document.getElementById('loupe-cap');
+  let hoveredBot = -1;
+
+  function hideLoupe() {
+    hoveredBot = -1;
+    if (loupeEl) loupeEl.hidden = true;
+  }
+
+  function syncLoupe() {
+    if (!loupeEl || !loupeCanvas) return;
+    if (hoveredBot < 0 || hoveredBot >= 4 || state.povBot >= 0) {
+      loupeEl.hidden = true;
+      return;
+    }
+    const card = cards[hoveredBot];
+    const srcCvs = card?.querySelector('canvas');
+    if (!card || !srcCvs) {
+      loupeEl.hidden = true;
+      return;
+    }
+    const lctx = loupeCanvas.getContext('2d');
+    if (lctx) {
+      lctx.imageSmoothingEnabled = true;
+      lctx.clearRect(0, 0, loupeCanvas.width, loupeCanvas.height);
+      lctx.drawImage(srcCvs, 0, 0, loupeCanvas.width, loupeCanvas.height);
+    }
+    const botState = world?.fleetState?.[hoveredBot];
+    const isDead = Boolean(botState && !botState.alive);
+    if (loupeDotEl) loupeDotEl.style.background = FLEET_COLORS[hoveredBot] || '#3b82f6';
+    const idText = card.querySelector('.pol-id')?.textContent || `#${hoveredBot + 1}`;
+    if (loupeIdEl) loupeIdEl.textContent = `Rover ${idText}`;
+    if (loupeHintEl) {
+      if (state.mode === 'human') {
+        loupeHintEl.textContent = isDead
+          ? botState.deathCause === 'pond'
+            ? 'Drowned · click to pick'
+            : 'Dead · click to pick'
+          : 'Click to pick';
+      } else {
+        loupeHintEl.textContent = 'Click for POV';
+      }
+    }
+    if (loupeCapEl) {
+      if (state.mode === 'human') {
+        const waveNum = state.waveSummary?.gen || (roverEvo ? roverEvo.gen + 1 : 1);
+        if (isDead) {
+          loupeCapEl.textContent = botState.deathCause === 'pond' ? 'Drowned in pond' : 'Out of battery';
+        } else {
+          loupeCapEl.textContent = roverEvo?.running ? `Wave ${waveNum} · Live viewfinder` : `Wave ${waveNum} · Final photo`;
+        }
+        loupeCapEl.hidden = false;
+      } else {
+        const capText = card.querySelector('.pol-cap')?.textContent || '';
+        loupeCapEl.textContent = capText;
+        loupeCapEl.hidden = !capText;
+      }
+    }
+
+    // Position cleanly to the left of .polaroid-dock and clamp vertically between top & bottom pills
+    loupeEl.hidden = false;
+    const frameRect = viewportEl.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const dockRect = dockEl ? dockEl.getBoundingClientRect() : cardRect;
+    const rightOffset = Math.max(148, Math.round(frameRect.right - dockRect.left + 14));
+    loupeEl.style.right = `${rightOffset}px`;
+    const loupeH = loupeEl.offsetHeight || 312;
+    const minTop = 64;
+    const maxTop = Math.max(minTop, frameRect.height - loupeH - 78);
+    const desiredTop = cardRect.top - frameRect.top + (cardRect.height - loupeH) * 0.5;
+    loupeEl.style.top = `${Math.round(clamp(desiredTop, minTop, maxTop))}px`;
+  }
 
   cards.forEach((card, i) => {
     const dot = card.querySelector('.pol-dot');
@@ -260,7 +337,9 @@ async function boot() {
   function setPovBot(nextIdx) {
     const normalized = Number.isInteger(nextIdx) && nextIdx >= 0 && nextIdx < 4 ? nextIdx : -1;
     state.povBot = normalized;
-    if (state.povBot < 0) {
+    if (state.povBot >= 0) {
+      hideLoupe();
+    } else {
       syncOverviewCamera();
     }
     updatePovButtonUI();
@@ -360,16 +439,21 @@ async function boot() {
 
   function drawPlaceholderCanvas(cvs, line1, line2, color = 'rgba(248, 250, 252, 0.68)') {
     const ctx = cvs.getContext('2d');
+    const w = cvs.width;
+    const h = cvs.height;
+    const fontPx = Math.max(13, Math.round(w * 0.105));
+    const offset = Math.round(fontPx * 0.68);
     ctx.fillStyle = '#0B0F17';
-    ctx.fillRect(0, 0, cvs.width, cvs.height);
+    ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = color;
-    ctx.font = '700 13px sans-serif';
+    ctx.font = `700 ${fontPx}px sans-serif`;
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     if (line2) {
-      ctx.fillText(line1, cvs.width / 2, cvs.height / 2 - 4);
-      ctx.fillText(line2, cvs.width / 2, cvs.height / 2 + 14);
+      ctx.fillText(line1, w / 2, h / 2 - offset);
+      ctx.fillText(line2, w / 2, h / 2 + offset);
     } else {
-      ctx.fillText(line1, cvs.width / 2, cvs.height / 2 + 5);
+      ctx.fillText(line1, w / 2, h / 2);
     }
   }
 
@@ -569,6 +653,8 @@ async function boot() {
         telemetryEl.innerHTML = `Wave ${waveNum} · ${clicks} human pick${clicks === 1 ? '' : 's'} · Birds in frame: <strong>${birds}/4</strong>`;
       }
     }
+
+    if (hoveredBot >= 0) syncLoupe();
   }
 
   function startNextRoverWaveLive() {
@@ -627,6 +713,7 @@ async function boot() {
   function switchStrategy(mode, { seed, autoRun } = {}) {
     const resolvedSeed = seed !== undefined ? seed : defaultSeedForMode(mode);
     clearAutoTimer();
+    hideLoupe();
     invalidateCardCache();
     totalElapsed = 0;
     roverAccum = 0;
@@ -750,13 +837,18 @@ async function boot() {
       });
     }
 
-    card.addEventListener('pointerenter', () => {
+    card.addEventListener('pointerenter', (e) => {
       const winIdx = state.waveSummary?.winnerIndex ?? -1;
       world.setFleetHighlight({ winnerIndex: winIdx, hoveredIndex: idx });
+      if (e.pointerType !== 'touch') {
+        hoveredBot = idx;
+        syncLoupe();
+      }
     });
     card.addEventListener('pointerleave', () => {
       const winIdx = state.waveSummary?.winnerIndex ?? -1;
       world.setFleetHighlight({ winnerIndex: winIdx, hoveredIndex: -1 });
+      if (hoveredBot === idx) hideLoupe();
     });
   });
 

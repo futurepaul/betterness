@@ -30,7 +30,7 @@
                   <button type="button" class="pol-pov-btn" data-pov-idx="0" title="Toggle Rover #1 first-person camera">POV</button>
                 </div>
                 <button type="button" class="pol-main-btn" data-pick-idx="0">
-                  <canvas width="128" height="128"></canvas>
+                  <canvas width="256" height="256"></canvas>
                   <span class="pol-cap">—</span>
                 </button>
               </div>
@@ -40,7 +40,7 @@
                   <button type="button" class="pol-pov-btn" data-pov-idx="1" title="Toggle Rover #2 first-person camera">POV</button>
                 </div>
                 <button type="button" class="pol-main-btn" data-pick-idx="1">
-                  <canvas width="128" height="128"></canvas>
+                  <canvas width="256" height="256"></canvas>
                   <span class="pol-cap">—</span>
                 </button>
               </div>
@@ -50,7 +50,7 @@
                   <button type="button" class="pol-pov-btn" data-pov-idx="2" title="Toggle Rover #3 first-person camera">POV</button>
                 </div>
                 <button type="button" class="pol-main-btn" data-pick-idx="2">
-                  <canvas width="128" height="128"></canvas>
+                  <canvas width="256" height="256"></canvas>
                   <span class="pol-cap">—</span>
                 </button>
               </div>
@@ -60,7 +60,7 @@
                   <button type="button" class="pol-pov-btn" data-pov-idx="3" title="Toggle Rover #4 first-person camera">POV</button>
                 </div>
                 <button type="button" class="pol-main-btn" data-pick-idx="3">
-                  <canvas width="128" height="128"></canvas>
+                  <canvas width="256" height="256"></canvas>
                   <span class="pol-cap">—</span>
                 </button>
               </div>
@@ -71,6 +71,16 @@
               </button>
             </div>
           </aside>
+
+          <!-- Large hover preview Polaroid floating cleanly beside the hovered card -->
+          <div class="polaroid-loupe" id="polaroid-loupe" aria-hidden="true" hidden>
+            <div class="loupe-top">
+              <span class="pol-id-wrap"><i class="pol-dot" id="loupe-dot"></i><span class="loupe-id" id="loupe-id">Rover #1</span></span>
+              <span class="loupe-hint" id="loupe-hint"></span>
+            </div>
+            <canvas id="loupe-canvas" width="256" height="256"></canvas>
+            <div class="loupe-cap" id="loupe-cap"></div>
+          </div>
 
           <div class="rover-bottom-bar">
             <div class="controls-row">

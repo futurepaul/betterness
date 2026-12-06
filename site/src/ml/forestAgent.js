@@ -819,6 +819,7 @@ export class ForestFleetEvolution {
       trail: [{ x: initObs[idx].pos.x, z: initObs[idx].pos.z }],
       wmErrLateSum: 0,
       surpLateSum: 0,
+      surpRecent: [],
       lateCount: 0,
       battSum: initObs[idx].battery,
       battCount: 1,
@@ -870,6 +871,11 @@ export class ForestFleetEvolution {
       }
       if (obs.telemetry?.birdInFrame) c.birdVisibleSteps += 1;
 
+      if (obs.alive) {
+        c.surpRecent.push(obs.extSurprise);
+        if (c.surpRecent.length > 8) c.surpRecent.shift();
+      }
+
       if (isLate) {
         c.wmErrLateSum += obs.worldModelErr;
         c.surpLateSum += obs.extSurprise;
@@ -907,19 +913,28 @@ export class ForestFleetEvolution {
   }
 
   _scoreCandidate(c) {
-    if (this.mode !== 'survival' && this.mode !== 'human' && !c.lastObs?.alive) {
-      return -20;
-    }
     const lateN = Math.max(1, c.lateCount);
     const lateWmErr = c.wmErrLateSum / lateN;
     const lateSurp = c.surpLateSum / lateN;
     const meanBatt = c.battSum / Math.max(1, c.battCount);
 
+    if (this.mode === 'curiosity') {
+      if (!c.lastObs?.alive) {
+        // Dead rovers stop experiencing surprise, so their final-window sensory surprise
+        // scores at half strength: enough to register discovering the noisy pond on Wave 1,
+        // while always losing to a surviving shoreline rover on Wave 2+.
+        const recN = c.surpRecent.length;
+        const recMean = recN > 0 ? c.surpRecent.reduce((a, v) => a + v, 0) / recN : 0;
+        return recMean * 45;
+      }
+      return lateSurp * 100;
+    }
+    if (this.mode !== 'survival' && this.mode !== 'human' && !c.lastObs?.alive) {
+      return -20;
+    }
+
     if (this.mode === 'world_model') {
       return clamp((1 - lateWmErr / 0.10) * 100, 0, 100);
-    }
-    if (this.mode === 'curiosity') {
-      return lateSurp * 100;
     }
     if (this.mode === 'survival') {
       return (c.stepsAlive / EPISODE_STEPS) * 50 + c.finalBattery * 40 + meanBatt * 10;
@@ -1162,7 +1177,7 @@ export class ForestFleetEvolution {
       this.mode === 'self_judge' ||
       !Number.isFinite(this.bestScoreSeen) ||
       winner.score >= this.bestScoreSeen * 0.55;
-    const promotedChallenger = winner.index !== 0 && winnerAlive && notCatastrophic;
+    const promotedChallenger = winner.index !== 0 && (winnerAlive || this.gen === 0) && notCatastrophic;
     const wasPostInitGen = this.gen >= 1;
     this.gen += 1;
     if (winnerAlive && winner.score > this.bestScoreSeen) {
@@ -1224,6 +1239,12 @@ export class ForestFleetEvolution {
       world.setFleetHighlight({ winnerIndex: winner.index, hoveredIndex: -1 });
     }
 
+    const winnerLateSurp = winner.lastObs?.alive
+      ? winner.surpLateSum / lateN
+      : winner.surpRecent.length > 0
+        ? winner.surpRecent.reduce((a, v) => a + v, 0) / winner.surpRecent.length
+        : winner.surpLateSum / lateN;
+
     this.lastSummary = {
       gen: this.gen,
       mode: this.mode,
@@ -1244,7 +1265,7 @@ export class ForestFleetEvolution {
         nearPondFrac: winner.nearPondLate / lateN,
         onChargerFrac: winner.onChargerLate / lateN,
         lateWmErr: winner.wmErrLateSum / lateN,
-        lateSurp: winner.surpLateSum / lateN,
+        lateSurp: winnerLateSurp,
         finalBattery: winner.finalBattery,
         stepsAlive: winner.stepsAlive,
       },

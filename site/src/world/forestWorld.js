@@ -29,7 +29,7 @@ export const FLEET_COLORS = [
 const PANO_TILE_W = 24;
 const PANO_TILE_H = 16;
 const PANO_W = PANO_TILE_W * 4;
-const PREVIEW_SIZE = 128;
+const PREVIEW_SIZE = 256;
 
 const ROBOT_BOUND = 9.5;
 const ROBOT_RADIUS = 0.38;
@@ -3030,7 +3030,6 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
   function resolveFleetSeparation() {
     const minSep = ROBOT_RADIUS * 2 + 0.08;
     const minSepSq = minSep * minSep;
-    const safePondR = POND_RADIUS * 0.58;
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 0; i < activeFleetCount; i++) {
         const a = fleetState[i];
@@ -3044,8 +3043,6 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
             const nx = dist > 1e-4 ? dx / dist : Math.cos((i + j + 1) * 1.3);
             const nz = dist > 1e-4 ? dz / dist : Math.sin((i + j + 1) * 1.3);
             const halfPush = 0.5 * (minSep - dist);
-            const aWasSafe = Math.hypot(a.x - landmarks.pond.x, a.z - landmarks.pond.z) >= safePondR;
-            const bWasSafe = Math.hypot(b.x - landmarks.pond.x, b.z - landmarks.pond.z) >= safePondR;
             if (a.alive && b.alive) {
               a.x -= nx * halfPush;
               a.z -= nz * halfPush;
@@ -3057,27 +3054,6 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
             } else if (b.alive) {
               b.x += nx * halfPush * 2;
               b.z += nz * halfPush * 2;
-            }
-            // Never let neighbor separation push a dry shoreline rover inward into the deep pond drown zone
-            if (a.alive && aWasSafe) {
-              const pdx = a.x - landmarks.pond.x;
-              const pdz = a.z - landmarks.pond.z;
-              const pd = Math.hypot(pdx, pdz);
-              if (pd < safePondR) {
-                const inv = pd > 1e-4 ? safePondR / pd : 1;
-                a.x = landmarks.pond.x + (pd > 1e-4 ? pdx * inv : safePondR);
-                a.z = landmarks.pond.z + (pd > 1e-4 ? pdz * inv : 0);
-              }
-            }
-            if (b.alive && bWasSafe) {
-              const pdx = b.x - landmarks.pond.x;
-              const pdz = b.z - landmarks.pond.z;
-              const pd = Math.hypot(pdx, pdz);
-              if (pd < safePondR) {
-                const inv = pd > 1e-4 ? safePondR / pd : 1;
-                b.x = landmarks.pond.x + (pd > 1e-4 ? pdx * inv : safePondR);
-                b.z = landmarks.pond.z + (pd > 1e-4 ? pdz * inv : 0);
-              }
             }
           }
         }
@@ -3756,7 +3732,7 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
         bot.chargeRate = distChargerNow <= landmarks.charger.radius ? fleetPhysics.chargeRate : 0.0;
 
         const distPondNow = Math.hypot(bot.x - landmarks.pond.x, bot.z - landmarks.pond.z);
-        if (distPondNow < POND_RADIUS * 0.34) {
+        if (distPondNow < POND_RADIUS * 0.72) {
           bot.battery = 0;
           bot.alive = false;
           bot.chargeRate = 0;
@@ -3790,6 +3766,18 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
 
     resolveFleetSeparation();
     for (let i = 0; i < activeFleetCount; i++) {
+      const bot = fleetState[i];
+      if (bot.alive) {
+        const distPondPost = Math.hypot(bot.x - landmarks.pond.x, bot.z - landmarks.pond.z);
+        if (distPondPost < POND_RADIUS * 0.72) {
+          bot.battery = 0;
+          bot.alive = false;
+          bot.chargeRate = 0;
+          bot.deathCause = 'pond';
+          snapRequests[i] = false;
+          motions[i] = { throttle: 0, turn: 0 };
+        }
+      }
       syncBotRig(i);
     }
 
