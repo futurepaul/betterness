@@ -41,6 +41,33 @@ window.addEventListener('message', (e) => {
   }
 });
 
+function wakeOnDirectInteraction() {
+  if (!document.hidden && !isEmbedVisible) {
+    isEmbedVisible = true;
+    resumeLoop();
+  }
+}
+
+window.addEventListener('pointerdown', wakeOnDirectInteraction, { passive: true });
+window.addEventListener('wheel', wakeOnDirectInteraction, { passive: true });
+window.addEventListener('keydown', wakeOnDirectInteraction, { passive: true });
+
+if (IS_EMBED && typeof IntersectionObserver !== 'undefined') {
+  const selfIo = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const nowVis = entry.isIntersecting && entry.intersectionRatio >= 0.01;
+        if (nowVis && !isEmbedVisible && !document.hidden) {
+          isEmbedVisible = true;
+          resumeLoop();
+        }
+      }
+    },
+    { threshold: [0, 0.01, 0.15] }
+  );
+  selfIo.observe(document.documentElement);
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pauseLoop();
   else if (isEmbedVisible) resumeLoop();
@@ -160,6 +187,7 @@ async function boot() {
     autoRun: false,
     autoRunStopAtWave: null,
     povBot: -1, // -1 = Overview; 0..3 = onboard bumper camera of Rover #1..#4
+    lastPickedBot: -1,
     waveSummary: null,
   };
 
@@ -167,6 +195,8 @@ async function boot() {
   let roverAccum = 0;
   let totalElapsed = 0;
   let autoTimer = null;
+  let bredFlashTimer = null;
+  let lastHumanClickMs = -1e9;
   let pendingAutoNextWave = false;
   let prevPoses = Array.from({ length: 4 }, () => ({ x: 0, z: 0, h: 0, p: 0, spin: 0 }));
   let nextPoses = Array.from({ length: 4 }, () => ({ x: 0, z: 0, h: 0, p: 0, spin: 0 }));
@@ -401,9 +431,10 @@ async function boot() {
         state.mode === 'survival' &&
         ((!isLive && !p?.img32) || (isLive && curStep >= 16 && (p?.snapsTaken ?? 0) === 0));
 
+      const isHumanChamp = isHumanMode && i === 0 && state.lastPickedBot >= 0 && !roverEvo.lastWaveRejected;
       card.classList.add('is-clickable');
       card.classList.toggle('is-human-pick', isHumanMode && awaitingHuman);
-      card.classList.toggle('is-winner', Boolean(p?.isWinner));
+      card.classList.toggle('is-winner', Boolean(p?.isWinner) || isHumanChamp);
       card.classList.toggle('is-pov-active', isPovHere);
 
       if (povChip) {
@@ -423,7 +454,7 @@ async function boot() {
             : `Click to view Rover #${i + 1} first-person POV`;
       }
 
-      idEl.textContent = p?.isWinner ? `#${i + 1} ★` : `#${i + 1}`;
+      idEl.textContent = p?.isWinner || isHumanChamp ? `#${i + 1} ★` : `#${i + 1}`;
 
       // Render crisp 128x128 Polaroid canvas (cached by render key so POV/hover never re-renders or stalls GPU!)
       if (isDead) {
@@ -527,6 +558,8 @@ async function boot() {
         telemetryEl.innerHTML = `Wave ${waveNum} · Re-rolled · Pick a Polaroid or <strong>Re-roll</strong> · Birds <strong>${birds}/4</strong>`;
       } else if (clicks === 0) {
         telemetryEl.innerHTML = `Wave ${waveNum} · Pick the best Polaroid or <strong>Re-roll</strong> · Birds <strong>${birds}/4</strong>`;
+      } else if (state.lastPickedBot >= 0) {
+        telemetryEl.innerHTML = `Wave ${waveNum} · Bred from <strong>#${state.lastPickedBot + 1}</strong> (${clicks} pick${clicks === 1 ? '' : 's'}) · Birds in frame: <strong>${birds}/4</strong>`;
       } else {
         telemetryEl.innerHTML = `Wave ${waveNum} · ${clicks} human pick${clicks === 1 ? '' : 's'} · Birds in frame: <strong>${birds}/4</strong>`;
       }
@@ -595,6 +628,8 @@ async function boot() {
     state.mode = mode;
     state.seed = resolvedSeed;
     state.povBot = -1;
+    state.lastPickedBot = -1;
+    lastHumanClickMs = -1e9;
 
     if (mode === 'human') {
       state.autoRun = false;
@@ -609,6 +644,8 @@ async function boot() {
     world.setMood('meadow_lab', { instant: true });
     world.setRoversVisible(false);
     world.renderer.shadowMap.autoUpdate = false;
+    world.updateBirds(0);
+    world.updateAmbientMotion(0, 0);
     world.layoutForest(resolvedSeed);
     world.updateBirds(0);
     world.updateAmbientMotion(0, 0);
@@ -678,18 +715,32 @@ async function boot() {
 
     if (mainBtn) {
       mainBtn.addEventListener('click', () => {
+        wakeOnDirectInteraction();
         if (state.mode !== 'human') {
           setPovBot(state.povBot === idx ? -1 : idx);
           return;
         }
+        const nowMs = performance.now();
+        if (roverEvo.humanClicks > 0 && roverEvo.running && roverEvo.step < 3 && nowMs - lastHumanClickMs < 280) {
+          return;
+        }
+        lastHumanClickMs = nowMs;
         clearAutoTimer();
+        const wasRunning = Boolean(roverEvo.running);
         if (roverEvo.running) {
           applyExactNextPoses();
           roverEvo.running = false;
         }
+        state.lastPickedBot = idx;
         runWithDeterministicSensors(() => {
-          roverEvo.selectHumanWinner(idx, world);
+          roverEvo.selectHumanWinner(idx, world, { useLiveCapture: wasRunning });
         });
+        if (bredFlashTimer) clearTimeout(bredFlashTimer);
+        cards.forEach((c, ci) => c.classList.toggle('is-bred-flash', ci === idx || ci === 0));
+        bredFlashTimer = setTimeout(() => {
+          bredFlashTimer = null;
+          cards.forEach((c) => c.classList.remove('is-bred-flash'));
+        }, 420);
         startNextRoverWaveLive();
       });
     }
@@ -706,13 +757,17 @@ async function boot() {
 
   // 5th Polaroid Card: "None of these · Re-roll"
   rerollCardBtn.addEventListener('click', () => {
+    wakeOnDirectInteraction();
     if (state.mode !== 'human') return;
     clearAutoTimer();
     if (roverEvo.running) {
       applyExactNextPoses();
       roverEvo.running = false;
     }
-    roverEvo.rejectHumanWave();
+    state.lastPickedBot = -1;
+    runWithDeterministicSensors(() => {
+      roverEvo.rejectHumanWave(world);
+    });
     startNextRoverWaveLive();
   });
 
@@ -888,6 +943,23 @@ async function boot() {
       setPovBot(botIdx);
       return window.__ROVER_EXHIBIT__.getDiagnostics();
     },
+    stepWaveToSync: (targetStep) => {
+      clearAutoTimer();
+      pauseLoop();
+      runWithDeterministicSensors(() => {
+        if (!roverEvo.running) roverEvo.startWave(world);
+        else applyExactNextPoses();
+        while (roverEvo.step < targetStep && roverEvo.step < EPISODE_STEPS) {
+          roverEvo.stepWave(world, ROVER_PHYSICS_DT);
+        }
+      });
+      prevPoses = captureBotPoses();
+      nextPoses = captureBotPoses();
+      roverAccum = 0;
+      renderUI(null);
+      renderViewportNow();
+      return window.__ROVER_EXHIBIT__.getDiagnostics();
+    },
     completeWaveSync: () => {
       clearAutoTimer();
       state.autoRun = false;
@@ -911,8 +983,17 @@ async function boot() {
     humanActionAndRunWaveSync: (botIdx) => {
       clearAutoTimer();
       if (roverEvo.running) finishRunningWaveInstant();
-      if (botIdx >= 0) roverEvo.selectHumanWinner(botIdx, world);
-      else roverEvo.rejectHumanWave();
+      if (botIdx >= 0) {
+        state.lastPickedBot = botIdx;
+        runWithDeterministicSensors(() => {
+          roverEvo.selectHumanWinner(botIdx, world, { useLiveCapture: false });
+        });
+      } else {
+        state.lastPickedBot = -1;
+        runWithDeterministicSensors(() => {
+          roverEvo.rejectHumanWave(world);
+        });
+      }
       runWithDeterministicSensors(() => {
         roverEvo.startWave(world);
         while (roverEvo.step < EPISODE_STEPS) {

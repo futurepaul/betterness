@@ -85,6 +85,11 @@ export function sanitizeOnboardObs(rawObs) {
   };
 }
 
+// Neutral open-meadow 32x32 pixel signature baseline (sunlit grass + pine treeline, no landmark)
+const HUMAN_SIG_BASELINE = Float32Array.from([
+  0.28, 0.16, 0.02, 0.02, 0.02, 0.18, 0.02, 0.15, 0.45, 0.10,
+]);
+
 // Strictly pixel-derived 10-float visual signature from a 32x32 RGB Polaroid
 export function extractPhotoSignature(img32) {
   const feat = new Float32Array(10);
@@ -102,6 +107,8 @@ export function extractPhotoSignature(img32) {
   let skyFrac = 0;
 
   for (let y = 0; y < 32; y++) {
+    const isBelowZenith = y >= 10;
+    const isGroundOrMid = y >= 6;
     for (let x = 0; x < 32; x++) {
       const i = (y * 32 + x) * 3;
       const r = img32[i];
@@ -112,17 +119,35 @@ export function extractPhotoSignature(img32) {
       const mn = Math.min(r, g, b);
       lumSum += lum;
       satSum += mx - mn;
-      if (lum < 0.10) darkFrac += 1;
-      if (r > 0.68 && g > 0.48 && b < 0.36 && r - b > 0.36) goldSum += r - b;
-      if (g > 0.44 && b > 0.44 && r < 0.38 && (g + b) * 0.5 - r > 0.18 && Math.abs(g - b) < 0.24) {
+      if (lum < 0.10) {
+        darkFrac += 1.0;
+      }
+      if (isGroundOrMid && r > 0.68 && g > 0.48 && b < 0.36 && r - b > 0.36) {
+        goldSum += r - b;
+      }
+      if (
+        isBelowZenith &&
+        g > 0.44 &&
+        b > 0.44 &&
+        r < 0.38 &&
+        (g + b) * 0.5 - r > 0.18 &&
+        Math.abs(g - b) < 0.24
+      ) {
         aquaSum += (g + b) * 0.5 - r;
       }
-      if (b > 0.46 && r < 0.27 && b - r > 0.32 && b - g > 0.15) cobaltSum += b - r;
+      // Royal-blue songbird plumage (deep cobalt body below top rim + sunlit sky-blue wings below zenith sky)
+      const isDeepCobaltBird =
+        y >= 3 && b > 0.44 && r < 0.22 && g < b * 0.62 && b - r > 0.34 && b - g > 0.20;
+      const isSunlitWingBird =
+        isBelowZenith && b > 0.48 && r < 0.33 && b - r > 0.33 && b - g > 0.15;
+      if (isDeepCobaltBird || isSunlitWingBird) {
+        cobaltSum += b - r;
+      }
       if (g > r * 1.12 && g > b * 1.14 && lum < 0.60) foliageSum += 1;
       if ((r > 0.62 && b > 0.52 && g < 0.74 && r + b - 2 * g > 0.14) || (r > 0.62 && g < 0.38 && b < 0.36)) {
         floralSum += 1;
       }
-      if (b > 0.68 && g > 0.55 && r > 0.34) skyFrac += 1;
+      if (y < 14 && b > 0.64 && g > 0.50 && r > 0.22) skyFrac += 1;
       if (x < 31) {
         const ni = i + 3;
         edgeSum += (Math.abs(r - img32[ni]) + Math.abs(g - img32[ni + 1]) + Math.abs(b - img32[ni + 2])) / 3;
@@ -133,7 +158,7 @@ export function extractPhotoSignature(img32) {
   feat[1] = clamp((darkFrac / nPx) * 2.2, 0, 1);
   feat[2] = clamp((goldSum / nPx) * 6.5, 0, 1);
   feat[3] = clamp((aquaSum / nPx) * 6.0, 0, 1);
-  feat[4] = clamp((cobaltSum / nPx) * 55.0, 0, 1);
+  feat[4] = clamp((cobaltSum / nPx) * 44.0, 0, 1);
   feat[5] = clamp((foliageSum / nPx) * 0.30, 0, 1);
   feat[6] = clamp((floralSum / nPx) * 6.0, 0, 1);
   feat[7] = clamp((edgeSum / nPx) * 3.0, 0, 1);
@@ -466,58 +491,88 @@ export class ForestFleetEvolution {
     this.lastSummary = null;
   }
 
-  // Strictly pixel-derived human preference distillation from clicked vs unclicked 32x32 Polaroids
-  _makeHumanPrefProposal(baseWeights, { strength = 0.95, decayOld = 0.76, sigma = 0.08, addBrake = true } = {}) {
-    const w = mutateWeights(baseWeights, sigma, this.rng, { sparseRate: 0.22 });
-    const salOutOff = SAL_IN * SAL_HID + SAL_HID;
-    for (let h = 2; h < SAL_HID; h++) {
-      w[salOutOff + h] *= decayOld;
-    }
-    let prefNorm = 0;
+  _dominantHumanChan() {
     let bestChan = -1;
-    let bestVal = 0.25;
-    for (let f = 0; f <= 6; f++) {
-      const chWeight = f === 0 || f === 5 ? 0.25 : 1.0;
+    let bestVal = 0.20;
+    for (let f = 1; f <= 6; f++) {
+      const chWeight = f === 5 ? 0.25 : 1.0;
       const effVal = this.humanPref[f] * chWeight;
-      prefNorm += effVal * effVal;
       if (effVal > bestVal) {
         bestVal = effVal;
         bestChan = f;
       }
     }
+    return bestChan;
+  }
+
+  // Strictly pixel-derived human preference distillation from clicked vs unclicked 32x32 Polaroids
+  _makeHumanPrefProposal(
+    baseWeights,
+    {
+      strength = 1.0,
+      decayOld = 0.62,
+      sigma = 0.05,
+      addBrake = true,
+      brakeBiasOffset = 0.0,
+      pitchTarget = null,
+    } = {}
+  ) {
+    const w = mutateWeights(baseWeights, sigma, this.rng, { sparseRate: 0.22 });
+    const salOutOff = SAL_IN * SAL_HID + SAL_HID;
+    for (let h = 2; h < SAL_HID; h++) {
+      w[salOutOff + h] *= decayOld;
+    }
+    const bestChan = this._dominantHumanChan();
+    let prefNorm = 0;
+    for (let f = 0; f <= 6; f++) {
+      const chWeight = f === 0 || f === 5 ? 0.25 : 1.0;
+      const effVal = this.humanPref[f] * chWeight;
+      prefNorm += effVal * effVal;
+    }
     prefNorm = Math.sqrt(prefNorm + this.humanPref[7] * this.humanPref[7] * 0.25);
     if (prefNorm > 0.10) {
-      const scale = (3.0 * strength) / Math.max(0.85, prefNorm);
+      const scale = (2.85 * strength) / Math.max(0.85, prefNorm);
       const row = 1 * SAL_IN;
       for (let f = 0; f <= 6; f++) {
         const chWeight = f === 0 || f === 5 ? 0.25 : 1.0;
-        w[row + f] = clamp(w[row + f] * 0.28 + this.humanPref[f] * chWeight * scale, -4.5, 4.5);
+        const minNeg = bestChan === 4 && f === 1 ? -0.18 : -0.45;
+        w[row + f] = clamp(w[row + f] * 0.18 + this.humanPref[f] * chWeight * scale, minNeg, 3.8);
       }
-      w[row + 8] = clamp(w[row + 8] * 0.28 + this.humanPref[7] * scale * 0.35, -4.5, 4.5);
-      w[salOutOff + 1] = clamp(w[salOutOff + 1] * 0.25 + 2.6 * strength, -4.5, 4.5);
+      w[row + 8] = clamp(w[row + 8] * 0.18 + this.humanPref[7] * scale * 0.30, -0.35, 2.5);
+      w[salOutOff + 1] = clamp(w[salOutOff + 1] * 0.18 + 2.35 * strength, -4.5, 4.5);
     }
+
+    let out = w;
     if (addBrake && bestChan >= 0) {
-      const brakeInp = bestChan === 1 ? 1 : bestChan === 2 ? 12 : bestChan;
+      // Channel 1 (Dark Cave) steers via directional rock/portal darkness (feat 1) and brakes on
+      // 270-deg panoramic surround darkness (fovea 0) once inside the cave mouth; Channel 2 brakes on solar charge (fovea 12).
+      const brakeInp = bestChan === 1 ? 0 : bestChan === 2 ? 12 : bestChan;
       const braked = mutateWeights(w, 0.0, this.rng, { brakeOnInput: brakeInp });
-      braked[salOutOff + 0] = Math.min(braked[salOutOff + 0], 0.035);
       const hOff = SAL_PARAMS;
       const hBOff = hOff + HEAD_IN * HEAD_HID;
       const bh = HEAD_HID - 1;
-      if (brakeInp === 1) {
-        // Brake cleanly right at the rocky cave archway (high dark-crag fill) instead of 5m away or pitch-black back wall
-        braked[hOff + bh * HEAD_IN + 1] = 5.6;
-        braked[hBOff + bh] = -3.95;
+      if (brakeInp === 0) {
+        braked[hOff + bh * HEAD_IN + 0] = 5.2;
+        braked[hBOff + bh] = -2.45 + brakeBiasOffset * 0.5;
       } else if (brakeInp === 3) {
         // Brake firmly at the pond shoreline so human-bred pond photographers stay dry on the cobble bank
         braked[hOff + bh * HEAD_IN + 3] = 5.8;
-        braked[hBOff + bh] = -2.10;
+        braked[hBOff + bh] = -2.12 + brakeBiasOffset * 0.35;
       } else if (brakeInp === 4) {
         braked[hOff + bh * HEAD_IN + 4] = 5.6;
+        braked[hBOff + bh] = -2.35 + brakeBiasOffset;
+      } else if (brakeInp === 12) {
+        braked[hOff + bh * HEAD_IN + 12] = 5.2;
         braked[hBOff + bh] = -2.45;
       }
-      return braked;
+      out = braked;
     }
-    return w;
+
+    if (pitchTarget !== null) {
+      const hBiasOff = SAL_PARAMS + HEAD_IN * HEAD_HID + HEAD_HID + HEAD_HID * HEAD_OUT;
+      out[hBiasOff + 1] = clamp(pitchTarget, -0.16, 0.16);
+    }
+    return out;
   }
 
   _buildCandidateWeights() {
@@ -526,19 +581,19 @@ export class ForestFleetEvolution {
 
     if (this.mode === 'human') {
       const gen0Probes = [4, 3, 1, 2]; // cobalt(bird), aqua(pond), dark(cave), gold(solar)
-      const brakeForChan = (ch) => (ch === 1 ? 1 : ch === 2 ? 12 : ch);
+      const brakeForChan = (ch) => (ch === 1 ? 0 : ch === 2 ? 12 : ch);
       const tuneHumanBrake = (w, ch) => {
         const hOff = SAL_PARAMS;
         const hBOff = hOff + HEAD_IN * HEAD_HID;
         const bh = HEAD_HID - 1;
         if (ch === 1) {
-          // Drive up close to the rocky Dark Cave entrance arch, then brake before pitch-black interior
-          w[hOff + bh * HEAD_IN + 1] = 5.6;
-          w[hBOff + bh] = -3.95;
+          // Steer toward cave crags (ch=1) and brake smoothly once inside the cave mouth (surround darkness fovea[0])
+          w[hOff + bh * HEAD_IN + 0] = 5.2;
+          w[hBOff + bh] = -2.45;
         } else if (ch === 3) {
           // Brake smoothly right at the cobble shoreline of the sparkling pond (no drowning!)
           w[hOff + bh * HEAD_IN + 3] = 5.8;
-          w[hBOff + bh] = -2.10;
+          w[hBOff + bh] = -2.12;
         }
         return w;
       };
@@ -555,61 +610,85 @@ export class ForestFleetEvolution {
           const w = mutateWeights(cleanBase, 0.055, this.rng, {
             probeFeature: ch,
             probeStrength: ch === 4 ? 1.68 : 1.92,
-            pitchDelta: ((i % 2 === 0 ? 1 : -1) * 0.08),
+            pitchDelta: ((i % 2 === 0 ? 1 : -1) * 0.06),
+            brakeOnInput: brakeForChan(ch),
+          });
+          weightsList[i] = tuneHumanBrake(w, ch);
+        }
+      } else if (this.humanClicks === 0) {
+        for (let i = 0; i < n; i++) {
+          const ch = gen0Probes[i % gen0Probes.length];
+          const w = mutateWeights(this.parentWeights, 0.04, this.rng, {
+            probeFeature: ch,
+            probeStrength: ch === 4 ? 1.62 : 1.95,
+            pitchDelta: ch === 4 ? 0.04 : ch === 1 ? 0.04 : 0.0,
             brakeOnInput: brakeForChan(ch),
           });
           weightsList[i] = tuneHumanBrake(w, ch);
         }
       } else {
-        for (let i = 0; i < n; i++) {
-          if (this.humanClicks === 0) {
-            const ch = gen0Probes[i % gen0Probes.length];
-            const w = mutateWeights(this.parentWeights, 0.04, this.rng, {
-              probeFeature: ch,
-              probeStrength: ch === 4 ? 1.62 : 1.95,
-              pitchDelta: ch === 4 ? 0.04 : ch === 1 ? 0.04 : 0.0,
-              brakeOnInput: brakeForChan(ch),
-            });
-            weightsList[i] = tuneHumanBrake(w, ch);
-          } else if (i === 0) {
-            weightsList[i] = Float32Array.from(this.parentWeights);
-          } else if (i === 1) {
-            const prefW = this._makeHumanPrefProposal(this.parentWeights, {
-              strength: 0.96,
-              decayOld: 0.70,
-              sigma: Math.min(0.09, this.sigma),
-              addBrake: true,
-            });
-            weightsList[i] = mutateWeights(prefW, 0.0, this.rng, {
-              pitchDelta: 0.12,
-              salienceGain: 0.92,
-            });
-          } else if (i === 2) {
-            const cleanBase = createBaseWeights(this.seed + this.gen * 29 + 7);
-            const prefW = this._makeHumanPrefProposal(cleanBase, {
-              strength: 1.02,
-              decayOld: 0.25,
-              sigma: 0.12,
-              addBrake: true,
-            });
-            weightsList[i] = mutateWeights(prefW, 0.0, this.rng, {
-              pitchDelta: -0.10,
-              salienceGain: 0.85,
-            });
-          } else {
-            weightsList[i] = mutateWeights(this.parentWeights, 0.22, this.rng, {
-              sparseRate: 0.44,
-              salienceGain: 0.72,
-              pitchDelta: 0.16,
-              throttleDelta: 0.12,
-            });
+        const bestChan = this._dominantHumanChan();
+        const salOutOff = SAL_IN * SAL_HID + SAL_HID;
+        const hOff = SAL_PARAMS;
+        const hBOff = hOff + HEAD_IN * HEAD_HID;
+        const hBiasOff = hBOff + HEAD_HID + HEAD_HID * HEAD_OUT;
+        const bh = HEAD_HID - 1;
+
+        let parentChanScore = 0;
+        if (bestChan >= 0) {
+          for (let h = 1; h < SAL_HID; h++) {
+            parentChanScore += this.parentWeights[h * SAL_IN + bestChan] * this.parentWeights[salOutOff + h];
           }
         }
+        const parentAligned = bestChan < 0 || parentChanScore >= 1.05;
+        const parentPitch = clamp(this.parentWeights[hBiasOff + 1], -0.06, 0.06);
+        const refBrakeBias = bestChan === 3 ? -2.12 : bestChan === 4 ? -2.35 : -2.45;
+        const chosenBrakeOffset = parentAligned
+          ? clamp(this.parentWeights[hBOff + bh] - refBrakeBias, -0.06, 0.08)
+          : 0.0;
+
+        weightsList[0] = this._makeHumanPrefProposal(this.parentWeights, {
+          strength: 1.06,
+          decayOld: 0.30,
+          sigma: 0.020,
+          addBrake: true,
+          brakeBiasOffset: chosenBrakeOffset,
+          pitchTarget: parentPitch,
+        });
+
+        weightsList[1] = this._makeHumanPrefProposal(weightsList[0], {
+          strength: 1.05,
+          decayOld: 0.40,
+          sigma: Math.min(0.035, this.sigma),
+          addBrake: true,
+          brakeBiasOffset: clamp(chosenBrakeOffset + 0.04, -0.08, 0.10),
+          pitchTarget: clamp(parentPitch + 0.01, -0.05, 0.06),
+        });
+
+        const cleanBaseA = createBaseWeights(this.seed + this.gen * 29 + 7);
+        weightsList[2] = this._makeHumanPrefProposal(cleanBaseA, {
+          strength: 1.08,
+          decayOld: 0.20,
+          sigma: 0.040,
+          addBrake: true,
+          brakeBiasOffset: clamp(chosenBrakeOffset - 0.04, -0.10, 0.08),
+          pitchTarget: clamp(parentPitch - 0.015, -0.06, 0.05),
+        });
+
+        const cleanBaseB = createBaseWeights(this.seed + this.gen * 53 + 19);
+        weightsList[3] = this._makeHumanPrefProposal(cleanBaseB, {
+          strength: 1.05,
+          decayOld: 0.22,
+          sigma: 0.042,
+          addBrake: true,
+          brakeBiasOffset: clamp(chosenBrakeOffset + 0.01, -0.08, 0.10),
+          pitchTarget: clamp(parentPitch, -0.05, 0.06),
+        });
       }
     } else if (this.mode === 'self_judge') {
       if (this.gen === 0) {
         // Wave 1: working bird-photographer fleet with sunlit framing variations
-        const w1Pitch = [0.02, 0.16, 0.12, -0.04];
+        const w1Pitch = [0.02, 0.06, 0.05, -0.02];
         weightsList[0] = Float32Array.from(this.parentWeights);
         for (let i = 1; i < n; i++) {
           weightsList[i] = mutateWeights(this.parentWeights, 0.055, this.rng, {
@@ -621,8 +700,9 @@ export class ForestFleetEvolution {
       } else if (this.promotedCount === 0) {
         // Before a challenger unseats the initial policy: #0 incumbent + 3 sunlit clearing explorers
         weightsList[0] = Float32Array.from(this.parentWeights);
-        const exploreChans = [3, 3, 2];
-        const explorePitches = [0.06, 0.0, 0.16];
+        const exploreChans = [3, 3, 3];
+        const explorePitches = [0.05, 0.02, 0.05];
+        const exploreBrakes = [-2.72, -2.72, -2.58];
         const cleanExplorerBase = createBaseWeights(this.seed);
         for (let k = 0; k < 3; k++) {
           const chan = exploreChans[k];
@@ -633,7 +713,10 @@ export class ForestFleetEvolution {
             sparseRate: 0.20,
             brakeOnInput: chan === 1 ? 0 : chan === 2 ? 12 : chan,
           });
-          if (k === 0) ew[SAL_IN * SAL_HID + SAL_HID] = 0.066;
+          if (chan === 3) {
+            ew[SAL_PARAMS + HEAD_IN * HEAD_HID + (HEAD_HID - 1)] = exploreBrakes[k];
+          }
+          if (k === 0 || k === 2) ew[SAL_IN * SAL_HID + SAL_HID] = 0.066;
           weightsList[1 + k] = ew;
         }
       } else {
@@ -969,12 +1052,12 @@ export class ForestFleetEvolution {
         maxPoolLrScale: 0.75,
       });
     }
-    return this.selfJudge.retrainSelfJudge(top, bottom, this.gen <= 1 ? 24 : 14, {
-      headLr: this.gen <= 1 ? 0.114 : 0.085,
-      backboneScale: this.gen <= 1 ? 0.365 : 0.10,
-      poseDecay: 0.115,
-      maxPoolDecay: 0.70,
-      maxPoolLrScale: 1.0,
+    return this.selfJudge.retrainSelfJudge(top, bottom, this.gen <= 1 ? 22 : 16, {
+      headLr: this.gen <= 1 ? 0.118 : 0.092,
+      backboneScale: this.gen <= 1 ? 0.39 : 0.12,
+      poseDecay: 0.06,
+      maxPoolDecay: 0.32,
+      maxPoolLrScale: 0.70,
     });
   }
 
@@ -1170,14 +1253,16 @@ export class ForestFleetEvolution {
     return this.lastSummary;
   }
 
-  selectHumanWinner(botIndex, world = null) {
+  selectHumanWinner(botIndex, world = null, opts = {}) {
     const chosen = this.candidates[botIndex];
     if (!chosen) return null;
 
-    // If user clicked mid-wave before first snap, capture live onboard frames right now so preference learning still runs honestly!
+    // Always capture the exact live onboard frame when clicked mid-wave (or before first snap) so
+    // preference distillation grades the exact viewfinder image the human saw and clicked — NEVER a stale transit snap!
+    const needLive = Boolean(opts?.useLiveCapture ?? (this.step < EPISODE_STEPS));
     if (world && typeof world.captureLivePhoto === 'function') {
       for (const c of this.candidates) {
-        if (!c.photos.length && c.lastObs?.alive) {
+        if ((needLive || !c.photos.length) && c.lastObs?.alive) {
           const cap = world.captureLivePhoto(c.index);
           if (cap?.img32) {
             c.photos.push({
@@ -1195,83 +1280,105 @@ export class ForestFleetEvolution {
       }
     }
 
+    const prevDom = this._dominantHumanChan();
     this.gen += 1;
     this.humanClicks += 1;
     this.lastWaveRejected = false;
     this.parentWeights = Float32Array.from(chosen.weights);
-    this.sigma = clamp(this.sigma * 0.85, 0.075, 0.30);
+    this.sigma = clamp(this.sigma * 0.88, 0.065, 0.26);
 
     const chosenPhoto = this._pickHumanDisplayPhoto(chosen);
     if (chosenPhoto?.img32) {
       const fPos = extractPhotoSignature(chosenPhoto.img32);
-      const negs = [];
+
+      // 1. Identify positive foreground subject channels relative to neutral forest meadow baseline
+      const posExcess = new Float32Array(10);
+      let chosenDom = -1;
+      let chosenDomExcess = 0.10;
+      for (const j of [1, 2, 3, 4, 6]) {
+        const ex = Math.max(0, fPos[j] - HUMAN_SIG_BASELINE[j]);
+        posExcess[j] = ex;
+        if (ex > chosenDomExcess) {
+          chosenDomExcess = ex;
+          chosenDom = j;
+        }
+      }
+
+      // 2. Decay older preference history (fast pivot if human clicked a new subject; smooth reinforcement if same subject)
+      const switchedSubject = chosenDom >= 0 && prevDom >= 0 && chosenDom !== prevDom;
+      const retention = switchedSubject ? 0.12 : 0.55;
+      if (switchedSubject) {
+        this.humanPairs = [];
+      }
+      for (let j = 0; j < 10; j++) {
+        this.humanPref[j] *= retention;
+      }
+
+      // 3. Reinforce what is genuinely in the chosen photo without letting tiny background slivers hijack the primary subject
+      if (chosenDom >= 0) {
+        this.humanPref[chosenDom] = clamp(
+          this.humanPref[chosenDom] + 2.45 * Math.max(0.32, posExcess[chosenDom]),
+          -5,
+          5
+        );
+        for (const j of [1, 2, 3, 4, 6]) {
+          if (j === chosenDom) continue;
+          if (posExcess[j] >= Math.max(0.18, 0.55 * chosenDomExcess)) {
+            this.humanPref[j] = clamp(this.humanPref[j] + 0.90 * posExcess[j], -5, 5);
+          }
+        }
+      } else {
+        for (let j = 0; j < 10; j++) {
+          const delta = fPos[j] - HUMAN_SIG_BASELINE[j];
+          this.humanPref[j] = clamp(this.humanPref[j] + 0.85 * delta, -5, 5);
+        }
+      }
+
+      // 4. Protected contrast against dissimilar unclicked Polaroids:
+      // NEVER penalize a channel present in the chosen photo just because a close-up sibling had higher pixel fill!
+      const penSum = new Float32Array(10);
+      const penCnt = new Uint8Array(10);
       for (const other of this.candidates) {
         if (other.index === botIndex) continue;
         const op = this._pickHumanDisplayPhoto(other);
         if (!op?.img32) continue;
         const fOther = extractPhotoSignature(op.img32);
-        let d2 = 0;
-        let dotCh = 0;
-        let normP = 0;
-        let normO = 0;
-        for (let j = 0; j < 10; j++) {
-          const diff = fPos[j] - fOther[j];
-          d2 += diff * diff;
-          if (j >= 1 && j <= 6) {
-            dotCh += fPos[j] * fOther[j];
-            normP += fPos[j] * fPos[j];
-            normO += fOther[j] * fOther[j];
-          }
-        }
-        const cosCh = dotCh / Math.max(1e-6, Math.sqrt(normP * normO));
-        // Skip unclicked frames that share the same dominant chromatic subject (e.g. another bluebird shot)
-        if (Math.sqrt(d2) > 0.16 && cosCh < 0.78) {
-          negs.push(fOther);
-        }
-      }
-      if (negs.length) {
-        this.humanPairs.push({ pos: fPos, negs });
-        if (this.humanPairs.length > 8) this.humanPairs.shift();
-        for (let step = 0; step < 32; step++) {
-          const grad = new Float32Array(10);
-          let count = 0;
-          for (const pair of this.humanPairs) {
-            let uPos = 0;
-            for (let j = 0; j < 10; j++) uPos += this.humanPref[j] * pair.pos[j];
-            for (const fNeg of pair.negs) {
-              let uNeg = 0;
-              for (let j = 0; j < 10; j++) uNeg += this.humanPref[j] * fNeg[j];
-              const probLose = 1 / (1 + Math.exp(clamp(uPos - uNeg, -20, 20)));
-              for (let j = 0; j < 10; j++) grad[j] += probLose * (pair.pos[j] - fNeg[j]);
-              count += 1;
-            }
-          }
-          if (count > 0) {
-            for (let j = 0; j < 10; j++) {
-              this.humanPref[j] = clamp(
-                this.humanPref[j] + 0.58 * (grad[j] / count - 0.02 * this.humanPref[j]),
-                -5,
-                5
-              );
-            }
+        for (const j of [1, 2, 3, 4, 6]) {
+          if (j === chosenDom) continue;
+          if (fPos[j] < HUMAN_SIG_BASELINE[j] + 0.10 && fOther[j] > fPos[j] + 0.14) {
+            penSum[j] += fOther[j] - fPos[j];
+            penCnt[j] += 1;
           }
         }
       }
+      for (const j of [1, 2, 3, 4, 6]) {
+        if (penCnt[j] > 0) {
+          const meanDiff = penSum[j] / penCnt[j];
+          this.humanPref[j] = clamp(this.humanPref[j] - 0.68 * meanDiff, -5, 5);
+        }
+      }
+      this.humanPairs.push({ pos: fPos, chosenDom });
+      if (this.humanPairs.length > 6) this.humanPairs.shift();
     }
 
     return {
       gen: this.gen,
       promotedIndex: botIndex,
       humanClicks: this.humanClicks,
+      dominantChan: this._dominantHumanChan(),
       sigma: this.sigma,
     };
   }
 
-  rejectHumanWave() {
+  rejectHumanWave(world = null) {
+    const needLive = this.step < EPISODE_STEPS;
     this.lastRejectedSig.fill(0);
     let validCount = 0;
     for (const c of this.candidates) {
-      const p = this._pickHumanDisplayPhoto(c);
+      let p = !needLive ? this._pickHumanDisplayPhoto(c) : null;
+      if (!p?.img32 && world && typeof world.captureLivePhoto === 'function' && c.lastObs?.alive) {
+        p = world.captureLivePhoto(c.index);
+      }
       if (!p?.img32) continue;
       const f = extractPhotoSignature(p.img32);
       validCount += 1;

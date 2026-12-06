@@ -274,6 +274,12 @@ html[data-embed="1"] .rover-index-pill {
   box-shadow: 0 0 0 1.5px var(--accent), 0 6px 18px rgba(16, 20, 16, 0.22);
 }
 
+.polaroid-card.is-bred-flash {
+  border-color: var(--accent);
+  background: #FFFDF8;
+  box-shadow: 0 0 0 2.5px rgba(184, 123, 30, 0.68), 0 10px 26px rgba(16, 20, 16, 0.28);
+}
+
 .polaroid-card.is-pov-active {
   border-color: #2563eb;
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.52), 0 8px 22px rgba(16, 20, 16, 0.28);

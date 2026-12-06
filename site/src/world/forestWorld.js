@@ -3218,8 +3218,15 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
     heroSetPieces.root.visible = state.heroSet;
   }
 
+  const _savedViewport = new THREE.Vector4();
+  const _savedScissor = new THREE.Vector4();
+
   function renderFleetPanoramas(count, motions) {
     const savedState = setOffscreenSensorVisibility(true);
+    const prevTarget = renderer.getRenderTarget();
+    const prevScissorTest = renderer.getScissorTest();
+    renderer.getViewport(_savedViewport);
+    renderer.getScissor(_savedScissor);
 
     panoRT.scissorTest = true;
     panoRT.viewport.set(0, 0, PANO_W, PANO_TILE_H * count);
@@ -3246,8 +3253,10 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
     panoRT.viewport.set(0, 0, PANO_W, PANO_TILE_H * MAX_FLEET);
     panoRT.scissor.set(0, 0, PANO_W, PANO_TILE_H * MAX_FLEET);
     renderer.readRenderTargetPixels(panoRT, 0, 0, PANO_W, PANO_TILE_H * count, panoPixelBuf);
-    renderer.setRenderTarget(null);
-    renderer.setViewport(0, 0, canvas.clientWidth || width, canvas.clientHeight || height);
+    renderer.setRenderTarget(prevTarget);
+    renderer.setViewport(_savedViewport);
+    renderer.setScissor(_savedScissor);
+    renderer.setScissorTest(prevScissorTest);
 
     restoreOffscreenSensorVisibility(savedState);
 
@@ -3433,12 +3442,19 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
 
   function renderCameraToRgb32(camera, botIdx = 0) {
     const savedState = setOffscreenSensorVisibility(true);
+    const prevTarget = renderer.getRenderTarget();
+    const prevScissorTest = renderer.getScissorTest();
+    renderer.getViewport(_savedViewport);
+    renderer.getScissor(_savedScissor);
 
     renderer.setRenderTarget(robotRT);
     renderer.clear();
     renderer.render(scene, camera);
     renderer.readRenderTargetPixels(robotRT, 0, 0, IMG_SIZE, IMG_SIZE, robotPixelBuf);
-    renderer.setRenderTarget(null);
+    renderer.setRenderTarget(prevTarget);
+    renderer.setViewport(_savedViewport);
+    renderer.setScissor(_savedScissor);
+    renderer.setScissorTest(prevScissorTest);
 
     restoreOffscreenSensorVisibility(savedState);
 
@@ -3830,11 +3846,19 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
         pond.updatePond(pose.simTime, _sunVec, { advanceSparkles: false });
       }
 
+      const prevTarget = renderer.getRenderTarget();
+      const prevScissorTest = renderer.getScissorTest();
+      renderer.getViewport(_savedViewport);
+      renderer.getScissor(_savedScissor);
+
       renderer.setRenderTarget(previewRT);
       renderer.clear();
       renderer.render(scene, robotCamera);
       renderer.readRenderTargetPixels(previewRT, 0, 0, PREVIEW_SIZE, PREVIEW_SIZE, previewPixelBuf);
-      renderer.setRenderTarget(null);
+      renderer.setRenderTarget(prevTarget);
+      renderer.setViewport(_savedViewport);
+      renderer.setScissor(_savedScissor);
+      renderer.setScissorTest(prevScissorTest);
     } finally {
       robotCamera.layers.enable(2);
       restoreAllRobots(prevRobotVis);

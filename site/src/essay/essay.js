@@ -377,6 +377,24 @@ function bootUnifiedEssay() {
     });
   }
 
+  let postResizeVisRaf = null;
+  function refreshMountedVisibilityAfterLayoutShift() {
+    if (postResizeVisRaf !== null) return;
+    postResizeVisRaf = requestAnimationFrame(() => {
+      postResizeVisRaf = null;
+      const vh = window.innerHeight || 900;
+      for (const f of iframes) {
+        if (f.dataset.mounted !== '1') continue;
+        const r = f.getBoundingClientRect();
+        const visiblePx = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+        const h = Math.max(1, r.height);
+        const nextInView = visiblePx > 0 && visiblePx / h >= 0.02;
+        f.dataset.inView = nextInView ? '1' : '0';
+        postVisibility(f);
+      }
+    });
+  }
+
   // Inbound auto-resize height listener matching strictly by event.source
   // Do NOT override full-screen viewport height on iframes marked data-fullscreen="1"!
   window.addEventListener('message', (event) => {
@@ -388,6 +406,7 @@ function bootUnifiedEssay() {
       if (targetIframe.dataset.fullscreen === '1') return;
       const nextH = Math.max(240, Math.ceil(data.height));
       targetIframe.style.height = `${nextH}px`;
+      refreshMountedVisibilityAfterLayoutShift();
     }
   });
 
