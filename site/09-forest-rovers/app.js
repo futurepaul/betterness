@@ -77,18 +77,23 @@ function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
-const off32 = document.createElement('canvas');
-off32.width = IMG_SIZE;
-off32.height = IMG_SIZE;
-const off32Ctx = off32.getContext('2d');
-
 function drawRgb32ToCanvas(rgb32, targetCanvas, smooth = false) {
   if (!rgb32 || !targetCanvas) return;
-  off32Ctx.putImageData(rgbToImageData(rgb32, IMG_SIZE), 0, 0);
   const ctx = targetCanvas.getContext('2d');
+  if (!ctx) return;
+  const imgData = rgbToImageData(rgb32, IMG_SIZE);
+  if (targetCanvas.width === IMG_SIZE && targetCanvas.height === IMG_SIZE) {
+    ctx.putImageData(imgData, 0, 0);
+    return;
+  }
+  // Per-call scratch canvas avoids Safari/WebKit async drawImage aliasing across cards
+  const tmpCvs = document.createElement('canvas');
+  tmpCvs.width = IMG_SIZE;
+  tmpCvs.height = IMG_SIZE;
+  tmpCvs.getContext('2d').putImageData(imgData, 0, 0);
   ctx.imageSmoothingEnabled = Boolean(smooth);
   ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
-  ctx.drawImage(off32, 0, 0, targetCanvas.width, targetCanvas.height);
+  ctx.drawImage(tmpCvs, 0, 0, targetCanvas.width, targetCanvas.height);
 }
 
 const STRATEGIES = [

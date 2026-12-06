@@ -2341,9 +2341,6 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
     depthBuffer: true,
   });
   const previewPixelBuf = new Uint8Array(PREVIEW_SIZE * PREVIEW_SIZE * 4);
-  let previewOffscreen = null;
-  let previewOffscreenCtx = null;
-  let previewImageData = null;
 
   // Atmospheric Mood State & Smooth Lerp
   let targetMoodKey = 'morning';
@@ -3852,6 +3849,8 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
       renderer.getScissor(_savedScissor);
 
       renderer.setRenderTarget(previewRT);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, PREVIEW_SIZE, PREVIEW_SIZE);
       renderer.clear();
       renderer.render(scene, robotCamera);
       renderer.readRenderTargetPixels(previewRT, 0, 0, PREVIEW_SIZE, PREVIEW_SIZE, previewPixelBuf);
@@ -3871,14 +3870,13 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
       pond.updatePond(savedTime, _sunVec, { advanceSparkles: false });
     }
 
-    if (!previewOffscreen) {
-      previewOffscreen = document.createElement('canvas');
-      previewOffscreen.width = PREVIEW_SIZE;
-      previewOffscreen.height = PREVIEW_SIZE;
-      previewOffscreenCtx = previewOffscreen.getContext('2d');
-      previewImageData = previewOffscreenCtx.createImageData(PREVIEW_SIZE, PREVIEW_SIZE);
-    }
-    const dst = previewImageData.data;
+    // Write directly into a fresh per-call ImageData on targetCanvas (ZERO shared offscreen canvas!).
+    // Reusing one shared offscreen canvas with putImageData() + drawImage() across 4 Polaroid canvases
+    // triggers a Safari/WebKit GPU-process DisplayList race where Card i composites Card i+1's pixels.
+    const ctx = targetCanvas.getContext('2d');
+    if (!ctx) return false;
+    const imgData = ctx.createImageData(PREVIEW_SIZE, PREVIEW_SIZE);
+    const dst = imgData.data;
     for (let y = 0; y < PREVIEW_SIZE; y++) {
       const srcY = PREVIEW_SIZE - 1 - y;
       const srcRow = srcY * PREVIEW_SIZE * 4;
@@ -3893,12 +3891,18 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
       }
     }
 
-    const ctx = targetCanvas.getContext('2d');
-    if (!ctx) return false;
-    previewOffscreenCtx.putImageData(previewImageData, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
-    ctx.drawImage(previewOffscreen, 0, 0, targetCanvas.width, targetCanvas.height);
+    if (targetCanvas.width === PREVIEW_SIZE && targetCanvas.height === PREVIEW_SIZE) {
+      ctx.putImageData(imgData, 0, 0);
+    } else {
+      const tmpCvs = document.createElement('canvas');
+      tmpCvs.width = PREVIEW_SIZE;
+      tmpCvs.height = PREVIEW_SIZE;
+      const tmpCtx = tmpCvs.getContext('2d');
+      tmpCtx.putImageData(imgData, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+      ctx.drawImage(tmpCvs, 0, 0, targetCanvas.width, targetCanvas.height);
+    }
     return true;
   }
 

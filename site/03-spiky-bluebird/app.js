@@ -591,11 +591,14 @@ async function readSavedUserBirdFromStorage() {
 }
 
 function drawRgb32Crisp(rgb32, targetCanvas, greenBox = null) {
-  off32Ctx.putImageData(rgbToImageData(rgb32, IMG_SIZE), 0, 0);
   const ctx = targetCanvas.getContext('2d');
+  const tmpCvs = document.createElement('canvas');
+  tmpCvs.width = IMG_SIZE;
+  tmpCvs.height = IMG_SIZE;
+  tmpCvs.getContext('2d').putImageData(rgbToImageData(rgb32, IMG_SIZE), 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
-  ctx.drawImage(off32, 0, 0, targetCanvas.width, targetCanvas.height);
+  ctx.drawImage(tmpCvs, 0, 0, targetCanvas.width, targetCanvas.height);
 
   if (greenBox && greenBox.w > 0 && greenBox.h > 0 && greenBox.w < IMG_SIZE) {
     const sx = targetCanvas.width / IMG_SIZE;
