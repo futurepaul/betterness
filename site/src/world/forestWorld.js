@@ -3848,9 +3848,9 @@ export function createHighFiForestWorld({ canvas, seed = 42 } = {}) {
       renderer.getViewport(_savedViewport);
       renderer.getScissor(_savedScissor);
 
+      previewRT.scissorTest = false;
+      previewRT.viewport.set(0, 0, PREVIEW_SIZE, PREVIEW_SIZE);
       renderer.setRenderTarget(previewRT);
-      renderer.setScissorTest(false);
-      renderer.setViewport(0, 0, PREVIEW_SIZE, PREVIEW_SIZE);
       renderer.clear();
       renderer.render(scene, robotCamera);
       renderer.readRenderTargetPixels(previewRT, 0, 0, PREVIEW_SIZE, PREVIEW_SIZE, previewPixelBuf);
